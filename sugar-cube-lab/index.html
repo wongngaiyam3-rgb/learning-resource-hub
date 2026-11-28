@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>方糖溶解實驗室</title>
+<link rel="stylesheet" href="./inquiry.css?v=1">
 <style>
 :root{color-scheme:light;--ink:#142740;--muted:#4b6077;--blue:#164677;--navy:#132e50;--line:#d5e2ef;--pale:#e6f1fe;--gold:#ffd292;--green:#006b61;--paper:#fff;font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:#f1f6fb;line-height:1.55}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}h1,h2,h3,p{margin:0}h2{font-size:clamp(1.4rem,3vw,1.85rem);line-height:1.3}h3{font-size:1.2rem}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}a{color:var(--blue)}:focus-visible{outline:3px solid #bc6000;outline-offset:3px}
@@ -41,21 +42,26 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{font-weight:800;p
 </div>
 <div id="timers" class="grid"></div>
 <div class="card result"><div><h3>實驗結果</h3><p id="comparison">記下兩個時間，就可以比較。</p><p id="time-msg" class="msg" role="status"></p></div><button class="primary" id="save-times" disabled>儲存時間</button></div></section>
-<section id="design-page" hidden><div class="intro"><h2 tabindex="-1" id="design-title">水溫探究</h2><p>你會怎樣比較方糖在熱水和冷水中溶解的速度？</p></div>
+<section id="design-page" hidden><div class="intro"><h2 tabindex="-1" id="design-title">水溫探究</h2><p>從探究問題出發，設計公平測試，看看哪杯的方糖較快溶解。</p></div>
 <div id="locked" class="card center"><h3>等候老師開放</h3><p id="lock-msg" role="status">老師開放後，這一頁會自動更新。</p><button id="check" class="secondary">更新開放狀態</button></div>
-<div id="design" class="grid" hidden><div class="card drawing"><h3>在紙上畫出你的實驗設計</h3><ol><li>畫出兩個實驗裝置，標示熱水和冷水。</li><li>寫出哪些條件要保持相同，讓測試公平。</li><li>寫下何時開始和停止計時，以及怎樣比較結果。</li></ol></div>
-<div class="card upload"><h3>拍下你的設計圖</h3><p>把紙放平，讓整張設計圖都拍得清楚。</p><img id="preview" alt="設計圖預覽" hidden>
+<div id="design" hidden>
+<div id="inquiry"></div>
+<details class="card optional-design" id="optional-design" hidden><summary>上傳紙上設計圖（選做）</summary>
+<div class="upload"><p>如有在紙上畫實驗設計，可拍照交給老師。</p><img id="preview" alt="設計圖預覽" hidden>
 <input class="visually-hidden" id="camera" aria-label="拍攝設計圖" type="file" accept="image/*" capture="environment" tabindex="-1"><input class="visually-hidden" id="gallery" aria-label="選擇相片" type="file" accept="image/*" tabindex="-1">
-<div class="actions"><button class="secondary" id="take">拍照</button><button class="secondary" id="choose">選擇相片</button><button class="primary" id="send" disabled>上傳設計圖</button></div><p id="photo-msg" class="msg" role="status"></p></div></div></section>
+<div class="actions"><button class="secondary" id="take">拍照</button><button class="secondary" id="choose">選擇相片</button><button class="primary" id="send" disabled>上傳設計圖</button></div><p id="photo-msg" class="msg" role="status"></p></div></details></div></section>
 </section>
 <section id="teacher" hidden><form id="login" class="card login"><h2>老師登入</h2><label for="password">教師密碼</label><input id="password" type="password" autocomplete="current-password" required><button class="primary">登入</button><p id="login-msg" class="msg" role="status"></p></form>
-<div id="dashboard" hidden><div class="card gate"><div><h2>第 2 頁 · 水溫探究 <span id="teacher-gate" class="pill">讀取中</span></h2><p>開放後，所有組別都可進入第二頁並上傳設計圖。</p><p id="gate-msg" class="msg" role="status"></p></div><button class="primary" id="toggle-gate" disabled>讀取中</button></div>
-<section class="card"><div class="records-head"><div><h2>學生紀錄</h2><p id="count"></p></div><div class="actions"><select id="filter" aria-label="按組別篩選"><option value="">全部組別</option></select><button id="refresh" class="secondary">更新紀錄</button></div></div><p id="records-msg" class="msg" role="status"></p><div class="table-wrap"><table><thead><tr><th scope="col">組別</th><th scope="col">學生</th><th scope="col">攪拌（秒）</th><th scope="col">不攪拌（秒）</th><th scope="col">較快溶解</th><th scope="col">設計圖</th></tr></thead><tbody id="records"></tbody></table></div></section><button class="text-button" id="logout">登出教師平台</button></div>
+<div id="dashboard" hidden><div class="card gate"><div><h2>第 2 頁 · 水溫探究 <span id="teacher-gate" class="pill">讀取中</span></h2><p>開放後，所有組別都可組裝裝置、進行模擬和提交探究紀錄。</p><p id="gate-msg" class="msg" role="status"></p></div><button class="primary" id="toggle-gate" disabled>讀取中</button></div>
+<section class="card"><div class="records-head"><div><h2>學生紀錄</h2><p id="count"></p></div><div class="actions"><select id="filter" aria-label="按組別篩選"><option value="">全部組別</option></select><button id="refresh" class="secondary">更新紀錄</button></div></div><p id="records-msg" class="msg" role="status"></p><div class="table-wrap"><table><thead><tr><th scope="col">組別</th><th scope="col">學生</th><th scope="col">攪拌（秒）</th><th scope="col">不攪拌（秒）</th><th scope="col">較快溶解</th><th scope="col">水溫探究</th><th scope="col">設計圖</th></tr></thead><tbody id="records"></tbody></table></div></section><button class="text-button" id="logout">登出教師平台</button></div>
 </section></main>
 <template id="timer-template"><article class="card timer"><div class="row"><div><h3></h3><p></p></div><span class="symbol" aria-hidden="true"></span></div><div class="clock">00:00.00</div><div class="actions"><button type="button" class="primary stop" disabled>停止並記錄</button><button type="button" class="secondary reset">歸零</button></div><label class="manual"><span>記錄時間</span><span><input type="number" min="0.01" max="3600" step="0.01" inputmode="decimal" placeholder="0.00"><span>秒</span></span></label></article></template>
 <dialog id="dialog"><div class="dialog-head"><h2>探究設計圖</h2><form method="dialog"><button class="secondary">關閉</button></form></div><p id="dialog-msg" class="msg" role="status"></p><img id="teacher-photo" alt="學生畫的水溫探究設計圖" hidden></dialog>
+<dialog id="inquiry-dialog" aria-labelledby="inquiry-dialog-title"><div class="dialog-head"><h2 id="inquiry-dialog-title">水溫探究紀錄</h2><form method="dialog"><button class="secondary">關閉</button></form></div><ul id="inquiry-details"></ul></dialog>
 <footer class="frame footer">ivan’s learning-explorer</footer>
 <script type="module">
+import { createInquiry, inquiryRecord, predictions } from "./inquiry.js?v=1";
+
 const el = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const classroom = new URLSearchParams(location.hash.slice(1));
@@ -129,6 +135,10 @@ function demoCall(action,data) {
     if(!opened) throw new Error('locked');
     Object.assign(row,{photo:data.photo,photoAt:new Date().toISOString()});
   }
+  if(action==='save_inquiry') {
+    if(!opened) throw new Error('locked');
+    row.inquiry={...inquiryRecord(data.inquiry),submittedAt:new Date().toISOString()};
+  }
   entries[data.device]=row;
   store(entriesKey,entries);
   return {ok:true,photoAt:row.photoAt};
@@ -164,6 +174,7 @@ function studentApp() {
   let busyPhoto=false;
   let selected=null;
   let gateSequence=0;
+  let inquiry=null;
   const activeKey=draftPrefix+'active';
   const definitions=[
     {key:'stirred',title:'攪拌',hint:'放入方糖後，以穩定速度攪拌。',symbol:'↻'},
@@ -265,7 +276,29 @@ function studentApp() {
     el('locked').hidden=value;
     el('design').hidden=!value;
     el('lock-msg').textContent=failed ? '暫時無法確認開放狀態，請再試。' : '老師開放後，這一頁會自動更新。';
+    updateInquiry();
     updateUpload();
+  }
+  function updateInquiry() {
+    const active=Boolean(person && open && !el('design-page').hidden);
+    if(active && !inquiry) {
+      const student=person.id;
+      const device=draft.device;
+      inquiry=createInquiry(el('inquiry'),{
+        cacheKey:draftPrefix+'inquiry-v1-'+student,
+        onSubmit:async report=>{
+          if(!open) throw new Error('locked');
+          try {
+            return await call('save_inquiry',{student,device,inquiry:report});
+          } catch(error) {
+            if(error.message==='locked' && draft?.device===device) updateGate(false);
+            throw error;
+          }
+        },
+        onComplete:complete=>{el('optional-design').hidden=!complete;}
+      });
+    }
+    inquiry?.setActive(active);
   }
   function updateUpload() {
     el('send').disabled=!photo || !open || busyPhoto;
@@ -293,6 +326,7 @@ function studentApp() {
     el('tab-timer').setAttribute('aria-current',design?'false':'page');
     el('tab-design').setAttribute('aria-current',design?'page':'false');
     if(focus) el(design?'design-title':'timer-title').focus();
+    updateInquiry();
     if(design) checkGate();
   }
   function clearPhoto() {
@@ -348,6 +382,10 @@ function studentApp() {
     for(const timer of timers) if(draft[timer.key].started) stop(draft[timer.key],now);
     persist();
     saveDraft(activeKey,null,sessionStorage);
+    inquiry?.destroy();
+    inquiry=null;
+    el('optional-design').hidden=true;
+    el('optional-design').open=false;
     draft=null;person=null;opening=false;gateSequence++;
     clearPhoto();updateGate(false);
     el('activity').hidden=true;
@@ -438,7 +476,7 @@ async function toJpeg(file) {
 function teacherApp() {
   document.title='教師操作平台｜方糖溶解實驗室';
   el('title').textContent='教師操作平台';
-  el('subtitle').textContent='控制水溫探究的開放狀態，查看各組的計時和設計圖。';
+  el('subtitle').textContent='控制水溫探究的開放狀態，查看各組的計時、探究紀錄和設計圖。';
   el('role').textContent='學生入口 ↗';
   el('teacher').hidden=false;
   let token='',open=null,rows=[],busy=false,version=0;
@@ -454,16 +492,25 @@ function teacherApp() {
     el('records').replaceChildren();
     const group=Number(el('filter').value);
     const visible=roster.filter(person=>!group||group===person.group);
-    let times=0,photos=0;
+    let times=0,inquiries=0,photos=0;
     for(const person of visible) {
       const entries=rows.filter(item=>item.student===person.id);
       if(entries.some(item=>item.timeAt)) times++;
+      if(entries.some(item=>item.inquiry?.submittedAt)) inquiries++;
       if(entries.some(item=>item.photoAt)) photos++;
       for(const item of entries.length?entries:[{}]) {
         const row=document.createElement('tr');
         for(const value of ['第 '+person.group+' 組',person.initial,seconds(item.stirred),seconds(item.still),winner(item.stirred,item.still)||'—']) {
           const cell=document.createElement('td');cell.textContent=value;row.append(cell);
         }
+        const inquiryCell=document.createElement('td');
+        if(item.inquiry?.submittedAt) {
+          const button=document.createElement('button');
+          button.className='secondary';button.textContent='查看探究紀錄';
+          button.addEventListener('click',()=>viewInquiry(item.inquiry,person));
+          inquiryCell.append(button);
+        } else inquiryCell.textContent='—';
+        row.append(inquiryCell);
         const cell=document.createElement('td');
         if(item.photoAt) {
           const button=document.createElement('button');
@@ -474,12 +521,13 @@ function teacherApp() {
         row.append(cell);el('records').append(row);
       }
     }
-    el('count').textContent=times+' / '+visible.length+' 人已記錄時間 · '+photos+' 人已交設計圖';
+    el('count').textContent=times+' / '+visible.length+' 人已記錄時間 · '+inquiries+' 人已交水溫探究 · '+photos+' 人已交設計圖';
   }
   function invalidSession(error,id) {
     if(error.message==='teacher') {
       token='';rows=[];open=null;drawRecords();
       if(el('dialog').open) el('dialog').close();
+      if(el('inquiry-dialog').open) el('inquiry-dialog').close();
       el('dashboard').hidden=true;el('login').hidden=false;
       message('login-msg','登入已逾時，請重新登入。',true);
     } else message(id,network,true);
@@ -493,6 +541,23 @@ function teacherApp() {
       drawRecords();message('records-msg','');
     } catch(error) {invalidSession(error,'records-msg');}
     finally {busy=false;drawGate();}
+  }
+  function viewInquiry(report,person) {
+    el('inquiry-dialog-title').textContent='第 '+person.group+' 組 · '+person.initial+' 的探究紀錄';
+    const prediction=predictions.find(([key])=>key===report.prediction)?.[1] || '—';
+    const details=[
+      '假說：'+prediction,
+      '裝置：'+report.hotCup+' 杯用熱水。兩杯各 '+report.volume+' mL，放入一粒相同方糖，均靜置。',
+      '模擬時間：熱水 '+seconds(report.hotCs)+' 秒，冷水 '+seconds(report.coldCs)+' 秒。',
+      '結論：熱水中的方糖較快溶解。'
+    ];
+    const list=el('inquiry-details');
+    list.replaceChildren(...details.map(text=>{
+      const li=document.createElement('li');
+      li.textContent=text;
+      return li;
+    }));
+    el('inquiry-dialog').showModal();
   }
   async function viewPhoto(item,person) {
     const id=++version;
