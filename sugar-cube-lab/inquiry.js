@@ -108,6 +108,24 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
     view.querySelector('h3').focus();
   }
 
+  function apparatusMarkup(side) {
+    const cube = side
+      ? `<div class="inq-cube-drop"${!running || state.completed ? ' hidden' : ''}>
+        <div class="inq-sim-cube" data-sugar="${side}"></div></div>`
+      : '<div class="inq-cube-tray"><i class="inq-cube-model"></i><i class="inq-cube-model"></i></div>';
+    return `<div class="inq-apparatus" aria-hidden="true">
+      <div class="inq-bench-shadow"></div>
+      <div class="inq-beaker-outline">
+        <div class="inq-warm-vapour"><i></i><i></i><i></i></div>
+        <img class="inq-beaker-image" src="./assets/beaker.webp" width="350" height="439" alt="">
+        <div class="inq-beaker-walls"><div class="inq-beaker-fill"><i></i></div></div>
+        <div class="inq-stirrer"></div>
+        ${side ? cube : ''}
+      </div>
+      ${side ? '' : cube}
+    </div>`;
+  }
+
   function simMarkup() {
     const readings = resultFor(state.cups);
     return `<p>兩杯已準備好。按開始後，觀察方糖完全溶解時兩杯各停在哪個時間。</p>
@@ -115,10 +133,10 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
      <div class="inq-cups">${sides.map(side => {
        const hot = state.cups[side].water === 'hot';
        const duration = hot ? readings.hotCs : readings.coldCs;
-       return `<div class="inq-cup ${hot ? 'hot' : 'cold'}">
+       return `<div class="inq-cup inq-sim-cup ${hot ? 'hot' : 'cold'}" data-water="${state.cups[side].water}" data-volume="${state.cups[side].volume}">
          <h4>${side} 杯 · ${hot ? '熱水 50 °C' : '冷水 20 °C'}</h4>
          <p>${state.cups.A.volume} mL · 1 粒方糖 · 靜置</p>
-         <div class="inq-glass" aria-hidden="true"><div class="inq-water"></div><div class="inq-sugar" data-sugar="${side}"${!running || state.completed ? ' hidden' : ''}></div></div>
+         ${apparatusMarkup(side)}
          <output data-timer="${side}" aria-label="${side} 杯的模擬時間">${state.completed ? (duration / 100).toFixed(1) : '0.0'} 秒</output>
          <p data-observe="${side}">${state.completed ? '已完全溶解' : '等候放入方糖'}</p>
        </div>`;
@@ -132,32 +150,23 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
   }
 
   function assemblyMarkup() {
-    return `<p>直接為 A 杯和 B 杯選擇條件。看看插圖，再檢查兩杯的設計是否公平。</p>
+    return `<p>直接點選 A 杯和 B 杯下方的四個方格。看看插圖，再檢查兩杯的設計是否公平。</p>
       <div class="inq-build-grid">${sides.map(side => `<section class="inq-build-card" data-build-cup="${side}" aria-labelledby="inq-cup-${side}">
         <div class="inq-build-scene">
           <div class="inq-build-head"><h4 id="inq-cup-${side}">${side} 杯</h4><span class="inq-build-temperature"></span></div>
-          <div class="inq-apparatus" aria-hidden="true">
-            <div class="inq-bench-shadow"></div>
-            <div class="inq-beaker-outline">
-              <div class="inq-warm-vapour"><i></i><i></i><i></i></div>
-              <div class="inq-beaker-walls">
-                <div class="inq-beaker-fill"><i></i></div>
-                <div class="inq-beaker-glint"></div>
-                <div class="inq-beaker-scale"></div>
-              </div>
-              <div class="inq-beaker-rim"></div>
-              <div class="inq-stirrer"></div>
-            </div>
-            <div class="inq-cube-tray"><i class="inq-cube-model"></i><i class="inq-cube-model"></i></div>
-          </div>
+          ${apparatusMarkup()}
           <p class="inq-build-status" role="status"></p>
         </div>
-        <div class="inq-build-controls">${parts.map(part => `<fieldset class="inq-condition">
-          <legend>${part.name}</legend>
-          <div class="inq-condition-options">${part.choices.map(([id, label]) => `<label>
-            <input type="radio" name="setup-${side}-${part.key}" data-cup-side="${side}" data-condition="${part.key}" value="${id}"${selectedAttr(state.cups[side][part.key], id)}><span>${label}</span>
-          </label>`).join('')}</div>
-        </fieldset>`).join('')}</div>
+        <div class="inq-build-controls">${parts.map(part => {
+          const choice = state.cups[side][part.key];
+          return `<label class="inq-setting">
+            <span class="inq-setting-title">${part.name}</span>
+            <select aria-label="${side} 杯${part.name}" data-cup-side="${side}" data-condition="${part.key}">
+              <option value="" disabled${choice ? '' : ' selected'}>請選擇</option>
+              ${part.choices.map(([id, label]) => `<option value="${id}"${choice === id ? ' selected' : ''}>${label}</option>`).join('')}
+            </select>
+          </label>`;
+        }).join('')}</div>
       </section>`).join('')}</div>`;
   }
 
