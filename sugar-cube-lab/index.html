@@ -20,6 +20,24 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{font-weight:800;p
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.intro{margin-bottom:14px}.timer .symbol{display:grid;place-items:center;flex:none;border-radius:10px;background:#e1f5f3;color:#075c54;width:40px;height:40px;font-size:22px}.timer:last-child .symbol{background:#fff0d6;color:#785015}.clock{display:block;text-align:center;padding:9px;margin:12px 0;border-radius:10px;background:#eef5fb;font:800 clamp(2rem,5vw,3rem)/1.3 ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#153b5f}.actions{display:flex;gap:8px;flex-wrap:wrap}.sync-start{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;margin:0 0 13px;padding:12px 14px;background:#e6f1fe;border-radius:12px}.sync-start p{color:var(--ink);font-weight:650}.sync-start .primary{min-width:165px}.actions .stop{flex:1}.manual{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;font-weight:750}.manual span+span{display:flex;gap:7px;align-items:center}input:not([type=radio]):not([type=file]),select{min-height:41px;border:1px solid #b1c5d9;border-radius:8px;padding:6px 9px;color:var(--ink);background:#fff}input[type=number]{width:105px}.center{text-align:center}.center .secondary,.upload .actions{margin-top:11px}.drawing ol{padding-left:1.4rem;margin:10px 0 0}.drawing li+li{margin-top:5px}.upload img,dialog img{display:block;max-width:100%;max-height:62vh;margin-top:9px;border-radius:8px;object-fit:contain}.upload img{max-height:260px}.msg{font-size:.9rem;font-weight:750;color:var(--green)!important}.msg:empty{display:none}.msg.error{color:#a03131!important}
 .login{display:grid;gap:8px;max-width:440px}.login label{font-weight:750}.gate .pill{margin-left:5px}.table-wrap{overflow:auto;margin-top:12px}table{border-collapse:collapse;width:100%;min-width:570px;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#eaf2fa}#logout{margin-top:8px}dialog{max-width:min(90vw,850px);max-height:90vh;color:var(--ink);border:1px solid var(--line);border-radius:15px}dialog::backdrop{background:#101d32bb}.footer{border-top:1px solid var(--line);padding:13px 0 23px;color:var(--muted);font-size:.85rem}.skip{position:absolute;left:10px;top:-100px;background:white;padding:8px}.skip:focus{top:10px;z-index:10}
 @media(max-width:650px){.frame{width:calc(100% - 26px)}main{padding-top:14px}.hero{padding:23px 17px;min-height:213px}.hero p{max-width:19ch}.art{left:40%;opacity:.75}.glass{width:87px;height:90px}.spoon{height:115px}.cube-a{width:33px;height:33px}.cube-b{width:24px;height:24px}.groups{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:1fr}.result,.gate,.records-head{align-items:flex-start;flex-direction:column}.step{padding-inline:6px;font-size:.88rem;gap:4px}.step b{width:21px;height:21px}.step .pill{font-size:.64rem;padding-inline:4px}}
+
+.timer-figure{margin:12px 0 0;display:flex;align-items:center;gap:14px;min-height:116px;padding:8px 13px;border:1px solid #c9dce8;border-radius:11px;background:radial-gradient(ellipse at 20% 10%,#fff,#e5f2fa 68%);color:#233d54}
+.timer[data-cup=B] .timer-figure{background:radial-gradient(ellipse at 20% 10%,#fff,#e3f2ec 68%);border-color:#c3dcd1}
+.timer-figure figcaption{font-weight:750;font-size:.88rem}
+.timer-sample{position:relative;width:78px;height:95px;flex:none;isolation:isolate}
+.timer-sample img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 3px #204d6230)}
+.timer-liquid{position:absolute;inset:45% 14% 10% 12%;border-radius:41% 41% 22% 22% / 17% 17% 10% 10%;background:linear-gradient(#b1e7f5,#62aec8b0);mix-blend-mode:multiply}
+.timer-cube{position:absolute;inset:auto auto 15px 33px;width:16px;height:19px;background:url("./assets/sugar-cube.webp") center / contain no-repeat;filter:drop-shadow(0 2px 2px #2942505c)}
+.timer-spoon{position:absolute;left:51%;top:-7px;width:7px;height:83px;opacity:0;background:linear-gradient(90deg,#647d8a,#eef8fc 53%,#98aeb9);border-radius:4px;transform:rotate(30deg);transform-origin:50% 87%;box-shadow:1px 1px 3px #4b5d7350}
+.timer-ring{position:absolute;left:27%;top:48%;width:45%;height:9px;border-radius:50%;border:1px solid #164f80;opacity:0}
+.timer[data-cup=B] .timer-spoon{opacity:1;animation:stir-preview 1.45s ease-in-out infinite alternate}
+.timer[data-cup=B] .timer-ring{animation:stir-ring 1.65s ease-out infinite}
+@keyframes stir-preview{to{transform:translateX(5px) rotate(14deg)}}
+@keyframes stir-ring{0%{opacity:.7;transform:scaleX(.35)}100%{opacity:0;transform:scaleX(1.3)}}
+.timer .reading-status{min-height:1.35em;color:#3a566e;font-size:.84rem;font-weight:700}
+.timer .reading-status[data-state=synced]{color:#006b61}
+.timer .reading-status[data-state=failed],.timer .reading-status[data-state=stale]{color:#a03131}
+@media(prefers-reduced-motion:reduce){.timer[data-cup=B] :is(.timer-spoon,.timer-ring){animation:none}}
 </style>
 </head>
 <body>
@@ -34,14 +52,14 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{font-weight:800;p
 <form id="entry-form"><fieldset><legend>組別</legend><div id="groups" class="options groups"></div></fieldset><fieldset id="name-field" disabled><legend>姓名最後一個字</legend><div id="names" class="options names"><p>請先選擇組別。</p></div></fieldset><button id="enter" class="primary" disabled>進入實驗 →</button></form></section>
 <section id="activity" hidden><div class="identity"><span id="identity"></span><button class="text-button" id="switch">切換學生</button></div>
 <nav class="steps" aria-label="實驗活動"><a class="step" id="tab-timer" href="?activity=timer"><b>1</b>攪拌計時</a><a class="step" id="tab-design" href="?activity=design"><b>2</b>水溫探究 <small id="gate-label" class="pill">已鎖定</small></a></nav>
-<section id="timer-page"><div class="intro"><h2 tabindex="-1" id="timer-title">攪拌與不攪拌</h2><p>同時把方糖放入兩杯水，按一次開始計時。看到哪杯的方糖完全溶解，就按停那一杯。</p></div>
+<section id="timer-page"><div class="intro"><h2 tabindex="-1" id="timer-title">攪拌與不攪拌</h2><p>同時把方糖放入兩杯水並開始計時。看到哪杯的方糖完全溶解，就按停那一杯，時間會自動上傳。</p></div>
 <p class="note"><strong>公平測試</strong>　兩杯用相同的水量、水溫、杯子和方糖，只改變是否攪拌。</p>
 <div class="sync-start">
   <p id="sync-status" role="status">兩杯會由 00:00.00 同時開始。</p>
   <button type="button" class="primary" id="start-both">同時開始計時</button>
 </div>
 <div id="timers" class="grid"></div>
-<div class="card result"><div><h3>實驗結果</h3><p id="comparison">記下兩個時間，就可以比較。</p><p id="time-msg" class="msg" role="status"></p></div><button class="primary" id="save-times" disabled>儲存時間</button></div></section>
+<div class="card result"><div><h3>實驗結果</h3><p id="comparison">兩杯都有時間後，就可以比較。</p><p id="time-msg" class="msg" role="status"></p></div><button class="secondary" id="retry-times" hidden>重新上傳時間</button></div></section>
 <section id="design-page" hidden><div class="intro"><h2 tabindex="-1" id="design-title">水溫探究</h2><p>從探究問題出發，設計公平測試，看看哪杯的方糖較快溶解。</p></div>
 <div id="locked" class="card center"><h3>等候老師開放</h3><p id="lock-msg" role="status">老師開放後，這一頁會自動更新。</p><button id="check" class="secondary">更新開放狀態</button></div>
 <div id="design" hidden>
@@ -53,9 +71,9 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{font-weight:800;p
 </section>
 <section id="teacher" hidden><form id="login" class="card login"><h2>老師登入</h2><label for="password">教師密碼</label><input id="password" type="password" autocomplete="current-password" required><button class="primary">登入</button><p id="login-msg" class="msg" role="status"></p></form>
 <div id="dashboard" hidden><div class="card gate"><div><h2>第 2 頁 · 水溫探究 <span id="teacher-gate" class="pill">讀取中</span></h2><p>開放後，所有組別都可組裝裝置、進行模擬和提交探究紀錄。</p><p id="gate-msg" class="msg" role="status"></p></div><button class="primary" id="toggle-gate" disabled>讀取中</button></div>
-<section class="card"><div class="records-head"><div><h2>學生紀錄</h2><p id="count"></p></div><div class="actions"><select id="filter" aria-label="按組別篩選"><option value="">全部組別</option></select><button id="refresh" class="secondary">更新紀錄</button></div></div><p id="records-msg" class="msg" role="status"></p><div class="table-wrap"><table><thead><tr><th scope="col">組別</th><th scope="col">學生</th><th scope="col">攪拌（秒）</th><th scope="col">不攪拌（秒）</th><th scope="col">較快溶解</th><th scope="col">水溫探究</th><th scope="col">設計圖</th></tr></thead><tbody id="records"></tbody></table></div></section><button class="text-button" id="logout">登出教師平台</button></div>
+<section class="card"><div class="records-head"><div><h2>學生紀錄</h2><p id="count"></p></div><div class="actions"><select id="filter" aria-label="按組別篩選"><option value="">全部組別</option></select><button id="refresh" class="secondary">更新紀錄</button></div></div><p id="records-msg" class="msg" role="status"></p><div class="table-wrap"><table><thead><tr><th scope="col">組別</th><th scope="col">學生</th><th scope="col">A 杯 不攪拌（秒）</th><th scope="col">B 杯 攪拌（秒）</th><th scope="col">較快溶解</th><th scope="col">水溫探究</th><th scope="col">設計圖</th></tr></thead><tbody id="records"></tbody></table></div></section><button class="text-button" id="logout">登出教師平台</button></div>
 </section></main>
-<template id="timer-template"><article class="card timer"><div class="row"><div><h3></h3><p></p></div><span class="symbol" aria-hidden="true"></span></div><div class="clock">00:00.00</div><div class="actions"><button type="button" class="primary stop" disabled>停止並記錄</button><button type="button" class="secondary reset">歸零</button></div><label class="manual"><span>記錄時間</span><span><input type="number" min="0.01" max="3600" step="0.01" inputmode="decimal" placeholder="0.00"><span>秒</span></span></label></article></template>
+<template id="timer-template"><article class="card timer"><div class="row"><h3></h3><span class="symbol" aria-hidden="true"></span></div><figure class="timer-figure"><div class="timer-sample" aria-hidden="true"><img src="./assets/beaker.webp" alt="" width="350" height="439"><span class="timer-liquid"></span><span class="timer-cube"></span><span class="timer-spoon"></span><span class="timer-ring"></span></div><figcaption></figcaption></figure><div class="clock">00:00.00</div><p class="reading-status" role="status"></p><div class="actions"><button type="button" class="primary stop" disabled>停止並記錄</button><button type="button" class="secondary reset">歸零</button></div><label class="manual"><span>手動輸入時間</span><span><input type="number" min="0.01" max="3600" step="0.01" inputmode="decimal" placeholder="0.00"><span>秒</span></span></label></article></template>
 <dialog id="dialog"><div class="dialog-head"><h2>探究設計圖</h2><form method="dialog"><button class="secondary">關閉</button></form></div><p id="dialog-msg" class="msg" role="status"></p><img id="teacher-photo" alt="學生畫的水溫探究設計圖" hidden></dialog>
 <dialog id="inquiry-dialog" aria-labelledby="inquiry-dialog-title"><div class="dialog-head"><h2 id="inquiry-dialog-title">水溫探究紀錄</h2><form method="dialog"><button class="secondary">關閉</button></form></div><ul id="inquiry-details"></ul></dialog>
 <footer class="frame footer">ivan’s learning-explorer</footer>
@@ -130,7 +148,17 @@ function demoCall(action,data) {
   if(action==='student_read') return row;
   if(action==='list') return {open:opened,rows:Object.values(entries).map(({photo,...entry})=>entry)};
   if(action==='photo') return {photo:entries[data.id]?.photo};
-  if(action==='save_times') Object.assign(row,{stirred:data.stirred,still:data.still,timeAt:new Date().toISOString()});
+  if(action==='save_time') {
+    const key=data.cup==='A' ? 'still' : 'stirred';
+    if(row.timingRound!==data.run) {
+      if(row.timingStartedMs>=data.startedMs) throw new Error('stale');
+      Object.assign(row,{timingRound:data.run,timingStartedMs:data.startedMs,still:null,stirred:null,readingStamps:{}});
+    }
+    if((row.readingStamps[key]||0)>data.recordedMs) throw new Error('stale');
+    row[key]=data.centiseconds;
+    row.readingStamps[key]=data.recordedMs;
+    row.timeAt=new Date().toISOString();
+  }
   if(action==='save_photo') {
     if(!opened) throw new Error('locked');
     Object.assign(row,{photo:data.photo,photoAt:new Date().toISOString()});
@@ -166,7 +194,7 @@ document.querySelector('.skip').addEventListener('click',event=>{
 function studentApp() {
   let person=null;
   let draft=null;
-  let saving=false;
+  const timeUploads=new Set();
   let opening=false;
   let open=false;
   let photo='';
@@ -177,26 +205,25 @@ function studentApp() {
   let inquiry=null;
   const activeKey=draftPrefix+'active';
   const definitions=[
-    {key:'stirred',title:'攪拌',hint:'放入方糖後，以穩定速度攪拌。',symbol:'↻'},
-    {key:'still',title:'不攪拌',hint:'放入方糖後，讓水保持靜止。',symbol:'≋'}
+    {key:'still',cup:'A',title:'不攪拌',caption:'放入方糖後，讓水保持靜止。'},
+    {key:'stirred',cup:'B',title:'攪拌',caption:'放入方糖後，以穩定速度攪拌。'}
   ];
   const timers=definitions.map(item=>{
     const card=el('timer-template').content.firstElementChild.cloneNode(true);
-    card.querySelector('h3').textContent=item.title;
-    card.querySelector('p').textContent=item.hint;
-    card.querySelector('.symbol').textContent=item.symbol;
+    card.dataset.cup=item.cup;
+    card.querySelector('h3').textContent='('+item.cup+') '+item.title;
+    card.querySelector('.symbol').textContent=item.cup;
+    card.querySelector('figcaption').textContent=item.caption;
     const stopButton=card.querySelector('.stop'),reset=card.querySelector('.reset');
     const input=card.querySelector('input'),clock=card.querySelector('.clock');
-    input.setAttribute('aria-label',item.title+'記錄時間（秒）');
-    stopButton.textContent='停止'+item.title+'計時';
-    reset.setAttribute('aria-label',item.title+'秒錶歸零');
+    const status=card.querySelector('.reading-status');
+    input.setAttribute('aria-label',item.cup+' 杯手動輸入時間（秒）');
+    stopButton.textContent='停止 '+item.cup+' 杯計時';
+    reset.setAttribute('aria-label',item.cup+' 杯秒錶歸零');
     el('timers').append(card);
-    const timer={key:item.key,stopButton,reset,input,clock};
+    const timer={key:item.key,cup:item.cup,stopButton,reset,input,clock,status};
     stopButton.addEventListener('click',()=>{
-      const trial=draft[item.key];
-      if(!trial.started) return;
-      stop(trial,Date.now());
-      change();
+      if(draft[item.key].started) stop(timer,Date.now());
     });
     reset.addEventListener('click',()=>{
       draft[item.key]={};
@@ -209,38 +236,102 @@ function studentApp() {
       draw(false);
       message('time-msg',input.value && !input.validity.valid ? '請輸入 0.01 至 3600 秒，最多兩位小數。' : '',true);
     });
+    input.addEventListener('change',()=>{
+      const trial=draft[item.key];
+      if(trial.value!=null && trial.value!==trial.syncedValue && trial.pending?.centiseconds!==trial.value) {
+        recordReading(timer,trial.value,Date.now());
+      }
+    });
     return timer;
   });
   el('start-both').addEventListener('click',()=>{
-    if(!draft || saving || timers.some(timer=>draft[timer.key].started)) return;
+    if(!draft || timers.some(timer=>draft[timer.key].started)) return;
     const started=Date.now();
+    beginRound(started);
     for(const timer of timers) draft[timer.key]={started};
     change();
   });
   function persist() { saveDraft(draftPrefix+person.id,draft); }
   function elapsed(started,now) {return Math.min(maxCs,Math.max(0,Math.round((now-started)/10)));}
-  function stop(trial,now) {
-    trial.value=Math.max(1,elapsed(trial.started,now));
+  function beginRound(now) {
+    const prior=draft.timingRound?.startedMs || 0;
+    draft.timingRound={run:crypto.randomUUID(),startedMs:Math.max(now,prior+1)};
+  }
+  function stop(timer,now) {
+    const trial=draft[timer.key];
+    if(!draft.timingRound) beginRound(trial.started);
+    const value=Math.max(1,elapsed(trial.started,now));
     delete trial.started;
+    recordReading(timer,value,now);
+  }
+  function recordReading(timer,value,now) {
+    if(!draft.timingRound) beginRound(now);
+    const trial=draft[timer.key];
+    draft.lastRecordedMs=Math.max(now,draft.timingRound.startedMs,(draft.lastRecordedMs||0)+1);
+    trial.value=value;
+    trial.pending={
+      ...draft.timingRound,cup:timer.cup,centiseconds:value,recordedMs:draft.lastRecordedMs
+    };
+    delete trial.uploadError;
+    change();
+    uploadReading(timer);
+  }
+  async function uploadReading(timer) {
+    const pending=draft?.[timer.key].pending;
+    if(!pending || !person) return;
+    const pupil=person.id, device=draft.device, cacheKey=draftPrefix+pupil;
+    const uploadId=device+':'+pending.cup+':'+pending.recordedMs;
+    if(timeUploads.has(uploadId)) return;
+    timeUploads.add(uploadId);
+    delete draft[timer.key].uploadError;
+    persist();draw(false);
+    let issue='';
+    try { await call('save_time',{student:pupil,device,...pending}); }
+    catch(error) { issue=error.message==='stale' ? 'stale' : 'failed'; }
+    finally {
+      timeUploads.delete(uploadId);
+      const active=person?.id===pupil && draft?.device===device;
+      const data=active ? draft : read(cacheKey,null);
+      const trial=data?.[timer.key];
+      if(data?.device===device && trial?.pending?.recordedMs===pending.recordedMs && trial.pending.run===pending.run) {
+        if(issue) trial.uploadError=issue;
+        if(!issue || issue==='stale') delete trial.pending;
+        if(!issue) trial.syncedValue=pending.centiseconds;
+        saveDraft(cacheKey,data);
+        if(active) draw(false);
+      }
+    }
+  }
+  function syncPendingReadings() {
+    for(const timer of timers) uploadReading(timer);
+  }
+  function showReadingStatus(timer,trial) {
+    let state='',text='';
+    if(trial.started) text='計時中';
+    else if(trial.uploadError==='stale') {
+      state='stale';text='另一個較新的讀數已上傳。';
+    } else if(trial.pending) {
+      state=trial.uploadError || 'pending';
+      text=state==='failed' ? '已在本機記錄，等候重傳。' : '已記錄，正在上傳…';
+    } else if(trial.value!=null && trial.syncedValue===trial.value) {
+      state='synced';text=demo ? '已記錄到這個瀏覽器。' : '已上傳，老師可查看。';
+    }
+    if(timer.status.textContent!==text) timer.status.textContent=text;
+    timer.status.dataset.state=state;
   }
   function pad(value) {return String(value).padStart(2,'0');}
   function clockText(cs) {return pad(Math.floor(cs/6000))+':'+pad(Math.floor(cs/100)%60)+'.'+pad(cs%100);}
   function tick() {
     if(!draft) return;
     const now=Date.now();
-    let reachedLimit=false;
     for(const timer of timers) {
       const trial=draft[timer.key];
       if(!trial.started) continue;
       const cs=elapsed(trial.started,now);
       const next=clockText(cs);
       if(timer.clock.textContent!==next) timer.clock.textContent=next;
-      if(cs===maxCs) {
-        stop(trial,now);
-        reachedLimit=true;
-      }
+      if(cs===maxCs) stop(timer,now);
     }
-    if(reachedLimit) change();
   }
   function measurements() {
     return Object.fromEntries(timers.map(timer=>[timer.key,draft[timer.key].started ? null : draft[timer.key].value]));
@@ -249,24 +340,26 @@ function studentApp() {
     const runningCount=timers.filter(timer=>draft[timer.key].started).length;
     const hasMeasurement=timers.some(timer=>draft[timer.key].value!=null);
     const now=Date.now();
-    el('start-both').disabled=saving || runningCount>0;
+    el('start-both').disabled=runningCount>0;
     el('start-both').textContent=runningCount>0 ? '計時中' : hasMeasurement ? '重新同時計時' : '同時開始計時';
     el('sync-status').textContent=runningCount===2 ? '兩杯正在計時。' : runningCount===1
       ? '另一杯仍在計時。' : '兩杯會由 00:00.00 同時開始。';
     for(const timer of timers) {
       const trial=draft[timer.key];
-      timer.stopButton.disabled=saving || !trial.started;
-      timer.reset.disabled=saving || runningCount>0 || trial.value==null;
-      timer.input.disabled=saving || !!trial.started;
+      timer.stopButton.disabled=!trial.started;
+      timer.reset.disabled=runningCount>0 || trial.value==null;
+      timer.input.disabled=!!trial.started;
+      showReadingStatus(timer,trial);
       timer.clock.textContent=clockText(trial.started ? elapsed(trial.started,now) : (trial.value ?? 0));
       if(sync) timer.input.value=trial.value == null ? '' : seconds(trial.value);
     }
     const {stirred,still}=measurements();
     const result=winner(stirred,still);
-    el('comparison').textContent=!result ? '記下兩個時間，就可以比較。' : result==='用時相同'
-      ? '兩杯的方糖用時相同。' : result+'的方糖較快溶解，相差 '+seconds(Math.abs(stirred-still))+' 秒。';
-    el('save-times').disabled=saving || !result;
-    el('switch').disabled=saving || busyPhoto;
+    const quickerCup=result==='攪拌' ? 'B 杯（攪拌）' : 'A 杯（不攪拌）';
+    el('comparison').textContent=!result ? '兩杯都有時間後，就可以比較。' : result==='用時相同'
+      ? '兩杯的方糖用時相同。' : quickerCup+'的方糖較快溶解，相差 '+seconds(Math.abs(stirred-still))+' 秒。';
+    el('retry-times').hidden=!timers.some(timer=>draft[timer.key].pending && draft[timer.key].uploadError==='failed');
+    el('switch').disabled=busyPhoto;
   }
   function change() {persist();draw();message('time-msg','');}
   function updateGate(value,failed=false) {
@@ -304,7 +397,7 @@ function studentApp() {
     el('send').disabled=!photo || !open || busyPhoto;
     el('take').disabled=busyPhoto;
     el('choose').disabled=busyPhoto;
-    el('switch').disabled=busyPhoto || saving;
+    el('switch').disabled=busyPhoto;
   }
   async function checkGate() {
     if(!person || opening) return;
@@ -347,6 +440,7 @@ function studentApp() {
     el('identity').textContent='第 '+person.group+' 組 · '+person.initial;
     message('time-msg','');message('photo-msg','');clearPhoto();
     draw();
+    syncPendingReadings();
     showActivity(new URLSearchParams(location.search).get('activity'),focus);
     checkGate();
     call('student_read',{student:person.id,device:draft.device}).then(result=>{
@@ -377,9 +471,8 @@ function studentApp() {
   });
   el('entry-form').addEventListener('submit',event=>{event.preventDefault();if(selected) enter(selected,true);});
   el('switch').addEventListener('click',()=>{
-    if(timers.some(timer=>draft[timer.key].started) && !confirm('秒錶仍在計時。要停止計時並切換學生嗎？')) return;
-    const now=Date.now();
-    for(const timer of timers) if(draft[timer.key].started) stop(draft[timer.key],now);
+    if(timers.some(timer=>draft[timer.key].started) && !confirm('仍有秒錶在計時。要結束這次計時並切換學生嗎？')) return;
+    for(const timer of timers) delete draft[timer.key].started;
     persist();
     saveDraft(activeKey,null,sessionStorage);
     inquiry?.destroy();
@@ -403,15 +496,8 @@ function studentApp() {
     });
   }
   addEventListener('popstate',()=>{if(person) showActivity(new URLSearchParams(location.search).get('activity'));});
-  el('save-times').addEventListener('click',async()=>{
-    const values=measurements();
-    saving=true;draw(false);message('time-msg','正在儲存…');
-    try {
-      await call('save_times',{student:person.id,device:draft.device,...values});
-      message('time-msg',demo?'兩個時間已存到此瀏覽器。':'兩個時間已儲存，老師可以查看。');
-    } catch {message('time-msg','暫未儲存成功，請再按一次儲存。',true);}
-    finally {saving=false;draw(false);}
-  });
+  el('retry-times').addEventListener('click',syncPendingReadings);
+  addEventListener('online',syncPendingReadings);
   el('take').addEventListener('click',()=>el('camera').click());
   el('choose').addEventListener('click',()=>el('gallery').click());
   for(const id of ['camera','gallery']) el(id).addEventListener('change',async event=>{
@@ -492,15 +578,16 @@ function teacherApp() {
     el('records').replaceChildren();
     const group=Number(el('filter').value);
     const visible=roster.filter(person=>!group||group===person.group);
-    let times=0,inquiries=0,photos=0;
+    let times=0,partial=0,inquiries=0,photos=0;
     for(const person of visible) {
       const entries=rows.filter(item=>item.student===person.id);
-      if(entries.some(item=>item.timeAt)) times++;
+      if(entries.some(item=>item.still!=null && item.stirred!=null)) times++;
+      else if(entries.some(item=>item.still!=null || item.stirred!=null)) partial++;
       if(entries.some(item=>item.inquiry?.submittedAt)) inquiries++;
       if(entries.some(item=>item.photoAt)) photos++;
       for(const item of entries.length?entries:[{}]) {
         const row=document.createElement('tr');
-        for(const value of ['第 '+person.group+' 組',person.initial,seconds(item.stirred),seconds(item.still),winner(item.stirred,item.still)||'—']) {
+        for(const value of ['第 '+person.group+' 組',person.initial,seconds(item.still),seconds(item.stirred),winner(item.stirred,item.still)||'—']) {
           const cell=document.createElement('td');cell.textContent=value;row.append(cell);
         }
         const inquiryCell=document.createElement('td');
@@ -521,7 +608,8 @@ function teacherApp() {
         row.append(cell);el('records').append(row);
       }
     }
-    el('count').textContent=times+' / '+visible.length+' 人已記錄時間 · '+inquiries+' 人已交水溫探究 · '+photos+' 人已交設計圖';
+    el('count').textContent=times+' / '+visible.length+' 人已記錄兩杯'+(partial ? ' · '+partial+' 人已記錄一杯' : '')+
+      ' · '+inquiries+' 人已交水溫探究 · '+photos+' 人已交設計圖';
   }
   function invalidSession(error,id) {
     if(error.message==='teacher') {
