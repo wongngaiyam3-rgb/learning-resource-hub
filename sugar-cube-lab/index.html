@@ -38,6 +38,13 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{font-weight:800;p
 .timer .reading-status[data-state=synced]{color:#006b61}
 .timer .reading-status[data-state=failed],.timer .reading-status[data-state=stale]{color:#a03131}
 @media(prefers-reduced-motion:reduce){.timer[data-cup=B] :is(.timer-spoon,.timer-ring){animation:none}}
+
+.danger{min-height:44px;padding:8px 13px;border-radius:10px;border:1px solid #ad4a45;background:#fff3f2;color:#842c2a;font-weight:800;line-height:1.35}
+.danger:not(:disabled):hover{background:#fae2e0}
+.reset-dialog{width:min(460px,90vw)}
+.reset-dialog form{display:grid;gap:10px}
+.reset-dialog label{font-weight:750}
+.reset-dialog .actions{justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -71,11 +78,19 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{font-weight:800;p
 </section>
 <section id="teacher" hidden><form id="login" class="card login"><h2>老師登入</h2><label for="password">教師密碼</label><input id="password" type="password" autocomplete="current-password" required><button class="primary">登入</button><p id="login-msg" class="msg" role="status"></p></form>
 <div id="dashboard" hidden><div class="card gate"><div><h2>第 2 頁 · 水溫探究 <span id="teacher-gate" class="pill">讀取中</span></h2><p>開放後，所有組別都可組裝裝置、進行模擬和提交探究紀錄。</p><p id="gate-msg" class="msg" role="status"></p></div><button class="primary" id="toggle-gate" disabled>讀取中</button></div>
-<section class="card"><div class="records-head"><div><h2>學生紀錄</h2><p id="count"></p></div><div class="actions"><select id="filter" aria-label="按組別篩選"><option value="">全部組別</option></select><button id="refresh" class="secondary">更新紀錄</button></div></div><p id="records-msg" class="msg" role="status"></p><div class="table-wrap"><table><thead><tr><th scope="col">組別</th><th scope="col">學生</th><th scope="col">A 杯 不攪拌（秒）</th><th scope="col">B 杯 攪拌（秒）</th><th scope="col">較快溶解</th><th scope="col">水溫探究</th><th scope="col">設計圖</th></tr></thead><tbody id="records"></tbody></table></div></section><button class="text-button" id="logout">登出教師平台</button></div>
+<section class="card"><div class="records-head"><div><h2>學生紀錄</h2><p id="count"></p></div><div class="actions"><select id="filter" aria-label="按組別篩選"><option value="">全部組別</option></select><button id="refresh" class="secondary">更新紀錄</button><button type="button" id="reset-all" class="danger">重置全部學生紀錄</button></div></div><p id="reset-status" class="msg" role="status"></p><p id="records-msg" class="msg" role="status"></p><div class="table-wrap"><table><thead><tr><th scope="col">組別</th><th scope="col">學生</th><th scope="col">A 杯 不攪拌（秒）</th><th scope="col">B 杯 攪拌（秒）</th><th scope="col">較快溶解</th><th scope="col">水溫探究</th><th scope="col">設計圖</th><th scope="col">紀錄操作</th></tr></thead><tbody id="records"></tbody></table></div></section><button class="text-button" id="logout">登出教師平台</button></div>
 </section></main>
 <template id="timer-template"><article class="card timer"><div class="row"><h3></h3><span class="symbol" aria-hidden="true"></span></div><figure class="timer-figure"><div class="timer-sample" aria-hidden="true"><img src="./assets/beaker.webp" alt="" width="350" height="439"><span class="timer-liquid"></span><span class="timer-cube"></span><span class="timer-spoon"></span><span class="timer-ring"></span></div><figcaption></figcaption></figure><div class="clock">00:00.00</div><p class="reading-status" role="status"></p><div class="actions"><button type="button" class="primary stop" disabled>停止並記錄</button><button type="button" class="secondary reset">歸零</button></div><label class="manual"><span>手動輸入時間</span><span><input type="number" min="0.01" max="3600" step="0.01" inputmode="decimal" placeholder="0.00"><span>秒</span></span></label></article></template>
 <dialog id="dialog"><div class="dialog-head"><h2>探究設計圖</h2><form method="dialog"><button class="secondary">關閉</button></form></div><p id="dialog-msg" class="msg" role="status"></p><img id="teacher-photo" alt="學生畫的水溫探究設計圖" hidden></dialog>
 <dialog id="inquiry-dialog" aria-labelledby="inquiry-dialog-title"><div class="dialog-head"><h2 id="inquiry-dialog-title">水溫探究紀錄</h2><form method="dialog"><button class="secondary">關閉</button></form></div><ul id="inquiry-details"></ul></dialog>
+<dialog id="reset-dialog" class="reset-dialog" aria-labelledby="reset-title"><form id="reset-form">
+  <h2 id="reset-title">重置學習紀錄</h2>
+  <p id="reset-detail"></p>
+  <label for="reset-confirm">請輸入「<span id="reset-word"></span>」確認</label>
+  <input id="reset-confirm" autocomplete="off" required>
+  <p id="reset-error" class="msg error" role="status"></p>
+  <div class="actions"><button type="button" class="secondary" id="reset-cancel">取消</button><button type="submit" class="danger" id="reset-submit" disabled>確認重置</button></div>
+</form></dialog>
 <footer class="frame footer">ivan’s learning-explorer</footer>
 <script type="module">
 import { createInquiry, inquiryRecord, predictions } from "./inquiry.js?v=4";
@@ -99,7 +114,7 @@ const placeholder = ['甲','乙','丙','丁'];
 const roster = counts.flatMap((count,group) => Array.from({length:count},(_,index) => ({
   group:group+1, id:(group+1)*10+index+1, initial:validRoster && !demo ? supplied[group][index] : placeholder[index]
 })));
-const draftPrefix = demo ? 'sugar-demo-draft-' : 'sugar-live-draft-' + room.slice(0,12) + '-';
+const draftPrefix = demo ? 'sugar-demo-v2-draft-' : 'sugar-live-draft-' + room.slice(0,12) + '-';
 const classHash = demo ? '' : location.hash;
 const link = (params = '') => './' + params + classHash;
 const maxCs = 360000;
@@ -136,7 +151,8 @@ function option(container,name,value,text) {
 }
 function demoCall(action,data) {
   const gateKey='sugar-demo-open-v1';
-  const entriesKey='sugar-demo-results-v1';
+  const entriesKey='sugar-demo-results-v2';
+  const epochKey='sugar-demo-epochs-v2';
   const opened=read(gateKey,false);
   if(action==='status') return {open:opened};
   if(action==='gate') {
@@ -144,10 +160,30 @@ function demoCall(action,data) {
     return {open:data.open};
   }
   const entries=read(entriesKey,{});
+  const epochs=read(epochKey,{});
+  if(action==='reset_records') {
+    const all=data.student==null;
+    if(data.confirm!==(all?'RESET_ALL':'RESET_STUDENT')) throw new Error('confirmation');
+    const targets=roster.filter(person=>all||person.id===data.student).map(person=>person.id);
+    if(!targets.length) throw new Error('student');
+    let count=0;
+    for(const id of targets) epochs[id]=(epochs[id]||1)+1;
+    for(const [device,entry] of Object.entries(entries)) {
+      if(targets.includes(entry.student)) {
+        delete entries[device];
+        count++;
+      }
+    }
+    store(entriesKey,entries);
+    store(epochKey,epochs);
+    return {ok:true,count};
+  }
   const row=entries[data.device] ?? {id:data.device,student:data.student};
-  if(action==='student_read') return row;
+  const epoch=epochs[data.student]||1;
+  if(action==='student_read') return {...row,epoch,open:opened};
   if(action==='list') return {open:opened,rows:Object.values(entries).map(({photo,...entry})=>entry)};
   if(action==='photo') return {photo:entries[data.id]?.photo};
+  if(data.epoch!==epoch) throw new Error('reset_required');
   if(action==='save_time') {
     const key=data.cup==='A' ? 'still' : 'stirred';
     if(row.timingRound!==data.run) {
@@ -196,6 +232,7 @@ function studentApp() {
   let draft=null;
   const timeUploads=new Set();
   let opening=false;
+  let readyEpoch=false;
   let open=false;
   let photo='';
   let photoSequence=0;
@@ -245,7 +282,7 @@ function studentApp() {
     return timer;
   });
   el('start-both').addEventListener('click',()=>{
-    if(!draft || timers.some(timer=>draft[timer.key].started)) return;
+    if(!draft || !readyEpoch || timers.some(timer=>draft[timer.key].started)) return;
     const started=Date.now();
     beginRound(started);
     for(const timer of timers) draft[timer.key]={started};
@@ -270,7 +307,7 @@ function studentApp() {
     draft.lastRecordedMs=Math.max(now,draft.timingRound.startedMs,(draft.lastRecordedMs||0)+1);
     trial.value=value;
     trial.pending={
-      ...draft.timingRound,cup:timer.cup,centiseconds:value,recordedMs:draft.lastRecordedMs
+      ...draft.timingRound,cup:timer.cup,centiseconds:value,recordedMs:draft.lastRecordedMs,epoch:draft.epoch
     };
     delete trial.uploadError;
     change();
@@ -278,7 +315,7 @@ function studentApp() {
   }
   async function uploadReading(timer) {
     const pending=draft?.[timer.key].pending;
-    if(!pending || !person) return;
+    if(!pending || !person || !readyEpoch || pending.epoch!==draft.epoch) return;
     const pupil=person.id, device=draft.device, cacheKey=draftPrefix+pupil;
     const uploadId=device+':'+pending.cup+':'+pending.recordedMs;
     if(timeUploads.has(uploadId)) return;
@@ -287,8 +324,12 @@ function studentApp() {
     persist();draw(false);
     let issue='';
     try { await call('save_time',{student:pupil,device,...pending}); }
-    catch(error) { issue=error.message==='stale' ? 'stale' : 'failed'; }
-    finally {
+    catch(error) {
+      issue=error.message==='stale' ? 'stale' : 'failed';
+      if(error.message==='reset_required' && person?.id===pupil && draft?.device===device && draft.epoch===pending.epoch) {
+        recheckEpoch();
+      }
+    } finally {
       timeUploads.delete(uploadId);
       const active=person?.id===pupil && draft?.device===device;
       const data=active ? draft : read(cacheKey,null);
@@ -340,15 +381,15 @@ function studentApp() {
     const runningCount=timers.filter(timer=>draft[timer.key].started).length;
     const hasMeasurement=timers.some(timer=>draft[timer.key].value!=null);
     const now=Date.now();
-    el('start-both').disabled=runningCount>0;
+    el('start-both').disabled=!readyEpoch || runningCount>0;
     el('start-both').textContent=runningCount>0 ? '計時中' : hasMeasurement ? '重新同時計時' : '同時開始計時';
-    el('sync-status').textContent=runningCount===2 ? '兩杯正在計時。' : runningCount===1
+    el('sync-status').textContent=!readyEpoch ? '確認課堂紀錄狀態中…' : runningCount===2 ? '兩杯正在計時。' : runningCount===1
       ? '另一杯仍在計時。' : '兩杯會由 00:00.00 同時開始。';
     for(const timer of timers) {
       const trial=draft[timer.key];
-      timer.stopButton.disabled=!trial.started;
-      timer.reset.disabled=runningCount>0 || trial.value==null;
-      timer.input.disabled=!!trial.started;
+      timer.stopButton.disabled=!readyEpoch || !trial.started;
+      timer.reset.disabled=!readyEpoch || runningCount>0 || trial.value==null;
+      timer.input.disabled=!readyEpoch || !!trial.started;
       showReadingStatus(timer,trial);
       timer.clock.textContent=clockText(trial.started ? elapsed(trial.started,now) : (trial.value ?? 0));
       if(sync) timer.input.value=trial.value == null ? '' : seconds(trial.value);
@@ -373,18 +414,22 @@ function studentApp() {
     updateUpload();
   }
   function updateInquiry() {
-    const active=Boolean(person && open && !el('design-page').hidden);
+    const active=Boolean(person && readyEpoch && open && !el('design-page').hidden);
     if(active && !inquiry) {
       const student=person.id;
       const device=draft.device;
+      const epoch=draft.epoch;
       inquiry=createInquiry(el('inquiry'),{
-        cacheKey:draftPrefix+'inquiry-v1-'+student,
+        cacheKey:draftPrefix+'inquiry-v2-'+student+'-'+epoch,
         onSubmit:async report=>{
-          if(!open) throw new Error('locked');
+          if(!open || !readyEpoch) throw new Error('locked');
           try {
-            return await call('save_inquiry',{student,device,inquiry:report});
+            return await call('save_inquiry',{student,device,epoch,inquiry:report});
           } catch(error) {
-            if(error.message==='locked' && draft?.device===device) updateGate(false);
+            if(draft?.device===device && draft.epoch===epoch) {
+              if(error.message==='locked') updateGate(false);
+              if(error.message==='reset_required') recheckEpoch();
+            }
             throw error;
           }
         },
@@ -394,20 +439,59 @@ function studentApp() {
     inquiry?.setActive(active);
   }
   function updateUpload() {
-    el('send').disabled=!photo || !open || busyPhoto;
+    el('send').disabled=!photo || !open || !readyEpoch || busyPhoto;
     el('take').disabled=busyPhoto;
     el('choose').disabled=busyPhoto;
     el('switch').disabled=busyPhoto;
+  }
+  function clearInquiry() {
+    inquiry?.destroy();
+    inquiry=null;
+    el('optional-design').hidden=true;
+    el('optional-design').open=false;
+  }
+  function recheckEpoch() {
+    readyEpoch=false;
+    opening=false;
+    gateSequence++;
+    draw(false);
+    updateGate(false);
+    checkGate();
   }
   async function checkGate() {
     if(!person || opening) return;
     opening=true;
     const sequence=++gateSequence;
     try {
-      const result=await call('status');
-      if(sequence===gateSequence) updateGate(result.open);
+      const result=await call('student_read',{student:person.id,device:draft.device});
+      if(sequence!==gateSequence) return;
+      if(!Number.isSafeInteger(result.epoch)) throw new Error('invalid');
+      const wasReady=readyEpoch;
+      const reset=draft.epoch!==result.epoch;
+      const wasReset=reset && draft.epoch!=null;
+      readyEpoch=true;
+      if(reset) {
+        if(wasReset) saveDraft(draftPrefix+'inquiry-v2-'+person.id+'-'+draft.epoch,null);
+        draft={device:draft.device,epoch:result.epoch,stirred:{},still:{}};
+        clearInquiry();
+        busyPhoto=false;
+        clearPhoto();
+        message('photo-msg','');
+        persist();
+      }
+      updateGate(result.open);
+      if(reset || !wasReady) {
+        draw();
+        if(wasReset) message('time-msg','老師已重置紀錄，可以開始新的實驗。');
+        else message('time-msg','');
+        if(result.photoAt && !photo && !busyPhoto) message('photo-msg','已有一張設計圖紀錄。');
+        syncPendingReadings();
+      }
     } catch {
-      if(sequence===gateSequence) updateGate(false,true);
+      if(sequence===gateSequence) {
+        updateGate(false,true);
+        if(!readyEpoch) message('time-msg','暫時無法確認課堂紀錄，請重新連線後再試。',true);
+      }
     } finally {
       if(sequence===gateSequence) opening=false;
     }
@@ -433,19 +517,15 @@ function studentApp() {
     person=pupil;
     draft=read(draftPrefix+person.id,null) ?? {device:crypto.randomUUID(),stirred:{},still:{}};
     persist();
-    const current=draft;
+    readyEpoch=false;
     saveDraft(activeKey,person.id,sessionStorage);
     el('entry').hidden=true;
     el('activity').hidden=false;
     el('identity').textContent='第 '+person.group+' 組 · '+person.initial;
     message('time-msg','');message('photo-msg','');clearPhoto();
     draw();
-    syncPendingReadings();
     showActivity(new URLSearchParams(location.search).get('activity'),focus);
     checkGate();
-    call('student_read',{student:person.id,device:draft.device}).then(result=>{
-      if(draft===current && result.photoAt && !photo && !busyPhoto) message('photo-msg','已有一張設計圖紀錄。');
-    }).catch(()=>{});
   }
   function showEntry() {
     el('entry-form').reset();
@@ -475,11 +555,8 @@ function studentApp() {
     for(const timer of timers) delete draft[timer.key].started;
     persist();
     saveDraft(activeKey,null,sessionStorage);
-    inquiry?.destroy();
-    inquiry=null;
-    el('optional-design').hidden=true;
-    el('optional-design').open=false;
-    draft=null;person=null;opening=false;gateSequence++;
+    clearInquiry();
+    draft=null;person=null;opening=false;readyEpoch=false;gateSequence++;
     clearPhoto();updateGate(false);
     el('activity').hidden=true;
     showEntry();
@@ -514,25 +591,38 @@ function studentApp() {
       el('preview').src=photo;el('preview').hidden=false;
       message('photo-msg','檢查相片後，按「上傳設計圖」。');
     } catch {
-      clearPhoto();
+      if(sequence!==photoSequence) return;
+      photo='';
+      el('preview').hidden=true;
+      el('preview').removeAttribute('src');
       message('photo-msg','未能讀取相片。請重新拍攝或選擇 JPG、PNG。',true);
-    } finally {busyPhoto=false;updateUpload();}
+    } finally {
+      if(sequence===photoSequence) {busyPhoto=false;updateUpload();}
+    }
   });
   el('send').addEventListener('click',async()=>{
-    if(!open || !photo || busyPhoto) return;
+    if(!open || !readyEpoch || !photo || busyPhoto) return;
+    const sequence=photoSequence;
     busyPhoto=true;updateUpload();message('photo-msg','正在上傳…');
     try {
-      await call('save_photo',{student:person.id,device:draft.device,photo:photo.split(',')[1]});
+      await call('save_photo',{student:person.id,device:draft.device,epoch:draft.epoch,photo:photo.split(',')[1]});
+      if(sequence!==photoSequence) return;
       photo='';
       message('photo-msg',demo?'設計圖已存到此瀏覽器。':'上傳成功，老師已收到你的設計圖。');
     } catch(error) {
+      if(sequence!==photoSequence) return;
+      if(error.message==='reset_required') return recheckEpoch();
       if(error.message==='locked') updateGate(false);
       message('photo-msg',error.message==='locked'?'老師已鎖定第二頁，請等候再開放。':'還未上傳成功，請再試。',true);
-    } finally {busyPhoto=false;updateUpload();}
+    } finally {
+      if(sequence===photoSequence) {busyPhoto=false;updateUpload();}
+    }
   });
   el('check').addEventListener('click',checkGate);
   addEventListener('focus',checkGate);
-  addEventListener('storage',event=>{if(demo && event.key==='sugar-demo-open-v1') checkGate();});
+  addEventListener('storage',event=>{
+    if(demo && ['sugar-demo-open-v1','sugar-demo-epochs-v2'].includes(event.key)) checkGate();
+  });
   setInterval(tick,50);
   setInterval(checkGate,4000);
   const saved=roster.find(item=>item.id===read(activeKey,null,sessionStorage));
@@ -566,6 +656,8 @@ function teacherApp() {
   el('role').textContent='學生入口 ↗';
   el('teacher').hidden=false;
   let token='',open=null,rows=[],busy=false,version=0;
+  let resetTarget=null;
+  let resetting=false;
   function drawGate() {
     const badge=el('teacher-gate');
     badge.textContent=open===null?'讀取中':open?'已開放':'已鎖定';
@@ -573,6 +665,7 @@ function teacherApp() {
     el('toggle-gate').textContent=open===null?'讀取中':open?'鎖定第二頁':'開放第二頁';
     el('toggle-gate').disabled=busy || open===null;
     el('refresh').disabled=busy;
+    el('reset-all').disabled=busy;
   }
   function drawRecords() {
     el('records').replaceChildren();
@@ -585,7 +678,7 @@ function teacherApp() {
       else if(entries.some(item=>item.still!=null || item.stirred!=null)) partial++;
       if(entries.some(item=>item.inquiry?.submittedAt)) inquiries++;
       if(entries.some(item=>item.photoAt)) photos++;
-      for(const item of entries.length?entries:[{}]) {
+      for(const [index,item] of (entries.length?entries:[{}]).entries()) {
         const row=document.createElement('tr');
         for(const value of ['第 '+person.group+' 組',person.initial,seconds(item.still),seconds(item.stirred),winner(item.stirred,item.still)||'—']) {
           const cell=document.createElement('td');cell.textContent=value;row.append(cell);
@@ -605,7 +698,16 @@ function teacherApp() {
           button.addEventListener('click',()=>viewPhoto(item,person));
           cell.append(button);
         } else cell.textContent='—';
-        row.append(cell);el('records').append(row);
+        row.append(cell);
+        const resetCell=document.createElement('td');
+        if(index===0) {
+          const reset=document.createElement('button');
+          reset.type='button';reset.className='danger';reset.textContent='重置該生';
+          reset.setAttribute('aria-label','重置第 '+person.group+' 組 '+person.initial+' 的紀錄');
+          reset.addEventListener('click',()=>askReset(person));
+          resetCell.append(reset);
+        }
+        row.append(resetCell);el('records').append(row);
       }
     }
     el('count').textContent=times+' / '+visible.length+' 人已記錄兩杯'+(partial ? ' · '+partial+' 人已記錄一杯' : '')+
@@ -616,6 +718,7 @@ function teacherApp() {
       token='';rows=[];open=null;drawRecords();
       if(el('dialog').open) el('dialog').close();
       if(el('inquiry-dialog').open) el('inquiry-dialog').close();
+      if(el('reset-dialog').open) el('reset-dialog').close();
       el('dashboard').hidden=true;el('login').hidden=false;
       message('login-msg','登入已逾時，請重新登入。',true);
     } else message(id,network,true);
@@ -630,6 +733,52 @@ function teacherApp() {
     } catch(error) {invalidSession(error,'records-msg');}
     finally {busy=false;drawGate();}
   }
+  function askReset(pupil=null) {
+    if(busy) return;
+    resetTarget=pupil;
+    const scope=pupil ? '第 '+pupil.group+' 組 '+pupil.initial : '全部學生';
+    el('reset-title').textContent='重置'+scope+'的紀錄';
+    el('reset-detail').textContent='這會清除教師平台上'+scope+'的計時、水溫探究和設計圖。學生的裝置會自動重新開始。';
+    el('reset-word').textContent=pupil ? '重置該生' : '重置全部';
+    el('reset-confirm').value='';
+    el('reset-submit').disabled=true;
+    message('reset-error','');
+    el('reset-dialog').showModal();
+    el('reset-confirm').focus();
+  }
+  el('reset-all').addEventListener('click',()=>askReset());
+  el('reset-cancel').addEventListener('click',()=>el('reset-dialog').close());
+  el('reset-dialog').addEventListener('cancel',event=>{if(resetting) event.preventDefault();});
+  el('reset-confirm').addEventListener('input',()=>{
+    el('reset-submit').disabled=resetting || el('reset-confirm').value.trim()!==el('reset-word').textContent;
+  });
+  el('reset-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(busy || el('reset-confirm').value.trim()!==el('reset-word').textContent) return;
+    const pupil=resetTarget;
+    resetting=true;busy=true;drawGate();
+    el('reset-confirm').disabled=true;
+    el('reset-cancel').disabled=true;
+    el('reset-submit').disabled=true;
+    let done=false;
+    try {
+      const result=await call('reset_records',{token,student:pupil?.id??null,confirm:pupil?'RESET_STUDENT':'RESET_ALL'});
+      rows=pupil ? rows.filter(row=>row.student!==pupil.id) : [];
+      drawRecords();
+      el('reset-dialog').close();
+      message('reset-status','已重置'+(pupil?'該學生':'全部學生')+'的紀錄，共清除 '+result.count+' 筆。');
+      done=true;
+    } catch(error) {
+      if(error.message==='teacher') invalidSession(error,'records-msg');
+      else message('reset-error','未能重置紀錄，請再試。',true);
+    } finally {
+      busy=false;resetting=false;drawGate();
+      el('reset-confirm').disabled=false;
+      el('reset-cancel').disabled=false;
+      el('reset-submit').disabled=done;
+    }
+    if(done) await refresh();
+  });
   function viewInquiry(report,person) {
     el('inquiry-dialog-title').textContent='第 '+person.group+' 組 · '+person.initial+' 的探究紀錄';
     const prediction=predictions.find(([key])=>key===report.prediction)?.[1] || '—';
