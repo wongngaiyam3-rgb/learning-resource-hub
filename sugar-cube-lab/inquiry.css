@@ -21,9 +21,11 @@
 .inq-part {background:#eef4fb;border:1px solid #d5e2ef;border-radius:8px;padding:7px;display:grid;gap:5px;align-content:start}
 .inq-part h4,.inq-cup h4 {margin:0;font-size:1rem}
 .inq-chip,.inq-slot {min-height:42px;border:1px solid #97afc7;border-radius:7px;font:inherit;font-weight:750;color:#163958;background:#fff;text-align:left;padding:6px 8px}
-.inq-chip {cursor:grab}
+.inq-chip {cursor:grab;touch-action:none;user-select:none}
 .inq-chip:active {cursor:grabbing}
 .inq-chip[aria-pressed=true],.inq-slot.target {background:#d8ebff;border:2px solid #22629d}
+.inq-slot.over {outline:3px solid #22629d;outline-offset:2px;background:#d8ebff}
+.inq-drag-ghost {position:fixed;top:0;left:0;z-index:20;pointer-events:none;background:#164677;color:#fff;border-radius:7px;padding:7px 10px;font-weight:800;box-shadow:0 4px 12px #132e5040}
 .inq-cups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .inq-cup {padding:9px;border:1px solid #b7cada;border-radius:12px;background:#f6fbff;--water:#a3d8f8;--glass:#7ca3bd;text-align:center}
 .inq-cup.hot {background:#fff1e9;border-color:#e7bcae;--water:#ffa689;--glass:#ac5a44}
