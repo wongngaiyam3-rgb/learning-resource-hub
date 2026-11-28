@@ -27,7 +27,7 @@ const materials = [
 const parts = [
   { key: 'water', name: '水溫', choices: [['hot', '熱水 50 °C'], ['cold', '冷水 20 °C']] },
   { key: 'volume', name: '水量', choices: [['50', '50 mL'], ['100', '100 mL']] },
-  { key: 'sugar', name: '方糖', choices: [['one', '1 粒方糖'], ['two', '2 粒方糖']] },
+  { key: 'sugar', name: '方糖數量', choices: [['one', '1 粒方糖'], ['two', '2 粒方糖']] },
   { key: 'motion', name: '攪拌方式', choices: [['still', '靜置'], ['stir', '攪拌']] }
 ];
 const sides = ['A', 'B'];
@@ -82,10 +82,7 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
   let running = false;
   let saving = false;
   let destroyed = false;
-  let selected = null;
   let feedback = '';
-  let drag = null;
-  let ignoredClick = null;
 
   const view = document.createElement('div');
   view.className = 'inq';
@@ -106,7 +103,6 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
   function move(step) {
     state.step = step;
     feedback = '';
-    selected = null;
     render();
     persist();
     view.querySelector('h3').focus();
@@ -136,15 +132,32 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
   }
 
   function assemblyMarkup() {
-    return `<p>把上面的卡拖到 A 杯或 B 杯的對應方格。也可先點卡，再點方格。</p>
-      <div class="inq-parts" aria-label="裝置選項">${parts.map(part => `<section class="inq-part">
-        <h4>${part.name}</h4>
-        ${part.choices.map(([id, text]) => `<button type="button" class="inq-chip" data-piece="${part.key}:${id}" aria-pressed="false">${text}</button>`).join('')}
-      </section>`).join('')}</div>
-      <div class="inq-cups">${sides.map(side => `<section class="inq-cup inq-build">
-        <h4>${side} 杯</h4><p>透明杯 · 與另一杯相同</p>
-        <div class="inq-glass mini neutral" aria-hidden="true"><div class="inq-water"></div><div class="inq-sugar" hidden></div></div>
-        <div class="inq-slots">${parts.map(part => `<button type="button" class="inq-slot" data-side="${side}" data-slot="${part.key}"><span>${part.name}</span><strong></strong></button>`).join('')}</div>
+    return `<p>直接為 A 杯和 B 杯選擇條件。看看插圖，再檢查兩杯的設計是否公平。</p>
+      <div class="inq-build-grid">${sides.map(side => `<section class="inq-build-card" data-build-cup="${side}" aria-labelledby="inq-cup-${side}">
+        <div class="inq-build-scene">
+          <div class="inq-build-head"><h4 id="inq-cup-${side}">${side} 杯</h4><span class="inq-build-temperature"></span></div>
+          <div class="inq-apparatus" aria-hidden="true">
+            <div class="inq-bench-shadow"></div>
+            <div class="inq-beaker-outline">
+              <div class="inq-warm-vapour"><i></i><i></i><i></i></div>
+              <div class="inq-beaker-walls">
+                <div class="inq-beaker-fill"><i></i></div>
+                <div class="inq-beaker-glint"></div>
+                <div class="inq-beaker-scale"></div>
+              </div>
+              <div class="inq-beaker-rim"></div>
+              <div class="inq-stirrer"></div>
+            </div>
+            <div class="inq-cube-tray"><i class="inq-cube-model"></i><i class="inq-cube-model"></i></div>
+          </div>
+          <p class="inq-build-status" role="status"></p>
+        </div>
+        <div class="inq-build-controls">${parts.map(part => `<fieldset class="inq-condition">
+          <legend>${part.name}</legend>
+          <div class="inq-condition-options">${part.choices.map(([id, label]) => `<label>
+            <input type="radio" name="setup-${side}-${part.key}" data-cup-side="${side}" data-condition="${part.key}" value="${id}"${selectedAttr(state.cups[side][part.key], id)}><span>${label}</span>
+          </label>`).join('')}</div>
+        </fieldset>`).join('')}</div>
       </section>`).join('')}</div>`;
   }
 
@@ -180,65 +193,23 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
             (state.step === 3 ? '檢查裝置並繼續' : '檢查並繼續') + '</button>'}
         </div>
       </section>`;
-    if (state.step === 3) drawAssembly();
+    if (state.step === 3) sides.forEach(drawCup);
     if (final) updateSimulationButtons();
     if (state.submitted && final) showReflection();
     if (feedback) setFeedback(feedback);
     onComplete(state.step === 4 && state.completed);
   }
 
-  function drawAssembly() {
-    for (const tile of view.querySelectorAll('[data-piece]')) {
-      tile.setAttribute('aria-pressed', String(tile.dataset.piece === selected));
-    }
-    for (const slot of view.querySelectorAll('[data-slot]')) {
-      const { side, slot: key } = slot.dataset;
-      const part = parts.find(item => item.key === key);
-      const value = state.cups[side][key];
-      const label = part.choices.find(([id]) => id === value)?.[1] || '放入選項';
-      slot.querySelector('strong').textContent = label;
-      slot.classList.toggle('filled', Boolean(value));
-      slot.classList.toggle('target', selected?.startsWith(key + ':') || false);
-      slot.setAttribute('aria-label', side + ' 杯' + part.name + '：' + label);
-    }
-    for (const side of sides) {
-      const cup = view.querySelector(`[data-side="${side}"]`).closest('.inq-cup');
-      const sample = state.cups[side];
-      cup.classList.toggle('hot', sample.water === 'hot');
-      cup.classList.toggle('cold', sample.water === 'cold');
-      cup.querySelector('.inq-glass').classList.toggle('neutral', !sample.water);
-      cup.querySelector('.inq-sugar').hidden = !sample.sugar;
-      cup.querySelector('.inq-water').style.height = sample.volume === '100' ? '64%' : '44%';
-    }
-  }
-
-  function place(slot, piece) {
-    const { side, slot: key } = slot.dataset;
-    const [type, value] = piece.split(':');
-    const part = parts.find(item => item.key === key);
-    if (!part || !sides.includes(side) || type !== key || !part.choices.some(([id]) => id === value)) {
-      setFeedback('這張卡要放到同一類的方格。');
-      return;
-    }
-    state.cups[side][key] = value;
-    selected = null;
-    state.completed = false;
-    state.submitted = false;
-    persist();
-    drawAssembly();
-    setFeedback(side + ' 杯的「' + part.name + '」已設定。', false);
-  }
-
-  function slotAt(event) {
-    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-slot]');
-    return target && view.contains(target) ? target : null;
-  }
-
-  function clearDrag() {
-    if (!drag) return;
-    drag.ghost?.remove();
-    drag.target?.classList.remove('over');
-    drag = null;
+  function drawCup(side) {
+    const cup = view.querySelector(`[data-build-cup="${side}"]`);
+    const sample = state.cups[side];
+    for (const { key } of parts) cup.dataset[key] = sample[key] || '';
+    const temperature = parts[0].choices.find(([id]) => id === sample.water)?.[1];
+    cup.querySelector('.inq-build-temperature').textContent = temperature || '水溫待選';
+    const count = parts.filter(({ key }) => sample[key]).length;
+    cup.querySelector('.inq-build-status').textContent = count === parts.length
+      ? '已選好全部條件'
+      : '已選 ' + count + '／' + parts.length + ' 項條件';
   }
 
   function next() {
@@ -369,7 +340,11 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
 
   view.addEventListener('change', event => {
     const input = event.target;
-    if (input.type === 'radio') {
+    const { cupSide, condition } = input.dataset;
+    if (sides.includes(cupSide) && condition) {
+      state.cups[cupSide][condition] = input.value;
+      drawCup(cupSide);
+    } else if (input.type === 'radio') {
       state.answers[input.name] = input.value;
       if (state.step === 4) {
         if (input.value !== 'hot') view.querySelector('.inq-reflection').hidden = true;
@@ -390,69 +365,18 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
     if (!active) return;
     const button = event.target.closest('button');
     if (!button) return;
-    if (button === ignoredClick) {
-      ignoredClick = null;
-      return;
-    }
-    const { action, piece, slot } = button.dataset;
+    const { action } = button.dataset;
     if (action === 'next') next();
     else if (action === 'back') move(state.step - 1);
     else if (action === 'run') run();
     else if (action === 'submit') submit();
-    else if (piece) {
-      selected = piece;
-      drawAssembly();
-      setFeedback('已選「' + button.textContent + '」。請點一個對應方格。', false);
-    } else if (slot) {
-      if (selected) place(button, selected);
-      else setFeedback('請先點選或拖動一張選項卡。');
-    }
   });
-  view.addEventListener('pointerdown', event => {
-    const tile = event.target.closest('[data-piece]');
-    if (!active || !tile || event.button !== 0 || !event.isPrimary) return;
-    ignoredClick = null;
-    drag = { tile, id: event.pointerId, x: event.clientX, y: event.clientY, target: null, ghost: null };
-    tile.setPointerCapture(event.pointerId);
-  });
-  view.addEventListener('pointermove', event => {
-    if (!drag || drag.id !== event.pointerId) return;
-    if (!drag.ghost) {
-      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 7) return;
-      const card = document.createElement('div');
-      card.className = 'inq-drag-ghost';
-      card.textContent = drag.tile.textContent;
-      card.setAttribute('aria-hidden', 'true');
-      document.body.append(card);
-      drag.ghost = card;
-    }
-    drag.ghost.style.transform = 'translate(' + (event.clientX + 10) + 'px,' + (event.clientY + 10) + 'px)';
-    const target = slotAt(event);
-    if (target === drag.target) return;
-    drag.target?.classList.remove('over');
-    target?.classList.add('over');
-    drag.target = target;
-  });
-  view.addEventListener('pointerup', event => {
-    if (!drag || drag.id !== event.pointerId) return;
-    const tile = drag.tile;
-    const moved = Boolean(drag.ghost) || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= 7;
-    const slot = moved ? slotAt(event) : null;
-    clearDrag();
-    if (!moved) return;
-    ignoredClick = tile;
-    setTimeout(() => { if (ignoredClick === tile) ignoredClick = null; }, 0);
-    if (slot) place(slot, tile.dataset.piece);
-  });
-  view.addEventListener('pointercancel', clearDrag);
-  view.addEventListener('lostpointercapture', clearDrag);
 
   render();
   return {
     setActive(value) {
       if (active === value) return;
       active = value;
-      if (!active) clearDrag();
       if (!active && running) {
         stopAnimation();
         feedback = '';
@@ -461,7 +385,6 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
     },
     destroy() {
       destroyed = true;
-      clearDrag();
       stopAnimation();
       host.replaceChildren();
     }
