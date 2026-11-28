@@ -84,6 +84,8 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
   let destroyed = false;
   let selected = null;
   let feedback = '';
+  let drag = null;
+  let ignoredClick = null;
 
   const view = document.createElement('div');
   view.className = 'inq';
@@ -107,7 +109,7 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
     selected = null;
     render();
     persist();
-    view.querySelector('h3').focus({ preventScroll: true });
+    view.querySelector('h3').focus();
   }
 
   function simMarkup() {
@@ -137,7 +139,7 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
     return `<p>把上面的卡拖到 A 杯或 B 杯的對應方格。也可先點卡，再點方格。</p>
       <div class="inq-parts" aria-label="裝置選項">${parts.map(part => `<section class="inq-part">
         <h4>${part.name}</h4>
-        ${part.choices.map(([id, text]) => `<button type="button" draggable="true" class="inq-chip" data-piece="${part.key}:${id}" aria-pressed="false">${text}</button>`).join('')}
+        ${part.choices.map(([id, text]) => `<button type="button" class="inq-chip" data-piece="${part.key}:${id}" aria-pressed="false">${text}</button>`).join('')}
       </section>`).join('')}</div>
       <div class="inq-cups">${sides.map(side => `<section class="inq-cup inq-build">
         <h4>${side} 杯</h4><p>透明杯 · 與另一杯相同</p>
@@ -225,6 +227,18 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
     persist();
     drawAssembly();
     setFeedback(side + ' 杯的「' + part.name + '」已設定。', false);
+  }
+
+  function slotAt(event) {
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-slot]');
+    return target && view.contains(target) ? target : null;
+  }
+
+  function clearDrag() {
+    if (!drag) return;
+    drag.ghost?.remove();
+    drag.target?.classList.remove('over');
+    drag = null;
   }
 
   function next() {
@@ -376,6 +390,10 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
     if (!active) return;
     const button = event.target.closest('button');
     if (!button) return;
+    if (button === ignoredClick) {
+      ignoredClick = null;
+      return;
+    }
     const { action, piece, slot } = button.dataset;
     if (action === 'next') next();
     else if (action === 'back') move(state.step - 1);
@@ -390,30 +408,51 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
       else setFeedback('請先點選或拖動一張選項卡。');
     }
   });
-  view.addEventListener('dragstart', event => {
-    const piece = event.target.closest('[data-piece]')?.dataset.piece;
-    if (!active || !piece) return;
-    event.dataTransfer.setData('text/plain', piece);
-    event.dataTransfer.effectAllowed = 'copy';
+  view.addEventListener('pointerdown', event => {
+    const tile = event.target.closest('[data-piece]');
+    if (!active || !tile || event.button !== 0 || !event.isPrimary) return;
+    ignoredClick = null;
+    drag = { tile, id: event.pointerId, x: event.clientX, y: event.clientY, target: null, ghost: null };
+    tile.setPointerCapture(event.pointerId);
   });
-  view.addEventListener('dragover', event => {
-    if (active && event.target.closest('[data-slot]')) {
-      event.preventDefault();
-      event.dataTransfer.dropEffect = 'copy';
+  view.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    if (!drag.ghost) {
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 7) return;
+      const card = document.createElement('div');
+      card.className = 'inq-drag-ghost';
+      card.textContent = drag.tile.textContent;
+      card.setAttribute('aria-hidden', 'true');
+      document.body.append(card);
+      drag.ghost = card;
     }
+    drag.ghost.style.transform = 'translate(' + (event.clientX + 10) + 'px,' + (event.clientY + 10) + 'px)';
+    const target = slotAt(event);
+    if (target === drag.target) return;
+    drag.target?.classList.remove('over');
+    target?.classList.add('over');
+    drag.target = target;
   });
-  view.addEventListener('drop', event => {
-    const slot = event.target.closest('[data-slot]');
-    if (!active || !slot) return;
-    event.preventDefault();
-    place(slot, event.dataTransfer.getData('text/plain'));
+  view.addEventListener('pointerup', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const tile = drag.tile;
+    const moved = Boolean(drag.ghost) || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= 7;
+    const slot = moved ? slotAt(event) : null;
+    clearDrag();
+    if (!moved) return;
+    ignoredClick = tile;
+    setTimeout(() => { if (ignoredClick === tile) ignoredClick = null; }, 0);
+    if (slot) place(slot, tile.dataset.piece);
   });
+  view.addEventListener('pointercancel', clearDrag);
+  view.addEventListener('lostpointercapture', clearDrag);
 
   render();
   return {
     setActive(value) {
       if (active === value) return;
       active = value;
+      if (!active) clearDrag();
       if (!active && running) {
         stopAnimation();
         feedback = '';
@@ -422,6 +461,7 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
     },
     destroy() {
       destroyed = true;
+      clearDrag();
       stopAnimation();
       host.replaceChildren();
     }
