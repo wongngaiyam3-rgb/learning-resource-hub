@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="小四科學互動練習。配對生活中的作用力和反作用力，對答案，再用兩個物體和力的方向解釋。">
+  <meta name="theme-color" content="#f9f7f0">
+  <title>力的拍檔｜作用力與反作用力</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#activity">跳至配對練習</a>
+  <header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">⇄</span><span>力的拍檔<small>ivan’s learning-explorer</small></span></a>
+    <nav aria-label="網站導覽"><button class="nav-button" id="demo-open" type="button">原理示範 <span aria-hidden="true">↗</span></button><a class="nav-button practice-link" href="#activity">開始練習 ↓</a></nav>
+  </div></header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-photo" aria-hidden="true"></div>
+      <div class="hero-content">
+        <span class="hero-kicker"><span></span> 小四科學 · 力與運動</span>
+        <h1 id="hero-title">作用力與<br><em>反作用力</em></h1>
+        <p>游泳、跳躍、踢波。找出生活中<br class="hero-break">成對出現的兩個力。</p>
+      </div>
+    </section>
+    <section class="activity" id="activity" aria-labelledby="activity-title">
+      <div class="section-head">
+        <div><h2 id="activity-title" tabindex="-1">生活中的力配對</h2><p>先選一張作用力卡，再選它的反作用力卡。</p></div>
+        <div class="identity" id="identity" hidden><span id="identity-name"></span><button id="switch" type="button">切換學生</button></div>
+      </div>
+      <form class="entry" id="entry">
+        <div class="entry-intro"><span class="entry-icon" aria-hidden="true">♧</span><div><strong>學生報到</strong><small>選擇班別和學號</small></div></div>
+        <div class="entry-inputs">
+          <label><span class="sr-only">班別</span><select id="class" required><option value="">班別</option><option>4A</option><option>4B</option><option>4C</option></select></label>
+          <label><span class="sr-only">學號</span><select id="number" required><option value="">學號</option></select></label>
+          <button class="primary" type="submit">開始配對 <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+      <div class="workspace">
+        <section class="board" id="board" aria-labelledby="round-title">
+          <div class="board-head"><div><span class="eyebrow" id="round-label"></span><h3 id="round-title" tabindex="-1"></h3></div><span id="pair-count" class="pair-count"></span></div>
+          <div class="pair-board" id="pair-board">
+            <canvas class="lines" id="lines" aria-hidden="true"></canvas>
+            <div class="card-column"><h4><span class="column-mark action-mark" aria-hidden="true">↗</span>作用力</h4><div class="cards" id="actions"></div></div>
+            <div class="card-column"><h4><span class="column-mark reaction-mark" aria-hidden="true">↙</span>反作用力</h4><div class="cards" id="reactions"></div></div>
+          </div>
+          <div class="board-footer" id="board-footer"><p id="feedback" role="status" aria-live="polite"></p><div class="board-buttons"><button id="clear" type="button" class="quiet">清除配對</button><button id="check" type="button" class="primary">對答案 <span aria-hidden="true">→</span></button></div></div>
+          <section class="review" id="review" aria-labelledby="review-title" hidden>
+            <h3 id="review-title" tabindex="-1">答案與解釋</h3>
+            <div id="explanations"></div>
+            <div class="review-actions"><button id="retry" type="button" class="secondary">修正配對</button><button id="next" type="button" class="primary">下一輪 <span aria-hidden="true">→</span></button></div>
+          </section>
+          <section class="finish" id="finish" hidden></section>
+        </section>
+        <aside class="sidebar" aria-label="配對提示及進度">
+          <section class="tip">
+            <span class="tip-icon" aria-hidden="true">✦</span><h3>配對提示</h3>
+            <p>先找出<strong>哪兩個物體</strong>互相施力，再看力的方向。</p>
+            <ul><li><span aria-hidden="true">⇄</span> 方向相反</li><li><span aria-hidden="true">＝</span> 大小相同</li><li><span aria-hidden="true">◷</span> 同時出現</li><li><span aria-hidden="true">◫</span> 各作用在一個物體上</li></ul>
+            <button type="button" id="tip-demo">看游泳示範 <span aria-hidden="true">↗</span></button>
+          </section>
+          <section class="progress-card" aria-labelledby="progress-title"><h3 id="progress-title">練習進度</h3><ol id="progress"></ol><p class="local-status" id="local-status" hidden></p></section>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer shell"><span>ivan’s learning-explorer</span><a href="#activity">回到練習 ↑</a></footer>
+  <dialog id="demo" aria-labelledby="demo-title">
+    <div class="dialog-head"><div><span class="eyebrow">原理示範</span><h2 id="demo-title">游泳時，誰推誰？</h2></div><button id="demo-close" aria-label="關閉示範" type="button">×</button></div>
+    <p>游泳的人用手把水向後推。就在同一刻，水把手向前推。</p>
+    <div class="demo-pair" id="demo-pair"></div>
+    <p>兩個力大小相同、方向相反。一個力作用在水上，另一個力作用在手上。</p>
+    <button id="demo-done" class="primary" type="button">回到配對 →</button>
+  </dialog>
+</body>
+</html>

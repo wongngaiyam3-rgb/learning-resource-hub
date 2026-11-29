@@ -463,5 +463,23 @@
     "featured": true,
     "status": "available",
     "embed": false
+  },
+  {
+    "id": "force-pairs-p4",
+    "url": "https://wongngaiyam3-rgb.github.io/learning-resource-hub/force-pairs/",
+    "title": "力的拍檔｜作用力與反作用力",
+    "subject": "科學",
+    "unit": "力與運動",
+    "description": "三輪生活情境配對。學生每輪對答案，利用箭嘴和解釋比較兩個力的方向和受力物體。",
+    "icon": "⇄",
+    "type": "互動練習",
+    "minutes": "8–12",
+    "audience": "student",
+    "grade": "小四",
+    "featured": true,
+    "status": "available",
+    "checked": "2026-11-30",
+    "embed": true,
+    "pageTitle": "力的拍檔｜作用力與反作用力"
   }
 ]
