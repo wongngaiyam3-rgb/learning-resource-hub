@@ -23,7 +23,7 @@ const controlFactors = [
   ['size', '方糖的大小', true],
   ['time', '完全溶解所需的時間', false],
   ['number', '方糖的數量', true],
-  ['stirring', '攪拌方式', true]
+  ['stirring', '是否攪拌', true]
 ];
 const materials = [
   ['cups', '兩個相同的透明杯', true], ['hot', '熱水', true], ['salt', '食鹽', false],
@@ -34,7 +34,7 @@ const parts = [
   { key: 'water', name: '水溫', choices: [['hot', '熱水 50 °C'], ['cold', '冷水 20 °C']] },
   { key: 'volume', name: '水量', choices: [['50', '50 mL'], ['100', '100 mL']] },
   { key: 'sugar', name: '方糖數量', choices: [['one', '1 粒方糖'], ['two', '2 粒方糖']] },
-  { key: 'motion', name: '攪拌方式', choices: [['still', '靜置'], ['stir', '攪拌']] }
+  { key: 'motion', name: '是否攪拌', choices: [['still', '靜置'], ['stir', '攪拌']] }
 ];
 const sides = ['A', 'B'];
 const durations = {
