@@ -14,10 +14,16 @@ const factors = [
   { key: 'change', title: '改變的因素', prompt: '為了回答探究問題，兩杯要在哪方面不同？', correct: 'temperature',
     options: [['volume', '水量'], ['temperature', '水的溫度'], ['sugar', '方糖的大小']] },
   { key: 'measure', title: '量度的因素', prompt: '要記錄甚麼，才知道哪杯溶解得較快？', correct: 'time',
-    options: [['sweetness', '糖水的甜度'], ['time', '方糖完全溶解所需的時間'], ['color', '糖水的顏色']] },
-  { key: 'keep', title: '保持相同的因素', prompt: '選出一組兩杯都要保持相同的條件。', correct: 'fair',
-    options: [['same-temp', '水溫、水量、方糖大小'], ['different-stir', '水量、方糖大小，只有 A 杯攪拌'],
-      ['fair', '杯子、水量、方糖大小和數量、攪拌方式']] }
+    options: [['sweetness', '糖水的甜度'], ['time', '方糖完全溶解所需的時間'], ['color', '糖水的顏色']] }
+];
+const controlFactors = [
+  ['cups', '杯子的種類和大小', true],
+  ['temperature', '水的溫度', false],
+  ['volume', '水量', true],
+  ['size', '方糖的大小', true],
+  ['time', '完全溶解所需的時間', false],
+  ['number', '方糖的數量', true],
+  ['stirring', '攪拌方式', true]
 ];
 const materials = [
   ['cups', '兩個相同的透明杯', true], ['hot', '熱水', true], ['salt', '食鹽', false],
@@ -59,11 +65,11 @@ function selectedAttr(selected, value) {
   return selected === value ? ' checked' : '';
 }
 
-function question(key, title, prompt, options, value) {
+function question(key, title, prompt, options, value, multiple = false) {
   return `<fieldset class="inq-field">
     <legend>${title}</legend><p>${prompt}</p>
     <div class="inq-options">${options.map(([id, label]) => `<label class="inq-choice">
-      <input type="radio" name="${key}" value="${id}"${selectedAttr(value, id)}><span>${label}</span>
+      <input type="${multiple ? 'checkbox' : 'radio'}" name="${key}" value="${id}"${multiple ? (value?.includes(id) ? ' checked' : '') : selectedAttr(value, id)}><span>${label}</span>
     </label>`).join('')}</div>
   </fieldset>`;
 }
@@ -176,7 +182,9 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
         question('prediction', '我的假說', '先選你的預測，模擬之後再比較。', predictions, state.answers.prediction);
     }
     if (state.step === 1) {
-      return factors.map(item => question(item.key, item.title, item.prompt, item.options, state.answers[item.key])).join('');
+      const selected = Array.isArray(state.answers.keep) ? state.answers.keep : [];
+      return factors.map(item => question(item.key, item.title, item.prompt, item.options, state.answers[item.key])).join('') +
+        question('keep', '保持相同的因素（可多選）', '逐一勾選 A 杯和 B 杯都要保持相同的條件。', controlFactors, selected, true);
     }
     if (state.step === 2) {
       return `<fieldset class="inq-field"><legend>從材料枱選出實驗用品</legend>
@@ -229,6 +237,13 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
     if (state.step === 1) {
       const missing = factors.find(item => item.correct !== state.answers[item.key]);
       if (missing) return setFeedback('再看看「' + missing.title + '」。' + missing.prompt);
+      const kept = Array.isArray(state.answers.keep) ? state.answers.keep : [];
+      if (controlFactors.some(([id, , same]) => !same && kept.includes(id))) {
+        return setFeedback('再看看你選的條件。要改變或量度的因素，要放在前兩題。');
+      }
+      if (controlFactors.some(([id, , same]) => same && !kept.includes(id))) {
+        return setFeedback('還有條件要保持相同。想想兩杯會用甚麼材料和做法。');
+      }
     }
     if (state.step === 2) {
       if (materials.some(([id, , needed]) => !needed && state.materials.includes(id))) {
@@ -359,6 +374,8 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
         if (input.value !== 'hot') view.querySelector('.inq-reflection').hidden = true;
         updateSimulationButtons();
       }
+    } else if (input.type === 'checkbox' && input.name === 'keep') {
+      state.answers.keep = Array.from(view.querySelectorAll('input[name="keep"]:checked'), element => element.value);
     } else if (input.type === 'checkbox') {
       state.materials = Array.from(view.querySelectorAll('input[type=checkbox]:checked'), element => element.value);
     }
