@@ -15,12 +15,20 @@
 .force-line{border:1px solid #3b5771;border-left:4px solid #67f1dc;padding:8px 10px;border-radius:8px;background:#111a31;font-size:.91rem;font-weight:720}
 .force-line + .force-line{border-left-color:#ffc96b}
 #step-controls{margin:9px 0}.scene-note{margin:10px 0 0;color:var(--muted);font-size:.91rem;min-height:2.8em}
-.actions-label{display:block;color:var(--mint);font-weight:800;margin:4px 0}
-.choices{display:grid;gap:7px;margin:8px 0 16px}.direction{display:flex;gap:8px;flex-wrap:wrap}.direction button{flex:1}label{display:block;color:var(--mint);font-weight:800;margin:4px 0}.choices button{text-align:left}.primary{background:var(--mint);color:#14243b;border-color:transparent}.controls{display:flex;flex-wrap:wrap;gap:8px}.result{margin-top:14px}.result h3{color:var(--gold)}.result p:last-child{margin-bottom:0}.hint{margin-top:12px;font-size:.9rem}.foot{margin:18px 0 30px;color:var(--muted);font-size:.85rem}[hidden]{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:12px}nav button{font-size:.85rem;padding:5px}header{font-size:.85rem}} 
+.arrow-set{border:1px solid var(--line);border-radius:10px;margin:14px 0;padding:8px 10px 10px;min-width:0;--accent:#67f1dc}
+.arrow-set + .arrow-set{--accent:var(--gold)}
+.arrow-set legend{padding:0 5px;color:var(--accent);font-size:1rem;font-weight:800}
+.arrow-set p{color:var(--muted);font-size:.87rem;margin:0 0 8px}
+.arrows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.arrows button{display:grid;justify-items:center;gap:2px;padding:7px 2px 5px;font-size:.8rem;line-height:1.1}
+.arrows strong{font-size:1.75rem;line-height:1}
+.arrows button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+.arrows button[aria-pressed="true"]:disabled{opacity:1}
+.primary{background:var(--mint);color:#14243b;border-color:transparent}.controls{display:flex;flex-wrap:wrap;gap:8px}.result{margin-top:14px}.result h3{color:var(--gold)}.result p:last-child{margin-bottom:0}.hint{margin-top:12px;font-size:.9rem}.foot{margin:18px 0 30px;color:var(--muted);font-size:.85rem}[hidden]{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:12px}nav button{font-size:.85rem;padding:5px}header{font-size:.85rem}} 
 </style>
 <header><span>✦ ivan’s learning-explorer</span><small>小五科學 · 力與運動</small></header>
 <main>
-<h1>太空救援隊</h1><p class="muted">選擇行動、打出力卡，再看兩個力怎樣影響任務。</p>
+<h1>太空救援隊</h1><p class="muted">為兩個物體各選一支箭嘴，再看這對力怎樣影響任務。</p>
 <nav id="map" aria-label="關卡地圖"></nav>
 <div class="layout">
 <section class="panel"><h2 id="title"></h2><p id="mission"></p>
@@ -31,23 +39,31 @@
 <div id="force-captions" class="captions" hidden><div class="force-line" id="force-a"></div><div class="force-line" id="force-b"></div></div>
 <div class="controls" id="step-controls" hidden><button id="show-force">重看兩個力</button><button id="show-motion" class="primary">下一步：看移動 ▶</button></div>
 </section>
-<section class="panel"><h2>任務力卡</h2><div id="play"><span id="action-label" class="actions-label">選擇作用力</span><div class="choices direction" id="directions" role="group" aria-labelledby="action-label"></div>
-<span id="card-label" class="actions-label">找出反作用力</span><div class="choices" id="cards" role="group" aria-labelledby="card-label"></div>
-<div class="controls"><button class="primary" id="execute" disabled>執行任務 ▶</button><button id="retry" hidden>再試一次</button><button id="next" class="primary" hidden>下一關 →</button></div></div>
+<section class="panel"><h2>選擇受力箭嘴</h2><div id="play">
+<fieldset class="arrow-set"><legend id="arrow-a-label"></legend><p id="arrow-a-prompt"></p><div class="arrows" id="arrows-a"></div></fieldset>
+<fieldset class="arrow-set"><legend id="arrow-b-label"></legend><p id="arrow-b-prompt"></p><div class="arrows" id="arrows-b"></div></fieldset>
+<div class="controls"><button class="primary" id="execute" disabled>對答案 ✓</button><button id="retry" hidden>再試一次</button><button id="next" class="primary" hidden>下一關 →</button></div></div>
 <p id="done" hidden>三關完成。你能用「誰對誰施力」解釋，為甚麼太空人要把工具袋推離太空船嗎？</p>
 <div id="feedback" class="result" role="status"></div></section>
 </div>
-<p class="foot">示意動畫 · 箭嘴表示所選的這一對力。等長箭嘴代表兩個力大小相同。</p>
+<p class="foot">示意動畫 · 箭嘴表示力的方向。對答案時，等長箭嘴代表這對力的大小相同。</p>
 </main>
 <script>
 const levels=[
- {title:'泳池推進', kind:'swim', mission:'泳手要向右游。手應該把水推向哪一方？', names:['手','水'], options:['手向左推水','手向右推水'], reactions:['水向右推手','水向左推手'], traps:['手向右推水','泳手向右移動'], goal:0, why:'手推水時，水同時向相反方向推手。'},
- {title:'跳躍訓練', kind:'jump', mission:'隊員要向上跳。「腳向下推地面」的拍檔是哪一張？', names:['腳','地面'], options:['腳向下推地面'], reactions:['地面向上推腳'], traps:['地球向下吸引隊員','隊員向上跳起'], goal:0, why:'腳向下推地面，地面同時向上推腳。地球的重力是另一個力。「向上跳起」描述的是運動。'},
- {title:'太空救援', kind:'space', mission:'太空船在左方。原本靜止的太空人要把工具袋推向哪一方，才能飄回去？', names:['太空人','工具袋'], options:['太空人向左推工具袋','太空人向右推工具袋'], reactions:['工具袋向右推太空人','工具袋向左推太空人'], traps:['太空船向左拉太空人','太空人向左移動'], goal:1, why:'推袋的一刻，太空人和工具袋同時向對方施力。袋子離手後，這對接觸力消失，兩者仍沿各自的方向飄移。'}
+ {title:'泳池推進', mission:'讓泳手向右游。請選出水和手各自受到的力的方向。', names:['手','水'], axis:'horizontal', goal:'left', why:'手推水時，水同時向相反方向推手。兩個力分別作用在水和手上。'},
+ {title:'跳躍訓練', mission:'讓隊員向上跳。請選出地面和腳各自受到的力的方向。', names:['腳','地面'], axis:'vertical', goal:'down', why:'腳向下推地面，地面同時向上推腳。腳離開地面後，這對接觸力消失。'},
+ {title:'太空救援', mission:'太空船在左方。選出工具袋和太空人各自受到的力的方向，讓太空人飄回太空船。', names:['太空人','工具袋'], axis:'horizontal', goal:'right', why:'推袋的一刻，太空人和工具袋同時向對方施力。袋子離手後，這對接觸力消失，兩者仍沿各自的方向飄移。'}
 ];
+const vectors={
+ left:{symbol:'←',name:'向左',x:-1,y:0,opposite:'right'},
+ up:{symbol:'↑',name:'向上',x:0,y:-1,opposite:'down'},
+ down:{symbol:'↓',name:'向下',x:0,y:1,opposite:'up'},
+ right:{symbol:'→',name:'向右',x:1,y:0,opposite:'left'}
+};
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let unlocked=0, index=0, direction=null, selected=null, busy=false, finished=false, checked=false;
+const arrowGroups=['arrows-a','arrows-b'];
+let unlocked=0,index=0,picks=[null,null],busy=false,finished=false,checked=false;
 let frame=0, stage=0, progress=0;
 try{unlocked=Math.min(2,Math.max(0,Number(localStorage.getItem('rescue-p5'))||0));}catch{}
 const level=()=>levels[index];
@@ -81,7 +97,8 @@ function tag(text,x,y,color='#f3f7ff'){
  const w=ctx.measureText(text).width+25;
  box(x-w/2,y-21,w,42,10,'#09132ce8');ctx.fillStyle=color;ctx.fillText(text,x,y+1);
 }
-function force(x,y,dx,dy,color){
+function force(x,y,direction,color){
+ const {x:dx,y:dy}=vectors[direction];
  const len=93, tip=17, half=12, tx=x+dx*len, ty=y+dy*len;
  stroke([[x,y],[tx-dx*12,ty-dy*12]],'#091329',17);
  stroke([[x,y],[tx-dx*12,ty-dy*12]],color,9);
@@ -90,6 +107,12 @@ function force(x,y,dx,dy,color){
 }
 function connector(x,y,tx,ty,color){
  stroke([[x,y],[tx,ty]],color,2);oval(tx,ty,4,4,color);
+}
+function selectedForce(pickIndex,x,y,targetX,targetY,color){
+ const direction=picks[pickIndex];
+ if(stage===2||!direction)return;
+ connector(x,y,targetX,targetY,color);
+ force(x,y,direction,color);
 }
 function track(x,y,x2,y2,color){
  ctx.setLineDash([5,12]);stroke([[x,y],[x2,y2]],color,4);ctx.setLineDash([]);
@@ -129,16 +152,10 @@ function drawPool(t,handSide){
  oval(handX,y+40,11,10,'#ffd0a5');
  stroke([[x-85,y+39],[x-31,y+44],[x+21,y+43]],'#c0f4ff',4);
  tag('泳手',x-24,y-73);
- if(stage===1){
-  const handArrowY=y+64, waterArrowY=y+121;
-  connector(handX,handArrowY,handX,y+42,gold);
-  connector(waterX,waterArrowY,waterX,waterY+7,mint);
-  force(handX,handArrowY,-handSide,0,gold);force(waterX,waterArrowY,handSide,0,mint);
-  tag('手',handX-handSide*45,handArrowY+24,gold);
-  tag('水',waterX+handSide*45,waterArrowY+26,mint);
- }else{
-  tag('水',waterX,waterY+69,mint);
- }
+ selectedForce(1,handX,y+63,handX,y+42,gold);
+ selectedForce(0,waterX,y+108,waterX,waterY+7,mint);
+ if(picks[1]&&stage!==2)tag('手',handX+31,y+102,gold);
+ tag('水',waterX+63,waterY+91,mint);
 }
 function drawGym(t){
  gradient('#3e416a','#1b2646');
@@ -163,14 +180,10 @@ function drawGym(t){
  oval(x+1,y-24,23,25,'#d99d72');oval(x-4,y-32,23,18,'#362a45');
  oval(x+14,y-22,4,4,'#2b2840');
  tag('隊員',x-93,y-31);
- if(stage===1){
-  connector(476,290,404,287,gold);
-  connector(303,295,379,295,mint);
-  force(476,290,0,-1,gold);force(303,295,0,1,mint);
-  tag('腳',519,235,gold);tag('地面',241,350,mint);
- }else{
-  tag('地面',581,347,mint);
- }
+ selectedForce(1,476,285,404,287,gold);
+ selectedForce(0,303,295,379,295,mint);
+ if(picks[1]&&stage!==2)tag('腳',540,233,gold);
+ tag('地面',215,365,mint);
 }
 function drawShip(){
  ctx.save();ctx.translate(108,200);ctx.rotate(-.12);
@@ -213,47 +226,62 @@ function drawSpace(t,side){
  box(bagX-5,y+6,10,11,3,'#f9ddb4');
  tag('太空人',actorX,y+126);
  tag('工具袋',bagX,y-57);
- if(stage===1){
-  const glove=start+side*86;
-  connector(glove,y+66,glove,y+14,gold);
-  connector(bagX,y+119,bagX,y+36,mint);
-  force(glove,y+66,-side,0,gold);force(bagX,y+119,side,0,mint);
- }
+ const glove=start+side*86;
+ selectedForce(1,glove,y+66,glove,y+14,gold);
+ selectedForce(0,bagX,y+104,bagX,y+36,mint);
 }
 function drawScene(){
- const side=(direction??level().goal)===1?1:-1;
+ const side=vectors[picks[0]]?.x || vectors[level().goal].x;
  const t=stage===2?progress:0;
  if(index===0)drawPool(t,side);
  if(index===1)drawGym(t);
  if(index===2)drawSpace(t,side);
 }
-function buttons(container,values,current,onClick){
- $(container).replaceChildren(...values.map(([value,label])=>{
- const node=document.createElement('button');node.type='button';node.textContent=label;
- node.setAttribute('aria-pressed',String(value===current));node.onclick=()=>onClick(value);
- return node;
- }));
+function renderArrowGroups(){
+ const [actor,object]=level().names;
+ const directions=[[actor,object],[object,actor]];
+ arrowGroups.forEach((id,groupIndex)=>{
+  const [source,target]=directions[groupIndex], letter=groupIndex===0?'a':'b';
+  $('arrow-'+letter+'-label').textContent=(groupIndex===0?'藍綠箭嘴 · ':'黃色箭嘴 · ')+target+'受到的力';
+  $('arrow-'+letter+'-prompt').textContent=source+'向哪個方向推'+target+'？';
+  $(id).replaceChildren(...Object.entries(vectors).map(([key,vector])=>{
+   const button=document.createElement('button');button.type='button';
+   const icon=document.createElement('strong');icon.textContent=vector.symbol;icon.setAttribute('aria-hidden','true');
+   button.append(icon,vector.name);
+   button.setAttribute('aria-label',target+'受到'+vector.name+'的力');
+   button.onclick=()=>{
+    if(busy||checked)return;
+    picks[groupIndex]=key;
+    $('feedback').replaceChildren();
+    updateArrowGroups();showPrediction();drawScene();
+   };
+   return button;
+  }));
+ });
+ updateArrowGroups();
 }
-function choices(){
- const l=level();
- buttons('directions',l.options.map((x,i)=>[i,x]),direction,value=>{
-  if(checked||busy)return;direction=value;selected=null;drawScene();choices();$('directions').children[value].focus();
+function updateArrowGroups(){
+ arrowGroups.forEach((id,i)=>{
+  [...$(id).children].forEach((button,j)=>{
+   button.setAttribute('aria-pressed',String(picks[i]===Object.keys(vectors)[j]));
+   button.disabled=checked||busy;
+  });
  });
- $('card-label').hidden=direction===null;
- const correctPosition=[1,2,0][index];
- const cards=direction===null?[]:[...l.traps.slice(0,correctPosition),l.reactions[direction],...l.traps.slice(correctPosition)];
- buttons('cards',cards.map(x=>[x,x]),selected,value=>{
-  if(checked||busy)return;selected=value;choices();$('cards').children[cards.indexOf(value)].focus();
- });
- $('execute').disabled=selected===null||checked||busy;
+ $('execute').disabled=picks.includes(null)||checked||busy;
+}
+function showPrediction(){
+ $('phase').textContent=picks.some(Boolean)?'你的預測':'準備';
+ $('animation-note').textContent=picks.includes(null)
+  ?'為每個受力物體選一支箭嘴。'
+  :'圖中顯示你選的兩支箭嘴。按「對答案」檢查。';
 }
 function open(i){
- index=i; direction=index===1?0:null;selected=null;busy=false;finished=false;checked=false;
+ index=i;picks=[null,null];busy=false;finished=false;checked=false;
  cancelAnimationFrame(frame);
- $('step-controls').hidden=true;$('show-force').hidden=true;$('show-motion').textContent='下一步：看移動 ▶';
+ $('step-controls').hidden=true;$('show-force').hidden=true;$('show-motion').disabled=false;$('show-motion').textContent='下一步：看移動 ▶';
  $('title').textContent=level().title;$('mission').textContent=level().mission;
  $('feedback').replaceChildren();$('retry').hidden=true;$('next').hidden=true;$('done').hidden=true;$('play').hidden=false;
- $('execute').hidden=false;setStage(0);choices();map();
+ setStage(0);renderArrowGroups();map();
 }
 function say(title,body){
  const h=document.createElement('h3'),p=document.createElement('p');h.textContent=title;p.textContent=body;
@@ -271,36 +299,44 @@ function setStage(number){
  $('force-captions').hidden=number!==1;
  const l=level();
  if(number===0){
-  $('animation-note').textContent=['觀察水面上的手。選擇手推水的方向。','觀察腳與地面的接觸位置。','太空船固定在左方。觀察太空人和工具袋。'][index];
+  showPrediction();
  }else if(number===1){
-  $('force-a').textContent='藍綠箭嘴｜'+l.options[direction]+' · 力作用在'+l.names[1]+'上';
-  $('force-b').textContent='黃色箭嘴｜'+l.reactions[direction]+' · 力作用在'+l.names[0]+'上';
+  $('force-a').textContent='藍綠箭嘴｜'+(l.names[0]+vectors[picks[0]].name+'推'+l.names[1])+' · 力作用在'+l.names[1]+'上';
+  $('force-b').textContent='黃色箭嘴｜'+(l.names[1]+vectors[picks[1]].name+'推'+l.names[0])+' · 力作用在'+l.names[0]+'上';
   $('animation-note').textContent='同一刻，兩個物體互相施力。兩支等長箭嘴指向相反方向。';
  }else{
-  const success=direction===l.goal;
+  const success=picks[0]===l.goal;
   $('animation-note').textContent=['划水後，泳手向'+(success?'右':'左')+'移動。虛線顯示手推水的方向。','腳離開地面後，腳與地面的這對接觸力消失。留意隊員向上移動。','袋子離手，這對接觸力消失。太空人向'+(success?'左、靠近':'右、遠離')+'太空船，工具袋向另一方飄。'][index];
  }
  drawScene();
 }
 
 $('execute').onclick=()=>{
- if(busy||checked||selected===null)return;
- checked=true;choices();
- for(const id of ['cards','directions'])for(const b of $(id).children)b.disabled=true;
+ if(busy||checked||picks.includes(null))return;
  const l=level();
- if(selected!==l.reactions[direction]){
-  say('再找一次力的拍檔','「'+l.options[direction]+'」的拍檔是「'+l.reactions[direction]+'」。試把施力者和受力者對調。');
-  $('retry').hidden=false;$('retry').focus();
+ const horizontal=vectors[picks[0]].x!==0;
+ if(horizontal!==(l.axis==='horizontal')){
+  say('再看看施力的方向',l.axis==='horizontal'?'這次是在左右方向推動物體。看看圖中兩個物體的位置，再改選箭嘴。':'腳和地面上下接觸。想一想腳會把地面推向哪裏。');
   return;
  }
+ if(picks[1]!==vectors[picks[0]].opposite){
+  say('再比較兩支箭嘴','兩個物體同時互相施力。試試在另一個物體選一個相反的方向。');
+  return;
+ }
+ if(index===1&&picks[0]!==l.goal){
+  say('方向相反了，還要看誰推誰','要向上跳，腳要受到向上的力。想一想這時地面受到的力朝哪邊。');
+  return;
+ }
+ checked=true;updateArrowGroups();
  setStage(1);
  $('step-controls').hidden=false;
+ say('箭嘴配對正確','先看同一刻的兩個力，再按「看移動」看看任務結果。');
  $('show-motion').focus();
 };
 
 function finishMotion(){
  busy=false;
- finished=direction===level().goal;
+ finished=picks[0]===level().goal;
  if(finished&&index<2){
   unlocked=Math.max(unlocked,index+1);
   try{localStorage.setItem('rescue-p5',unlocked);}catch{}
@@ -334,8 +370,8 @@ $('show-force').onclick=()=>{
  $('show-force').hidden=true;$('show-motion').textContent='下一步：看移動 ▶';
  $('show-motion').focus();
 };
-$('retry').onclick=()=>{open(index);$('directions').firstElementChild.focus();};
-$('next').onclick=()=>{if(!finished)return;if(index<2){open(index+1);$('directions').firstElementChild.focus();}else{$('play').hidden=true;$('done').hidden=false;$('done').tabIndex=-1;$('done').focus();}};
+$('retry').onclick=()=>{open(index);$(arrowGroups[0]).firstElementChild.focus();};
+$('next').onclick=()=>{if(!finished)return;if(index<2){open(index+1);$(arrowGroups[0]).firstElementChild.focus();}else{$('play').hidden=true;$('done').hidden=false;$('done').tabIndex=-1;$('done').focus();}};
 open(0);
 </script>
 </html>
