@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f7f2">
+<meta name="description" content="小四數學｜一步步做除法直式，或參加無限出題的計時挑戰。">
+<title>除法練習室｜ivan’s learning-explorer</title>
+<link rel="stylesheet" href="./style.css?v=1">
+<script src="./config.js?v=1" defer></script>
+<script src="./app.js?v=1" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">跳至練習內容</a>
+<header class="top"><div class="wrap top-inner">
+<a class="brand" href="#" aria-label="除法練習室首頁"><span class="brand-icon" aria-hidden="true">÷</span><span>除法練習室<small>ivan’s learning-explorer</small></span></a>
+<nav aria-label="主要導覽"><a href="#ranking" class="nav-link"><span aria-hidden="true">≡</span> 排行榜</a><a href="#teacher" class="nav-link teacher-link">教師入口</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<div id="identity" class="identity" hidden><span id="student-label"></span><button class="text-button" id="switcher">切換學生</button></div>
+<section id="home" class="view">
+<div class="hero">
+<div class="hero-copy"><span class="subject"><i></i> 小四數學 · 除法</span><h1>兩位數 ÷ 一位數</h1><p>跟着直式學一步，再挑戰自己能答對多少題。</p></div>
+<div class="hero-visual" aria-hidden="true"><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span><span class="spark star-one">✦</span><span class="spark star-two">✧</span><div class="hero-board"><div class="hero-answer">2 1</div><div class="hero-number"><span>4</span><b>8 4</b></div></div><b class="division-tile">÷</b><span class="tiny-tile">✓</span></div>
+</div>
+<div id="home-content"></div>
+</section>
+<section id="practice" class="view" hidden></section>
+<section id="speed" class="view" hidden></section>
+<section id="ranking" class="view" hidden></section>
+<section id="teacher" class="view" hidden></section>
+</main>
+<footer class="wrap footer"><span>ivan’s learning-explorer</span><span id="footer-mode">小四數學</span></footer>
+<noscript>請啟用 JavaScript，便可開始練習。</noscript>
+</body>
+</html>
