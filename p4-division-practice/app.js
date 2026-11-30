@@ -261,13 +261,14 @@ function workGrid(question, steps, position) {
     step.cells.forEach((cell, i) => { cells[cell] = step.fill[i]; });
     if (step.title.startsWith("乘")) cells[step.cells[0] < 15 ? 9 : 15] = "−";
   }
+  if (cells[13] === 0 && cells[14] !== undefined) cells[13] = "";
   const lineRows = steps.length === 4 ? [4] : [4, 6];
   const total = lineRows.at(-1) * 3 + 3;
   return '<div class="work-grid" aria-label="除法直式，十位在左、個位在右">' + Array.from({ length: total }, (_, i) => {
     const row = Math.floor(i / 3);
     const col = i % 3;
     const style = [row === 0 ? "heading" : "digit",
-      row === 2 && col > 0 ? "dividend" : "", i === 7 ? "left" : "",
+      row === 2 && col > 0 ? "dividend" : "", i === 7 ? "bracket-start" : "",
       lineRows.includes(row) && col > 0 ? "line" : "", active.includes(i) ? "current" : ""].join(" ");
     return '<span class="' + style + '">' + (cells[i] ?? (active.includes(i) ? "□" : "")) + "</span>";
   }).join("") + "</div>";
