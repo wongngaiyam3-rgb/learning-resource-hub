@@ -106,8 +106,9 @@ let config;
 if (!demo && validRoom) {
   try { config = await import('./connect.js'); } catch {}
 }
-const groups = Array.from({length:6},(_,index)=>({group:index+1,id:(index+1)*10+1}));
-const groupTitle = group => '第 '+group+' 組';
+const testGroup = 7;
+const groups = Array.from({length:testGroup},(_,index)=>({group:index+1,id:(index+1)*10+1}));
+const groupTitle = group => group===testGroup ? '測試組' : '第 '+group+' 組';
 const recordGroup = entry => Math.trunc(entry.student/10);
 const draftPrefix = demo ? 'sugar-demo-v2-group-' : 'sugar-live-group-' + room.slice(0,12) + '-';
 const classHash = validRoom ? '#room='+room : '';
@@ -162,12 +163,13 @@ function demoCall(action,data) {
   if(action==='reset_records') {
     const all=data.group==null;
     if(data.confirm!==(all?'RESET_ALL':'RESET_GROUP')) throw new Error('confirmation');
-    const targets=groups.filter(item=>all||item.group===data.group);
+    const targets=groups.filter(item=>all ? item.group!==testGroup : item.group===data.group);
     if(!targets.length) throw new Error('group');
+    const targetGroups=new Set(targets.map(item=>item.group));
     const revisions=new Set(targets.map(item=>item.id));
     let count=0;
     for(const [device,entry] of Object.entries(entries)) {
-      if(all||recordGroup(entry)===data.group) {
+      if(targetGroups.has(recordGroup(entry))) {
         revisions.add(entry.student);
         delete entries[device];
         count++;
@@ -660,13 +662,16 @@ function teacherApp() {
     el('records').replaceChildren();
     const group=Number(el('filter').value);
     const visible=groups.filter(person=>!group||group===person.group);
+    const counted=visible.filter(person=>group===testGroup || person.group!==testGroup);
     let times=0,partial=0,inquiries=0,photos=0;
     for(const person of visible) {
       const entries=rows.filter(item=>recordGroup(item)===person.group);
-      if(entries.some(item=>item.still!=null && item.stirred!=null)) times++;
-      else if(entries.some(item=>item.still!=null || item.stirred!=null)) partial++;
-      if(entries.some(item=>item.inquiry?.submittedAt)) inquiries++;
-      if(entries.some(item=>item.photoAt)) photos++;
+      if(counted.includes(person)) {
+        if(entries.some(item=>item.still!=null && item.stirred!=null)) times++;
+        else if(entries.some(item=>item.still!=null || item.stirred!=null)) partial++;
+        if(entries.some(item=>item.inquiry?.submittedAt)) inquiries++;
+        if(entries.some(item=>item.photoAt)) photos++;
+      }
       for(const [index,item] of (entries.length?entries:[{}]).entries()) {
         const row=document.createElement('tr');
         for(const value of [groupTitle(person.group),seconds(item.still),seconds(item.stirred),winner(item.stirred,item.still)||'—']) {
@@ -699,8 +704,9 @@ function teacherApp() {
         row.append(resetCell);el('records').append(row);
       }
     }
-    el('count').textContent=times+' / '+visible.length+' 組已記錄兩杯'+(partial ? ' · '+partial+' 組已記錄一杯' : '')+
-      ' · '+inquiries+' 組已交水溫探究 · '+photos+' 組已交設計圖';
+    el('count').textContent=times+' / '+counted.length+' 組已記錄兩杯'+(partial ? ' · '+partial+' 組已記錄一杯' : '')+
+      ' · '+inquiries+' 組已交水溫探究 · '+photos+' 組已交設計圖'+
+      (group ? '' : ' · 測試組不計入全班進度');
   }
   function invalidSession(error,id) {
     if(error.message==='teacher') {
@@ -727,7 +733,8 @@ function teacherApp() {
     resetTarget=pupil;
     const scope=pupil ? groupTitle(pupil.group) : '全班';
     el('reset-title').textContent='重置'+scope+'的紀錄';
-    el('reset-detail').textContent='這會清除教師平台上'+scope+'的計時、水溫探究和設計圖。學生的裝置會自動重新開始。';
+    el('reset-detail').textContent='這會清除教師平台上'+(pupil ? scope : '第 1 至第 6 組')+
+      '的計時、水溫探究和設計圖。受影響組別的裝置會自動重新開始。';
     el('reset-word').textContent=pupil ? '重置該組' : '重置全部';
     el('reset-confirm').value='';
     el('reset-submit').disabled=true;
@@ -752,7 +759,7 @@ function teacherApp() {
     let done=false;
     try {
       const result=await call('reset_records',{token,group:pupil?.group??null,confirm:pupil?'RESET_GROUP':'RESET_ALL'});
-      rows=pupil ? rows.filter(row=>recordGroup(row)!==pupil.group) : [];
+      rows=rows.filter(row=>pupil ? recordGroup(row)!==pupil.group : recordGroup(row)===testGroup);
       drawRecords();
       el('reset-dialog').close();
       message('reset-status','已重置'+(pupil?groupTitle(pupil.group):'全班')+'的紀錄，共清除 '+result.count+' 筆。');
@@ -828,7 +835,7 @@ function teacherApp() {
     finally {busy=false;drawGate();}
   });
   el('filter').addEventListener('change',drawRecords);
-  for(let group=1;group<=6;group++) el('filter').add(new Option('第 '+group+' 組',group));
+  for(const {group} of groups) el('filter').add(new Option(groupTitle(group),group));
   el('refresh').addEventListener('click',refresh);
   el('logout').addEventListener('click',async()=>{
     if(busy) return;
