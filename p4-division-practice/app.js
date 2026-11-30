@@ -234,12 +234,24 @@ function stepsFor({ n, d }) {
   const product = qTens * d;
   const left = tens - product;
   const regrouped = left * 10 + ones;
+  const tensSteps = [
+    { title: "除：寫商的十位", text: `${tens} 裏最多有多少個 ${d}？把商寫在十位。`, hint: "先看被除數的十位，找不超過它的最大乘積。", value: qTens, cells: [4], fill: [qTens] },
+    { title: "乘：寫十位的乘積", text: `計算 ${qTens} × ${d}，把乘積寫在十位下方。`, hint: "用商的十位乘以除數。", value: product, cells: [10], fill: [product] },
+    { title: "減：找剩下的十", text: `計算 ${tens} − ${product}。`, hint: "用被除數的十位減去剛寫下的乘積。", value: left, cells: [13], fill: [regrouped === 0 ? "" : left] }
+  ];
+  if (regrouped === 0) {
+    return [...tensSteps, {
+      title: "除：寫商的個位",
+      text: "十位剛好除盡，被除數的個位也是 0。商的個位應寫甚麼？",
+      hint: "寫上 0，保留商的個位。",
+      value: 0, cells: [5], fill: [0]
+    }];
+  }
+
   const qOnes = quotient % 10;
   const productOnes = qOnes * d;
   return [
-    { title: "除：寫商的十位", text: `${tens} 裏最多有多少個 ${d}？把商寫在十位。`, hint: "先看被除數的十位，找不超過它的最大乘積。", value: qTens, cells: [4], fill: [qTens] },
-    { title: "乘：寫十位的乘積", text: `計算 ${qTens} × ${d}，把乘積寫在十位下方。`, hint: "用商的十位乘以除數。", value: product, cells: [10], fill: [product] },
-    { title: "減：找剩下的十", text: `計算 ${tens} − ${product}。`, hint: "用被除數的十位減去剛寫下的乘積。", value: left, cells: [13], fill: [left] },
+    ...tensSteps,
     { title: "落：把個位落下來", text: "把原來的個位數字放到這一行的個位。", hint: `看看被除數 ${n} 的最右邊是甚麼數字。`, value: ones, cells: [14], fill: [ones] },
     { title: "除：寫商的個位", text: `${regrouped} 裏最多有多少個 ${d}？把商寫在個位。`, hint: `如果 ${regrouped} 比 ${d} 小，商的個位要寫 0。`, value: qOnes, cells: [5], fill: [qOnes] },
     { title: "乘：寫個位的乘積", text: `計算 ${qOnes} × ${d}。`, hint: "用商的個位乘以除數，乘積要對齊個位。", value: productOnes,
@@ -289,8 +301,14 @@ function renderPractice(focus = false) {
       <p class="feedback" id="practice-note" role="status"></p></div>`;
     $("practice-start").onclick = () => startRound("practice", mode);
   } else {
-    const { question, step: position } = round;
+    const { question } = round;
     const steps = stepsFor(question);
+    // A question in progress from the longer layout may resume past the final visible step.
+    if (round.step >= steps.length && !round.pending && !round.next) {
+      round.step = steps.length - 1;
+      save();
+    }
+    const position = round.step;
     const step = steps[position];
     const quotient = Math.floor(question.n / question.d);
     const remainder = question.n % question.d;
