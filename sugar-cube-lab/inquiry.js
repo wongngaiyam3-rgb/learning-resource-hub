@@ -1,5 +1,5 @@
 
-const steps = ['問題和假說', '三類因素', '實驗材料', '組裝裝置', '模擬和結論'];
+export const steps = ['問題和假說', '三類因素', '實驗材料', '組裝裝置', '模擬和結論'];
 const questions = [
   ['temperature', '水溫會影響方糖溶解的快慢嗎？'],
   ['stirring', '攪拌會影響方糖溶解的快慢嗎？'],
@@ -77,7 +77,7 @@ const initial = () => ({
   step: 0, answers: {}, materials: [], cups: { A: {}, B: {} }, completed: false, submitted: false
 });
 
-export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
+export function createInquiry(host, { cacheKey, onSubmit, onComplete, onProgress = () => {} }) {
   let state;
   try { state = JSON.parse(localStorage.getItem(cacheKey)) || initial(); }
   catch { state = initial(); }
@@ -218,6 +218,7 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
     if (state.submitted && final) showReflection();
     if (feedback) setFeedback(feedback);
     onComplete(state.step === 4 && state.completed);
+    if (active) onProgress(state.step + 1);
   }
 
   function drawCup(side) {
@@ -408,6 +409,7 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
     setActive(value) {
       if (active === value) return;
       active = value;
+      if (active) onProgress(state.step + 1);
       if (!active && running) {
         stopAnimation();
         feedback = '';
