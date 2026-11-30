@@ -93,7 +93,7 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{font-weight:800;p
 </form></dialog>
 <footer class="frame footer">ivan’s learning-explorer</footer>
 <script type="module">
-import { createInquiry, inquiryRecord, predictions } from "./inquiry.js?v=6";
+import { createInquiry, inquiryRecord, predictions } from "./inquiry.js?v=7";
 
 const el = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -770,7 +770,9 @@ function teacherApp() {
   });
   function viewInquiry(report,person) {
     el('inquiry-dialog-title').textContent=groupTitle(person.group)+'的探究紀錄';
-    const prediction=predictions.find(([key])=>key===report.prediction)?.[1] || '—';
+    const prediction=report.prediction==='same'
+      ? '兩杯方糖溶解所需的時間差不多'
+      : predictions.find(([key])=>key===report.prediction)?.[1] || '—';
     const details=[
       '假說：'+prediction,
       '裝置：'+report.hotCup+' 杯用熱水。兩杯各 '+report.volume+' mL，放入一粒相同方糖，均靜置。',

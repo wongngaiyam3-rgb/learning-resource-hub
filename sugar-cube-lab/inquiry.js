@@ -6,9 +6,8 @@ const questions = [
   ['volume', '水量會影響方糖溶解的快慢嗎？']
 ];
 export const predictions = [
-  ['hot', '熱水中的方糖較快溶解'],
-  ['cold', '冷水中的方糖較快溶解'],
-  ['same', '兩杯方糖溶解所需的時間差不多']
+  ['hot', '水溫越高，方糖在水中溶解得越快'],
+  ['cold', '水溫越低，方糖在水中溶解得越快']
 ];
 const factors = [
   { key: 'change', title: '改變的因素', prompt: '為了回答探究問題，兩杯要在哪方面不同？', correct: 'temperature',
@@ -82,6 +81,10 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
   let state;
   try { state = JSON.parse(localStorage.getItem(cacheKey)) || initial(); }
   catch { state = initial(); }
+  if (!state.submitted && state.answers?.prediction === 'same') {
+    delete state.answers.prediction;
+    state.step = 0;
+  }
   let active = false;
   let task = 0;
   let frame = 0;
@@ -232,7 +235,9 @@ export function createInquiry(host, { cacheKey, onSubmit, onComplete }) {
   function next() {
     if (state.step === 0) {
       if (state.answers.problem !== 'temperature') return setFeedback('請選一個比較熱水和冷水的探究問題。');
-      if (!state.answers.prediction) return setFeedback('請先選出你對結果的預測。');
+      if (!predictions.some(([id]) => id === state.answers.prediction)) {
+        return setFeedback('請先選出你的假說。');
+      }
     }
     if (state.step === 1) {
       const missing = factors.find(item => item.correct !== state.answers[item.key]);
