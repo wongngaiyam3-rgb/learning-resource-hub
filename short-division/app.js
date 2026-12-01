@@ -26,15 +26,23 @@ function gcd(a,b) {
   return a;
 }
 
-function shuffle(list) {
-  for (let i=list.length-1;i>0;i--) {
-    const j=Math.floor(Math.random()*(i+1));
-    [list[i],list[j]]=[list[j],list[i]];
-  }
-  return list;
-}
+const pairCount=4950;
+let queueCache=null;
 
-function makeQueue() {
+function makeQueue(seed) {
+  // Deterministic shuffle lets the same student resume on this device.
+  let randomState=seed || 1;
+  const random=()=>{
+    randomState=(Math.imul(randomState,1664525)+1013904223)>>>0;
+    return randomState / 4294967296;
+  };
+  const shuffle=(list)=>{
+    for(let i=list.length-1;i>0;i--) {
+      const j=Math.floor(random()*(i+1));
+      [list[i],list[j]]=[list[j],list[i]];
+    }
+    return list;
+  };
   const common=[], coprime=[];
   for(let a=1;a<100;a++) {
     for(let b=a+1;b<=100;b++) (gcd(a,b)>1 ? common : coprime).push([a,b]);
@@ -42,29 +50,20 @@ function makeQueue() {
   shuffle(common);
   shuffle(coprime);
   const list=[];
-  while(common.length || coprime.length) {
-    for(let i=0;i<3 && common.length;i++) list.push(common.pop());
-    if(coprime.length) list.push(coprime.pop());
+  const commonCount=common.length;
+  for(let i=0;i<pairCount;i++) {
+    const pool=Math.floor((i+1)*commonCount/pairCount)>Math.floor(i*commonCount/pairCount) ? common : coprime;
+    const pair=pool.pop();
+    list.push(random()<.5 ? pair : pair.reverse());
   }
   return list;
 }
 
-let queue=makeQueue();
 function nextQuestion() {
   const round=state.round;
-  // Skip pairs already seen in the current cycle, including after a reload.
-  const seen=new Set(round.seen);
-  let pair;
-  do {
-    if(!queue.length) {
-      queue=makeQueue();
-      seen.clear();
-    }
-    pair=queue.pop();
-  } while (seen.has(pair.join("-")));
-  seen.add(pair.join("-"));
-  round.seen=[...seen];
-  round.pair=Math.random()<.5 ? pair : pair.slice().reverse();
+  const seed=(round.seed+Math.floor(round.solved/pairCount))>>>0;
+  if(queueCache?.seed!==seed) queueCache={seed,questions:makeQueue(seed)};
+  round.pair=queueCache.questions[round.solved%pairCount];
   round.steps=[];
   round.stage="factor";
   round.factor=null;
@@ -98,7 +97,7 @@ function setup() {
     const keyForStudent=key+"-"+id;
     state={student:{class:cls,seat},mode,id,round:read(keyForStudent,null)};
     if(!state.round) {
-      state.round={solved:0,seen:[]};
+      state.round={solved:0,seed:Math.floor(Math.random()*4294967296)};
       nextQuestion();
     }
     location.hash="practice";
