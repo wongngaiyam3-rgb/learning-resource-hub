@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f6ff">
+<meta name="description" content="小學短除法練習，逐步計算最大公因數和最小公倍數。">
+<title>短除法練習室｜ivan’s learning-explorer</title>
+<style>
+:root{color-scheme:light;--paper:#f3f6ff;--ink:#1a2249;--muted:#485674;--line:#d8e2f4;--blue:#293dc0;--lime:#d9f5a4;font:16px/1.58 system-ui,"PingFang HK","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}body,h1,h2,p{margin:0}body{color:var(--ink);background:var(--paper)}button,input,select{font:inherit}a{text-decoration:none;color:inherit}button,select,summary{cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #714cca;outline-offset:3px}.wrap{width:min(1050px,calc(100% - 38px));margin-inline:auto}header{background:#fff;border-bottom:1px solid var(--line)}.bar,.brand{display:flex;align-items:center;gap:12px}.bar{min-height:70px}.brand{font-weight:850;line-height:1.18}.brand b{display:grid;place-items:center;width:41px;height:41px;border-radius:11px;background:var(--blue);color:white;font-size:1.95rem}.brand small{display:block;margin-top:5px;color:var(--muted);font-size:.7rem}main{min-height:calc(100vh - 124px);padding-block:24px 38px}footer{padding:12px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:15px;overflow:hidden;min-height:242px;border-radius:23px;background:radial-gradient(ellipse at 80% 45%,#4155bc,transparent 62%),#182572;color:white;padding:28px 6%;margin-bottom:16px}.hero h1{font-size:clamp(1.9rem,5vw,4rem);line-height:1.15;letter-spacing:-.04em;margin:9px 0 13px}.hero p{color:#edf1ff}.hero small{color:var(--lime);font-weight:800}.tile{display:grid;grid-template-columns:repeat(3,40px);padding:12px;border-radius:13px;transform:rotate(-7deg);background:#f4fbdc;color:#1e346a;text-align:center;box-shadow:0 7px 0 #a3be92;font-size:1.45rem}.tile b{border-bottom:2px solid}.tile span:nth-child(-n+4){border-right:2px solid}
+.card{min-width:0;display:grid;align-content:start;gap:13px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 26px #172a730c}.card h2{line-height:1.25;font-size:1.33rem}.muted,label{color:var(--muted);font-size:.9rem}label{display:grid;gap:4px;justify-items:start;font-weight:750}input,select{min-height:45px;padding:7px 10px;border:1px solid #aab6d3;border-radius:9px;background:white;color:var(--ink);max-width:100%}input{width:113px;font-weight:800}.row,.actions{display:flex;flex-wrap:wrap;align-items:end;gap:10px}button{border:1px solid #aebbe0;min-height:43px;border-radius:9px;padding:7px 13px;background:#fff;color:#223883;font-weight:800}button:hover{background:#edf0ff}.primary{background:var(--blue);border-color:var(--blue);color:white}.primary:hover{background:#1d2d9b}.identity{margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800}.tag{border-radius:25px;padding:3px 11px;background:#e1e9ff;color:#26428f}.progress{display:flex;align-items:center;gap:9px;margin:12px 0;color:var(--muted);font-size:.9rem}.progress progress{flex:1;min-width:0;accent-color:var(--blue)}.problem{display:grid;grid-template-columns:1fr 1.09fr;gap:15px}.board{justify-items:center;background:#eaf0ff;text-align:center}.board h2{font-size:1.55rem}.ladder{border-collapse:separate;border-spacing:0;font-size:1.65rem;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.1}.ladder td{min-width:58px;padding:8px 9px}.ladder th{padding:0 8px 5px;color:var(--muted);font-size:.73rem;font-weight:700}.ladder td:first-child{color:#2d47a8}.ladder .mark td:first-child{border-right:3px solid #263875}.ladder .mark td+td{border-bottom:3px solid #263875}.ladder .last td+td{background:var(--lime)}.lesson form{display:grid;gap:12px}.hint{margin-top:6px;padding:9px 12px;border-radius:9px;background:#e9f6d6;color:#25401d}.feedback{font-weight:750;color:#243f8b}.feedback:empty{display:none}.error{color:#ab2536}summary{color:#263a7c;font-weight:750}
+@media(max-width:670px){.wrap{width:calc(100% - 26px)}.hero{min-height:175px;padding:20px 15px}.hero h1{font-size:clamp(1.44rem,6vw,2.3rem)}.hero p{font-size:.86rem}.tile{grid-template-columns:repeat(3,24px);padding:7px;font-size:1rem}.card{padding:15px}.problem{grid-template-columns:1fr}.ladder{font-size:1.32rem}.ladder td{min-width:49px;padding:6px}.identity{font-size:.85rem}}
+</style>
+<script src="./app.js?v=1" defer></script>
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="./"><b aria-hidden="true">÷</b><span>短除法練習室<small>ivan’s learning-explorer</small></span></a></div></header>
+<main class="wrap">
+<section class="hero" id="intro">
+<div><small>小學數學 · 因數與倍數</small><h1>短除法練習室</h1><p>找出最大公因數和最小公倍數。<br>先做 20 題，再繼續挑戰。</p></div>
+<div class="tile" aria-hidden="true"><span>2</span><b>12</b><b>18</b><span>3</span><b>6</b><b>9</b><span></span><strong>2</strong><strong>3</strong></div>
+</section>
+<div id="app"></div><noscript>請啟用 JavaScript 開始練習。</noscript>
+</main>
+<footer class="wrap">ivan’s learning-explorer</footer>
+</body></html>
