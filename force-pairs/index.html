@@ -50,7 +50,7 @@
 </main>
 <script>
 const levels=[
- {title:'泳池推進', mission:'讓泳手向右游。請選出水和手各自受到的力的方向。', names:['手','水'], axis:'horizontal', goal:'left', why:'手推水時，水同時向相反方向推手。兩個力分別作用在水和手上。'},
+ {title:'皮球撞牆反彈', mission:'皮球從右邊滾向左邊的牆。碰撞的一刻，牆和皮球各受到哪個方向的力？', names:['皮球','牆壁'], axis:'horizontal', goal:'left', why:'碰牆的一刻，皮球向左推牆，牆同時向右推皮球。牆受到力，但在示意圖中固定不動。皮球離開牆後，這對接觸力消失。'},
  {title:'跳躍訓練', mission:'讓隊員向上跳。請選出地面和腳各自受到的力的方向。', names:['腳','地面'], axis:'vertical', goal:'down', why:'腳向下推地面，地面同時向上推腳。腳離開地面後，這對接觸力消失。'},
  {title:'太空救援', mission:'太空船在左方。選出工具袋和太空人各自受到的力的方向，讓太空人飄回太空船。', names:['太空人','工具袋'], axis:'horizontal', goal:'right', why:'推袋的一刻，太空人和工具袋同時向對方施力。袋子離手後，這對接觸力消失，兩者仍沿各自的方向飄移。'}
 ];
@@ -117,45 +117,46 @@ function selectedForce(pickIndex,x,y,targetX,targetY,color){
 function track(x,y,x2,y2,color){
  ctx.setLineDash([5,12]);stroke([[x,y],[x2,y2]],color,4);ctx.setLineDash([]);
 }
-function drawPool(t,handSide){
- gradient('#273b69','#112b5a');
- for(let i=0;i<6;i++){
-  box(26+i*128,70,108,91,6,'#354f7b');
-  stroke([[26+i*128,148],[134+i*128,88]],'#49628d',4);
+function drawBallCollision(){
+ gradient('#293e63','#151f38');
+ box(188,72,572,211,0,'#35496c');
+ for(let i=0;i<4;i++){
+  box(283+i*123,91,100,89,7,'#46658a');
+  stroke([[283+i*123,178],[383+i*123,178]],'#75a1c3',3);
  }
- box(0,177,760,243,0,'#176997');
- box(0,206,760,214,0,'#115a88');
- stroke([[0,179],[760,179]],'#81e3f0',4);
- for(let i=0;i<16;i++){
-  const x=(i*79+20)%760,y=222+(i*41)%171;
-  stroke([[x,y],[x+30,y+2],[x+56,y]],'#4ca1c7',2);
+ box(0,80,188,203,0,'#9c6953');
+ for(let row=0;row<6;row++){
+  const y=86+row*34;
+  stroke([[0,y],[188,y]],'#ce997e',2);
+  for(let x=25+(row%2)*28;x<184;x+=56)stroke([[x,y],[x,y+28]],'#ce997e',2);
  }
- const move=-handSide*115*t, waveStart=380+handSide*112;
- const waterX=waveStart+handSide*107*t, waterY=273;
- if(stage===2&&t>0){
-  track(375,306,375+move,306,'#ffd17c99');
-  track(waveStart,304,waterX,304,'#83f4e799');
+ box(181,82,7,201,0,'#e1aa88');
+ box(0,283,760,137,0,'#51536a');
+ stroke([[0,284],[760,284]],'#97a7c3',4);
+ for(let y=327;y<420;y+=34)stroke([[0,y],[760,y]],'#696d87',2);
+
+ const contact=228,start=563,radius=40,y=243;
+ const x=stage===0?start+(contact-start)*progress:contact+(stage===2?278*progress:0);
+ if(stage===0&&x<start-24)track(start,306,x,306,'#ebeff390');
+ if(stage===2&&x>contact+24)track(contact,306,x,306,'#ebeff390');
+
+ oval(x,284,42,8,'#232a44ab');
+ const color=ctx.createLinearGradient(x-27,y-31,x+25,y+35);
+ color.addColorStop(0,'#ffd890');color.addColorStop(1,'#e67e48');
+ oval(x,y,radius,radius,color);
+ ctx.save();
+ ctx.translate(x,y);ctx.rotate((x-start)/radius);
+ ctx.beginPath();ctx.arc(0,0,radius-1,0,Math.PI*2);ctx.clip();
+ stroke([[-32,-32],[-13,-17],[12,-8],[29,-7],[41,-13]],'#a65031',5);
+ stroke([[-41,10],[-19,16],[2,20],[25,32],[29,40]],'#a65031',5);
+ ctx.restore();
+ oval(x-12,y-19,12,5,'#ffebbcaa');
+
+ tag('牆壁',105,344,mint);tag('皮球',x,344,gold);
+ if(stage!==2&&x===contact){
+  selectedForce(0,153,158,183,242,mint);
+  selectedForce(1,249,158,199,245,gold);
  }
- for(let i=0;i<5;i++){
-  const x=waterX+handSide*(i*13-18),y=waterY-15-(i%3)*12;
-  oval(x,y,7+(i%2)*3,4,'#a4eff4');
- }
- oval(waterX,waterY+7,57,16,'#50c4dea0');
- const x=345+move, y=218, handX=x+handSide*74+(handSide>0?17:-7);
- stroke([[x-58,y+19],[x-101,y+34],[x-122,y+29]],'#c6edff',12);
- oval(x-31,y+17,57,23,'#3a68d7');
- oval(x+29,y-16,30,28,'#bd804e');
- oval(x+24,y-26,28,19,'#2549b1');
- oval(x+46,y-13,11,10,'#a0e5ff');
- oval(x+50,y-13,5,5,'#182745');
- stroke([[x+9,y+6],[x+handSide*31,y+18],[handX,y+39]],'#e8ad7b',17);
- oval(handX,y+40,11,10,'#ffd0a5');
- stroke([[x-85,y+39],[x-31,y+44],[x+21,y+43]],'#c0f4ff',4);
- tag('泳手',x-24,y-73);
- selectedForce(1,handX,y+63,handX,y+42,gold);
- selectedForce(0,waterX,y+108,waterX,waterY+7,mint);
- if(picks[1]&&stage!==2)tag('手',handX+31,y+102,gold);
- tag('水',waterX+63,waterY+91,mint);
 }
 function drawGym(t){
  gradient('#3e416a','#1b2646');
@@ -233,7 +234,7 @@ function drawSpace(t,side){
 function drawScene(){
  const side=vectors[picks[0]]?.x || vectors[level().goal].x;
  const t=stage===2?progress:0;
- if(index===0)drawPool(t,side);
+ if(index===0)drawBallCollision();
  if(index===1)drawGym(t);
  if(index===2)drawSpace(t,side);
 }
@@ -252,6 +253,7 @@ function renderArrowGroups(){
    button.onclick=()=>{
     if(busy||checked)return;
     picks[groupIndex]=key;
+    if(index===0){cancelAnimationFrame(frame);progress=1;}
     $('feedback').replaceChildren();
     updateArrowGroups();showPrediction();drawScene();
    };
@@ -271,23 +273,25 @@ function updateArrowGroups(){
 }
 function showPrediction(){
  $('phase').textContent=picks.some(Boolean)?'你的預測':'準備';
+ const instruction=index===0?'皮球從右邊滾向牆壁。想一想碰撞的一刻，兩個力各指向哪邊。':'為每個受力物體選一支箭嘴。';
  $('animation-note').textContent=picks.includes(null)
-  ?'為每個受力物體選一支箭嘴。'
+  ?instruction
   :'圖中顯示你選的兩支箭嘴。按「對答案」檢查。';
 }
 function open(i){
  index=i;picks=[null,null];busy=false;finished=false;checked=false;
- cancelAnimationFrame(frame);
  $('step-controls').hidden=true;$('show-force').hidden=true;$('show-motion').disabled=false;$('show-motion').textContent='下一步：看移動 ▶';
  $('title').textContent=level().title;$('mission').textContent=level().mission;
  $('feedback').replaceChildren();$('retry').hidden=true;$('next').hidden=true;$('done').hidden=true;$('play').hidden=false;
  setStage(0);renderArrowGroups();map();
+ if(index===0)animateScene(1050,()=>{ $('phase').textContent='碰撞的一刻'; });
 }
 function say(title,body){
  const h=document.createElement('h3'),p=document.createElement('p');h.textContent=title;p.textContent=body;
  $('feedback').replaceChildren(h,p);
 }
 function setStage(number){
+ cancelAnimationFrame(frame);
  stage=number;progress=0;
  ['準備','定格：互相施力','施力後的移動'].forEach((label,i)=>{
   const item=$('sequence').children[i];
@@ -306,7 +310,7 @@ function setStage(number){
   $('animation-note').textContent='同一刻，兩個物體互相施力。兩支等長箭嘴指向相反方向。';
  }else{
   const success=picks[0]===l.goal;
-  $('animation-note').textContent=['划水後，泳手向'+(success?'右':'左')+'移動。虛線顯示手推水的方向。','腳離開地面後，腳與地面的這對接觸力消失。留意隊員向上移動。','袋子離手，這對接觸力消失。太空人向'+(success?'左、靠近':'右、遠離')+'太空船，工具袋向另一方飄。'][index];
+  $('animation-note').textContent=['皮球碰牆前向左滾，碰牆後向右彈開。牆一直固定不動。','腳離開地面後，腳與地面的這對接觸力消失。留意隊員向上移動。','袋子離手，這對接觸力消失。太空人向'+(success?'左、靠近':'右、遠離')+'太空船，工具袋向另一方飄。'][index];
  }
  drawScene();
 }
@@ -321,6 +325,10 @@ $('execute').onclick=()=>{
  }
  if(picks[1]!==vectors[picks[0]].opposite){
   say('再比較兩支箭嘴','兩個物體同時互相施力。試試在另一個物體選一個相反的方向。');
+  return;
+ }
+ if(index===0&&picks[0]!==l.goal){
+  say('方向相反了，還要看誰推誰','牆在左邊。碰撞時皮球把牆向哪一邊推？牆又把皮球向哪一邊推？');
   return;
  }
  if(index===1&&picks[0]!==l.goal){
@@ -349,20 +357,23 @@ function finishMotion(){
  $('show-motion').disabled=false;$('show-motion').textContent='再播移動 ↻';
  map();
 }
+function animateScene(duration,onFinish){
+ if(reduced.matches){progress=1;drawScene();onFinish();return;}
+ let started;
+ function animate(now){
+  started??=now;
+  progress=Math.min(1,(now-started)/duration);
+  drawScene();
+  if(progress<1)frame=requestAnimationFrame(animate);else onFinish();
+ }
+ frame=requestAnimationFrame(animate);
+}
 $('show-motion').onclick=()=>{
  if(busy)return;
  busy=true;map();setStage(2);
  $('show-motion').disabled=true;$('show-force').disabled=true;
  $('retry').hidden=true;$('next').hidden=true;
- if(reduced.matches){progress=1;drawScene();finishMotion();return;}
- let started;
- function animate(now){
-  started??=now;
-  progress=Math.min(1,(now-started)/1850);
-  drawScene();
-  if(progress<1)frame=requestAnimationFrame(animate);else finishMotion();
- }
- frame=requestAnimationFrame(animate);
+ animateScene(1850,finishMotion);
 };
 $('show-force').onclick=()=>{
  if(busy)return;
