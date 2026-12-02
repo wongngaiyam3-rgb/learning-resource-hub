@@ -14,7 +14,7 @@
 .captions{display:grid;gap:7px;margin:10px 0}
 .force-line{border:1px solid #3b5771;border-left:4px solid #67f1dc;padding:8px 10px;border-radius:8px;background:#111a31;font-size:.91rem;font-weight:720}
 .force-line + .force-line{border-left-color:#ffc96b}
-#step-controls{margin:9px 0}.scene-note{margin:10px 0 0;color:var(--muted);font-size:.91rem;min-height:2.8em}
+#step-controls,#approach-controls{margin:9px 0}.scene-note{margin:10px 0 0;color:var(--muted);font-size:.91rem;min-height:2.8em}
 .arrow-set{border:1px solid var(--line);border-radius:10px;margin:14px 0;padding:8px 10px 10px;min-width:0;--accent:#67f1dc}
 .arrow-set + .arrow-set{--accent:var(--gold)}
 .arrow-set legend{padding:0 5px;color:var(--accent);font-size:1rem;font-weight:800}
@@ -37,6 +37,7 @@
 <canvas id="diagram" width="1520" height="840" role="img" aria-label="任務場景">請閱讀動畫下方的說明。</canvas></div>
 <p id="animation-note" class="scene-note" role="status"></p>
 <div id="force-captions" class="captions" hidden><div class="force-line" id="force-a"></div><div class="force-line" id="force-b"></div></div>
+<div class="controls" id="approach-controls" hidden><button id="show-approach" class="primary">播放滾向牆壁 ▶</button></div>
 <div class="controls" id="step-controls" hidden><button id="show-force">重看兩個力</button><button id="show-motion" class="primary">下一步：看移動 ▶</button></div>
 </section>
 <section class="panel"><h2>選擇受力箭嘴</h2><div id="play">
@@ -135,7 +136,7 @@ function drawBallCollision(){
  stroke([[0,284],[760,284]],'#97a7c3',4);
  for(let y=327;y<420;y+=34)stroke([[0,y],[760,y]],'#696d87',2);
 
- const contact=228,start=563,radius=40,y=243;
+ const contact=228,start=631,radius=40,y=243;
  const x=stage===0?start+(contact-start)*progress:contact+(stage===2?278*progress:0);
  if(stage===0&&x<start-24)track(start,306,x,306,'#ebeff390');
  if(stage===2&&x>contact+24)track(contact,306,x,306,'#ebeff390');
@@ -253,7 +254,6 @@ function renderArrowGroups(){
    button.onclick=()=>{
     if(busy||checked)return;
     picks[groupIndex]=key;
-    if(index===0){cancelAnimationFrame(frame);progress=1;}
     $('feedback').replaceChildren();
     updateArrowGroups();showPrediction();drawScene();
    };
@@ -262,18 +262,26 @@ function renderArrowGroups(){
  });
  updateArrowGroups();
 }
+function isApproachPending(){
+ return index===0&&stage===0&&progress<1;
+}
 function updateArrowGroups(){
  arrowGroups.forEach((id,i)=>{
   [...$(id).children].forEach((button,j)=>{
    button.setAttribute('aria-pressed',String(picks[i]===Object.keys(vectors)[j]));
-   button.disabled=checked||busy;
+   button.disabled=checked||busy||isApproachPending();
   });
  });
- $('execute').disabled=picks.includes(null)||checked||busy;
+ $('execute').disabled=picks.includes(null)||checked||busy||isApproachPending();
 }
 function showPrediction(){
- $('phase').textContent=picks.some(Boolean)?'你的預測':'準備';
- const instruction=index===0?'皮球從右邊滾向牆壁。想一想碰撞的一刻，兩個力各指向哪邊。':'為每個受力物體選一支箭嘴。';
+ if(isApproachPending()){
+  $('phase').textContent='碰撞前';
+  $('animation-note').textContent='皮球在右方，與牆壁相隔一段距離。按下方按鈕，觀察球滾向牆壁。';
+  return;
+ }
+ $('phase').textContent=picks.some(Boolean)?'你的預測':index===0?'碰撞的一刻':'準備';
+ const instruction=index===0?'皮球已碰到牆。為牆壁和皮球各選一支受力箭嘴。':'為每個受力物體選一支箭嘴。';
  $('animation-note').textContent=picks.includes(null)
   ?instruction
   :'圖中顯示你選的兩支箭嘴。按「對答案」檢查。';
@@ -284,7 +292,7 @@ function open(i){
  $('title').textContent=level().title;$('mission').textContent=level().mission;
  $('feedback').replaceChildren();$('retry').hidden=true;$('next').hidden=true;$('done').hidden=true;$('play').hidden=false;
  setStage(0);renderArrowGroups();map();
- if(index===0)animateScene(1050,()=>{ $('phase').textContent='碰撞的一刻'; });
+ $('show-approach').disabled=false;$('show-approach').textContent='播放滾向牆壁 ▶';
 }
 function say(title,body){
  const h=document.createElement('h3'),p=document.createElement('p');h.textContent=title;p.textContent=body;
@@ -301,6 +309,7 @@ function setStage(number){
  $('phase').textContent=label;
  $('diagram').setAttribute('aria-label',level().title+' · '+label);
  $('force-captions').hidden=number!==1;
+ $('approach-controls').hidden=number!==0||index!==0;
  const l=level();
  if(number===0){
   showPrediction();
@@ -316,7 +325,7 @@ function setStage(number){
 }
 
 $('execute').onclick=()=>{
- if(busy||checked||picks.includes(null))return;
+ if(busy||checked||picks.includes(null)||isApproachPending())return;
  const l=level();
  const horizontal=vectors[picks[0]].x!==0;
  if(horizontal!==(l.axis==='horizontal')){
@@ -368,6 +377,19 @@ function animateScene(duration,onFinish){
  }
  frame=requestAnimationFrame(animate);
 }
+$('show-approach').onclick=()=>{
+ if(index!==0||stage!==0||$('show-approach').disabled)return;
+ progress=0;
+ $('show-approach').disabled=true;
+ $('phase').textContent='皮球向左滾';
+ $('animation-note').textContent='留意皮球在碰牆前移動的方向。';
+ updateArrowGroups();drawScene();
+ animateScene(2650,()=>{
+  $('show-approach').disabled=false;
+  $('show-approach').textContent='重播滾向牆壁 ↻';
+  showPrediction();updateArrowGroups();
+ });
+};
 $('show-motion').onclick=()=>{
  if(busy)return;
  busy=true;map();setStage(2);
