@@ -1,3 +1,4 @@
+import {paintRocket} from './rocket-art.js';
 import {defaults} from './flight-settings.js';
 
 const gravity = 9.81;
@@ -79,7 +80,7 @@ export const routeColors = {recent: '#007461', previous: '#ad4b13'};
 export function fieldView(canvas, currentState) {
   const context = canvas.getContext('2d');
   const images = {};
-  for (const name of ['rocket', 'spray', 'flag']) {
+  for (const name of ['spray', 'flag']) {
     const art = new Image();
     art.onload = () => draw();
     art.src = `assets/${name}.webp`;
@@ -117,9 +118,9 @@ export function fieldView(canvas, currentState) {
       drawPath(flight, state.active.fraction, routeColors.recent);
       const point = flight.at(state.active.fraction);
       drawRocket(start + point.x * scale, base - point.y * scale - 19, point.angle,
-        state.active.fraction * flight.time < flight.sprayDuration ? flight.sprayWidth : 0, 0);
+        state.active.fraction * flight.time < flight.sprayDuration ? flight.sprayWidth : 0, state.active.attempt.water * Math.max(0, 1 - state.active.fraction * flight.time / flight.sprayDuration), state.active.attempt.design);
     } else {
-      drawRocket(start, base - 22, state.angle * Math.PI / 180, false, state.water);
+      drawRocket(start, base - 22, state.angle * Math.PI / 180, false, state.water, state.design);
     }
   }
 
@@ -199,27 +200,15 @@ export function fieldView(canvas, currentState) {
     context.fillText(label, x, base - 42);
   }
 
-  function drawRocket(x, y, angle, sprayWidth, water) {
+  function drawRocket(x, y, angle, sprayWidth, water, design) {
     context.save();
     context.translate(x, y);
     context.rotate(Math.PI / 2 - angle);
     if (sprayWidth && images.spray.naturalWidth) {
       const jetWidth = 38 * sprayWidth;
-      context.drawImage(images.spray, -jetWidth / 2, 4, jetWidth, 44);
+      context.drawImage(images.spray, -jetWidth / 2, 0, jetWidth, 44);
     }
-    if (images.rocket.naturalWidth) context.drawImage(images.rocket, -21, -59, 42, 68);
-    if (water) {
-      context.save();
-      context.beginPath();
-      if (context.roundRect) context.roundRect(-9, -41, 18, 42, 7);
-      else context.rect(-9, -41, 18, 42);
-      context.clip();
-      context.fillStyle = '#eafdffee';
-      context.fillRect(-9, -41, 18, 42);
-      context.fillStyle = '#118dcc';
-      context.fillRect(-9, 1 - 42 * water / 100, 18, 42 * water / 100);
-      context.restore();
-    }
+    paintRocket(context, design, water);
     context.restore();
   }
 

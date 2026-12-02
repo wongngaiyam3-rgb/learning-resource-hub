@@ -68,7 +68,7 @@ button:disabled { cursor: default; }
 .best { display: flex; align-items: center; gap: 7px; font-size: .9rem; white-space: nowrap; }
 .best strong { color: #10634e; font-size: 1rem; }
 .best img { width: 23px; height: 23px; object-fit: contain; }
-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+#flight { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .field-result {
   position: absolute; z-index: 1; left: 15px; bottom: 15%; display: flex; gap: 8px; align-items: baseline;
   padding: 6px 10px; border-radius: 11px; color: var(--green); font-weight: 700;
@@ -137,3 +137,8 @@ footer { font-size: .875rem; margin-top: 11px; }
   .controls > h2, .design-settings, .launch, .save-status, #retry { grid-column: 1 / -1; }
   th, td { padding-inline: 6px; }
 }
+.assembly-card { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; margin: 8px 0; padding: 5px 10px; border: 1px solid #bad7cf; border-radius: 14px; background-color: #edf8f3; background-image: radial-gradient(#c4dfd6 1px, transparent 1px); background-size: 10px 10px; }
+.assembly-card canvas { width: 47%; height: auto; max-width: 184px; flex: none; }
+.assembly-card figcaption { font-size: .84rem; line-height: 1.45; }
+.assembly-card strong, .assembly-card span { display: block; }
+.assembly-card strong { margin-bottom: 3px; color: #145c50; }

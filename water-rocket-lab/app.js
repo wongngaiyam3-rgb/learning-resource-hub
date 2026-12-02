@@ -1,3 +1,4 @@
+import {paintPreview} from './rocket-art.js';
 import {pupil, eventArgs, queueEvent, upload} from './classroom.js';
 import {fieldView, model, routeColors} from './flight.js';
 import {defaults, dragLabels, nozzleLabels, modelVersion, flightModes as modes} from './flight-settings.js';
@@ -41,7 +42,11 @@ const fmt = distance => `${distance.toFixed(1)} 米`;
 const visibleAttempts = () => log.attempts.filter(item => item.id !== active?.attempt.id);
 const currentAttempts = () => visibleAttempts().filter(item => item.design?.version === modelVersion);
 const visiblePaths = () => currentAttempts().filter(item => item.mode === mode).slice(active ? -1 : -2);
-const draw = fieldView(byId('flight'), () => ({paths: visiblePaths(), active,
+function currentDesign() {
+  return {version: modelVersion, mass: Number(controls.mass.value),
+    drag: controls.drag.value, nozzle: controls.nozzle.value};
+}
+const draw = fieldView(byId('flight'), () => ({paths: visiblePaths(), active, design: currentDesign(),
   angle: Number(angle.value), water: Number(water.value)}));
 
 function persist() {
@@ -55,6 +60,9 @@ function persist() {
 }
 
 function updateControls() {
+  paintPreview(byId('assembly'), currentDesign(), Number(water.value));
+  byId('assembly-caption').textContent = ['mass', 'drag', 'nozzle'].map(key =>
+    controls[key].selectedOptions[0].textContent).join(' · ');
   byId('water-value').value = `${water.value}%`;
   byId('angle-value').value = `${angle.value}°`;
   for (const [key, control] of Object.entries(controls)) {
@@ -180,8 +188,7 @@ function launch() {
   if (active || !pupil) return;
   const waterValue = Number(water.value);
   const angleValue = Number(angle.value);
-  const design = {version: modelVersion, mass: Number(controls.mass.value),
-    drag: controls.drag.value, nozzle: controls.nozzle.value};
+  const design = currentDesign();
   const flight = model(waterValue, angleValue, design);
   const attempt = {id: newId(), number: log.attempts.length + 1, mode, water: waterValue,
     angle: angleValue, design, sprayDuration: flight.sprayDuration,

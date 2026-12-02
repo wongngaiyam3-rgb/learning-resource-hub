@@ -71,29 +71,33 @@
         <input id="angle" type="range" min="10" max="80" step="5" value="45">
         <div class="range-endpoints" aria-hidden="true"><span>10°</span><span>80°</span></div>
       </div>
+      <figure class="assembly-card">
+        <canvas id="assembly" width="368" height="188" aria-hidden="true"></canvas>
+        <figcaption><strong>火箭款式預覽</strong><span id="assembly-caption"></span></figcaption>
+      </figure>
       <div class="design-settings">
         <div class="design-setting">
           <label for="mass">瓶身重量 <small>空瓶</small></label>
           <select id="mass">
-            <option value="60">60 克（輕）</option>
-            <option value="100" selected>100 克（中等）</option>
-            <option value="140">140 克（重）</option>
+            <option value="60">60 克・單環</option>
+            <option value="100" selected>100 克・雙環</option>
+            <option value="140">140 克・三環</option>
           </select>
         </div>
         <div class="design-setting">
           <label for="drag">尾翼阻力</label>
           <select id="drag">
-            <option value="low">低</option>
-            <option value="medium" selected>中</option>
-            <option value="high">高</option>
+            <option value="low">低阻・窄翼</option>
+            <option value="medium" selected>中阻・三角翼</option>
+            <option value="high">高阻・闊翼</option>
           </select>
         </div>
         <div class="design-setting">
           <label for="nozzle">噴嘴口徑</label>
           <select id="nozzle">
-            <option value="narrow">小</option>
-            <option value="standard" selected>中</option>
-            <option value="wide">大</option>
+            <option value="narrow">小口噴嘴</option>
+            <option value="standard" selected>中口噴嘴</option>
+            <option value="wide">大口噴嘴</option>
           </select>
         </div>
       </div>
