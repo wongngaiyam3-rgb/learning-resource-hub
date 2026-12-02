@@ -1,0 +1,16 @@
+.entry {min-height:100svh;display:grid;place-items:center;padding:20px;background:#d5f0ed url(assets/field.webp) center/cover}
+.login-card {width:min(410px,100%);padding:28px 32px;display:grid;gap:14px;background:#fffffff7;border-radius:26px;box-shadow:0 14px 70px #154a4638}
+.login-card h1 {font-size:2rem}.hero-sticker {width:56px;transform:rotate(16deg)}
+.login-card label,.direction-label {display:grid;gap:4px;font-weight:700}
+.login-card input,select,.teacher-input {font:inherit;color:#153b36;background:white;padding:9px 11px;border:1px solid #a5bbb0;border-radius:9px;min-height:44px;width:100%}
+.login-card a {color:#126a57;text-align:center}.lesson-tabs,.options,.account,.scene-buttons,.distance-head {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.lesson-tabs {margin-bottom:14px}.lesson-tabs [aria-pressed=true],.options [aria-pressed=true],.scene-buttons [aria-pressed=true]{background:#126a57;color:white}
+.distance-head {justify-content:space-between;margin:8px 0}.lesson-grid {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:14px}
+.observation {min-height:400px;border-radius:22px;background:#b7e2eb url(assets/field.webp) center/cover;position:relative;overflow:hidden}
+.scene-buttons {position:absolute;top:12px;left:12px;z-index:2}.bottle,.stream {position:absolute;pointer-events:none;object-fit:contain;transform:translate(-50%,-50%) rotate(var(--turn));left:var(--x);top:var(--y)}
+.bottle {height:100px}.stream {height:64px}.panel {padding:20px;background:#fffefa;border:1px solid #d4e4d8;border-radius:20px;display:grid;align-content:start;gap:13px}
+.panel h2 {font-size:1.3rem}.panel p {margin:0}.panel .launch {margin-top:0}.panel select {max-width:100%}.note {font-size:.9rem;color:#48665c}
+.slot {min-height:48px;background:#fffefaed;border:2px dashed #327266;color:#173e35;border-radius:12px;padding:6px 10px;font-weight:bold;position:absolute;left:50%;transform:translateX(-50%);min-width:125px}
+.slot[data-object=rocket]{top:19%}.slot[data-object=water]{top:75%}.statusbar {padding:10px 0;color:#466359;font-size:.9rem}.force-token {cursor:grab}
+.observation canvas {pointer-events:none}.direction-label {display:flex;align-items:center;gap:8px}.direction-label select {width:auto;flex:1}
+@media(max-width:730px){.lesson-grid{grid-template-columns:1fr}.observation{min-height:320px}.panel{padding:15px}.login-card{padding:22px}.masthead{flex-wrap:wrap}}

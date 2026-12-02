@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef8f1">
+<title>水火箭實驗室</title>
+<link rel="icon" href="assets/rocket.webp">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="lesson.css">
+<script type="module" src="app.js"></script>
+<script type="module" src="lesson.js"></script>
+</head>
+<body>
+<section id="entry" class="entry" hidden><form class="login-card">
+<img class="hero-sticker" src="assets/rocket.webp" alt=""><h1>水火箭實驗室</h1>
+<p>水向哪邊噴？火箭會向哪邊起動？</p>
+<label>班別<input id="classCode" required placeholder="例如 5A" pattern="[1-6][A-Za-z]{1,2}" maxlength="3" autocapitalize="characters" autocomplete="off"></label>
+<label>學號<input id="seat" type="number" min="1" max="99" step="1" inputmode="numeric" placeholder="例如 12" required></label>
+<button class="launch">進入實驗室</button><a href="teacher.html">教師查看紀錄</a></form></section>
+<main id="learning" hidden>
+  <header class="masthead">
+    <div class="title">
+      <span class="title-icon"><img src="assets/rocket.webp" alt=""></span>
+      <div><h1>水火箭實驗室</h1><p>觀察水和火箭怎樣互相推動。</p></div>
+    </div>
+    <div class="account"><strong id="identity"></strong> <button id="leave" class="quiet-button">轉換學生</button></div></header>
+<nav class="lesson-tabs"><button class="quiet-button" id="show-force" aria-pressed="true">作用力與反作用力</button><button class="quiet-button" id="show-flight" aria-pressed="false">飛行距離實驗</button></nav>
+<section id="force"></section><section id="distance-lab" hidden><div class="distance-head"><h2>飛行距離實驗</h2><a class="quiet-button" href="#records">我的實驗記錄 <span id="record-count" class="count">0</span></a></div>
+
+  <section class="activities" aria-label="探究活動">
+    <div class="mode-buttons" role="group" aria-label="選擇探究活動">
+      <button type="button" data-mode="water" aria-pressed="true">探究水量</button>
+      <button type="button" data-mode="angle" aria-pressed="false">探究角度</button>
+      <button type="button" data-mode="free" aria-pressed="false">自由挑戰</button>
+    </div>
+    <p id="task">角度固定在 45°。試試不同水量，看看落點怎樣改變。</p>
+  </section>
+
+  <div class="lab">
+    <section class="field" aria-label="校園發射場">
+      <div class="field-head">
+        <h2>校園發射場</h2>
+        <div class="best"><img src="assets/flag.webp" alt="">最遠紀錄 <strong id="best">—</strong></div>
+      </div>
+      <canvas id="flight" aria-label="水火箭飛行路線和水平距離刻度"></canvas>
+      <div class="field-result" id="field-result" role="status" hidden></div>
+      <div class="legend" id="legend" aria-label="畫面上的飛行路線"></div>
+    </section>
+
+    <aside class="controls" aria-label="發射設定">
+      <h2>發射設定</h2>
+      <div class="setting">
+        <div class="setting-head">
+          <img src="assets/drop.webp" alt="">
+          <label for="water">水量 <small>佔瓶身容量</small></label>
+          <output for="water" id="water-value">35%</output>
+        </div>
+        <input id="water" type="range" min="5" max="95" step="5" value="35">
+        <div class="range-endpoints" aria-hidden="true"><span>5%</span><span>95%</span></div>
+      </div>
+      <div class="setting">
+        <div class="setting-head">
+          <img src="assets/angle.webp" alt="">
+          <label for="angle">發射角度 <small>與地面的夾角</small></label>
+          <output for="angle" id="angle-value">45°</output>
+        </div>
+        <input id="angle" type="range" min="10" max="80" step="5" value="45">
+        <div class="range-endpoints" aria-hidden="true"><span>10°</span><span>80°</span></div>
+      </div>
+      <button type="button" id="launch" class="launch"><img src="assets/rocket.webp" alt="">發射水火箭</button>
+      <p id="save-status" class="save-status" role="status"></p>
+      <button id="retry" class="quiet-button" type="button" hidden>重試儲存</button>
+    </aside>
+  </div>
+
+  <section id="records" class="records">
+    <div class="records-head">
+      <div class="records-title"><img src="assets/ruler.webp" alt=""><div><h2>我的實驗記錄</h2><p>比較兩次的水量、角度和水平距離。</p></div></div>
+      <button type="button" id="export" class="quiet-button" disabled>下載 CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">發射</th><th scope="col">活動</th><th scope="col">水量</th><th scope="col">角度</th><th scope="col">水平距離</th><th scope="col">儲存狀態</th></tr></thead>
+        <tbody id="attempts"><tr><td class="empty" colspan="6">發射水火箭後，這裏就會顯示結果。</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+  </section><footer>飛行距離為模擬數值。作答及發射紀錄會按班別、學號儲存。</footer>
+</main>
+</body>
+</html>

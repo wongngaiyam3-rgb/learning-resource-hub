@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-HK"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水火箭實驗室 · 教師紀錄</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="lesson.css">
+<main><a class="quiet-button" href="./">學生入口</a><h1 style="margin:16px 0">教師紀錄</h1>
+<form class="panel" id="staff"><label>教師密碼<input class="teacher-input" type="password" required maxlength="128" autocomplete="current-password"></label><button class="launch">查看紀錄</button></form>
+<p id="notice" role="status"></p><section id="report" class="records" hidden>
+<div class="scene-buttons"><label>班別 <select id="filter"></select></label><button class="quiet-button" id="refresh">更新</button><button class="quiet-button" id="csv">匯出此班紀錄</button><button class="quiet-button" id="exit">登出</button></div>
+<h2>學生學習概覽</h2><div class="table-wrap"><table><thead><tr><th>班別</th><th>學號</th><th>首次方向預測</th><th>首次擺放兩力</th><th>發射次數</th><th>最遠距離</th></tr></thead><tbody id="summary"></tbody></table></div>
+<h2>逐次紀錄</h2><div class="table-wrap"><table><thead><tr><th>香港時間</th><th>班別</th><th>學號</th><th>活動</th><th>作答或設定</th><th>結果</th></tr></thead><tbody id="detail"></tbody></table></div>
+</section></main><script type="module" src="teacher.js"></script></html>
