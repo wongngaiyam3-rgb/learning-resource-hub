@@ -32,6 +32,9 @@
     <div class="mode-buttons" role="group" aria-label="選擇探究活動">
       <button type="button" data-mode="water" aria-pressed="true">探究水量</button>
       <button type="button" data-mode="angle" aria-pressed="false">探究角度</button>
+      <button type="button" data-mode="mass" aria-pressed="false">探究瓶身重量</button>
+      <button type="button" data-mode="drag" aria-pressed="false">探究尾翼阻力</button>
+      <button type="button" data-mode="nozzle" aria-pressed="false">探究噴嘴口徑</button>
       <button type="button" data-mode="free" aria-pressed="false">自由挑戰</button>
     </div>
     <p id="task">角度固定在 45°。試試不同水量，看看落點怎樣改變。</p>
@@ -68,21 +71,48 @@
         <input id="angle" type="range" min="10" max="80" step="5" value="45">
         <div class="range-endpoints" aria-hidden="true"><span>10°</span><span>80°</span></div>
       </div>
+      <div class="design-settings">
+        <div class="design-setting">
+          <label for="mass">瓶身重量 <small>空瓶</small></label>
+          <select id="mass">
+            <option value="60">60 克（輕）</option>
+            <option value="100" selected>100 克（中等）</option>
+            <option value="140">140 克（重）</option>
+          </select>
+        </div>
+        <div class="design-setting">
+          <label for="drag">尾翼阻力</label>
+          <select id="drag">
+            <option value="low">低</option>
+            <option value="medium" selected>中</option>
+            <option value="high">高</option>
+          </select>
+        </div>
+        <div class="design-setting">
+          <label for="nozzle">噴嘴口徑</label>
+          <select id="nozzle">
+            <option value="narrow">小</option>
+            <option value="standard" selected>中</option>
+            <option value="wide">大</option>
+          </select>
+        </div>
+      </div>
       <button type="button" id="launch" class="launch"><img src="assets/rocket.webp" alt="">發射水火箭</button>
       <p id="save-status" class="save-status" role="status"></p>
       <button id="retry" class="quiet-button" type="button" hidden>重試儲存</button>
     </aside>
   </div>
+  <p class="flight-note">起飛以慢鏡顯示。飛行模型固定起始氣壓，以低、中、高表示尾翼的空氣阻力，並假設火箭穩定飛行。</p>
 
   <section id="records" class="records">
     <div class="records-head">
-      <div class="records-title"><img src="assets/ruler.webp" alt=""><div><h2>我的實驗記錄</h2><p>比較兩次的水量、角度和水平距離。</p></div></div>
+      <div class="records-title"><img src="assets/ruler.webp" alt=""><div><h2>我的實驗記錄</h2><p>比較每次的發射設定、噴水時間和水平距離。</p></div></div>
       <button type="button" id="export" class="quiet-button" disabled>下載 CSV</button>
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">發射</th><th scope="col">活動</th><th scope="col">水量</th><th scope="col">角度</th><th scope="col">水平距離</th><th scope="col">儲存狀態</th></tr></thead>
-        <tbody id="attempts"><tr><td class="empty" colspan="6">發射水火箭後，這裏就會顯示結果。</td></tr></tbody>
+        <thead><tr><th scope="col">發射</th><th scope="col">活動</th><th scope="col">水量</th><th scope="col">角度</th><th scope="col">瓶身重量</th><th scope="col">尾翼阻力</th><th scope="col">噴嘴口徑</th><th scope="col">噴水時間</th><th scope="col">水平距離</th><th scope="col">儲存狀態</th></tr></thead>
+        <tbody id="attempts"><tr><td class="empty" colspan="10">發射水火箭後，這裏就會顯示結果。</td></tr></tbody>
       </table>
     </div>
   </section>

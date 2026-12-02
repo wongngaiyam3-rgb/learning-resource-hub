@@ -1,15 +1,12 @@
 import {pupil, eventArgs, queueEvent, upload} from './classroom.js';
 import {fieldView, model, routeColors} from './flight.js';
+import {defaults, dragLabels, nozzleLabels, modelVersion, flightModes as modes} from './flight-settings.js';
 
-const modes = {
-  water: {name: '探究水量', prompt: '角度固定在 45°。試試不同水量，看看落點怎樣改變。'},
-  angle: {name: '探究角度', prompt: '水量固定在 35%。飛得較高的一次，也飛得較遠嗎？'},
-  free: {name: '自由挑戰', prompt: '你可以同時調校水量和角度，挑戰自己的最遠紀錄。'},
-};
 const storageKey = 'rocket-flights:' + (pupil?.session || 'guest');
 const byId = id => document.getElementById(id);
 const water = byId('water');
 const angle = byId('angle');
+const controls = {water, angle, mass: byId('mass'), drag: byId('drag'), nozzle: byId('nozzle')};
 const launchButton = byId('launch');
 const modeButtons = [...document.querySelectorAll('[data-mode]')];
 const retry = byId('retry');
@@ -42,7 +39,8 @@ let durable = true;
 let saveFailed = false;
 const fmt = distance => `${distance.toFixed(1)} 米`;
 const visibleAttempts = () => log.attempts.filter(item => item.id !== active?.attempt.id);
-const visiblePaths = () => visibleAttempts().filter(item => item.mode === mode).slice(active ? -1 : -2);
+const currentAttempts = () => visibleAttempts().filter(item => item.design?.version === modelVersion);
+const visiblePaths = () => currentAttempts().filter(item => item.mode === mode).slice(active ? -1 : -2);
 const draw = fieldView(byId('flight'), () => ({paths: visiblePaths(), active,
   angle: Number(angle.value), water: Number(water.value)}));
 
@@ -59,8 +57,9 @@ function persist() {
 function updateControls() {
   byId('water-value').value = `${water.value}%`;
   byId('angle-value').value = `${angle.value}°`;
-  water.disabled = Boolean(active) || mode === 'angle';
-  angle.disabled = Boolean(active) || mode === 'water';
+  for (const [key, control] of Object.entries(controls)) {
+    control.disabled = Boolean(active) || (mode !== 'free' && mode !== key);
+  }
   launchButton.disabled = Boolean(active);
   launchButton.lastChild.textContent = active ? '飛行中…' : '發射水火箭';
   for (const button of modeButtons) {
@@ -72,10 +71,15 @@ function updateControls() {
 
 function updateRecords() {
   const completed = visibleAttempts();
+  const current = currentAttempts();
   const rows = completed.slice().reverse().map(item => {
     const row = document.createElement('tr');
-    for (const field of [`第 ${item.number} 次`, modes[item.mode].name, `${item.water}%`,
-      `${item.angle}°`, fmt(item.distance), item.synced ? '已儲存' : '待儲存']) {
+    const {design} = item;
+    const activity = modes[item.mode].name + (design ? '' : '（舊模型）');
+    for (const field of [`第 ${item.number} 次`, activity, `${item.water}%`, `${item.angle}°`,
+      design ? `${design.mass} 克` : '—', dragLabels[design?.drag] ?? '—', nozzleLabels[design?.nozzle] ?? '—',
+      item.sprayDuration == null ? '—' : `${item.sprayDuration.toFixed(2)} 秒`,
+      fmt(item.distance), item.synced ? '已儲存' : '待儲存']) {
       row.insertCell().textContent = field;
     }
     return row;
@@ -83,8 +87,8 @@ function updateRecords() {
   if (rows.length) table.replaceChildren(...rows);
   byId('record-count').textContent = String(completed.length);
   byId('export').disabled = completed.length === 0;
-  byId('best').textContent = completed.length ?
-    fmt(completed.reduce((best, item) => Math.max(best, item.distance), 0)) : '—';
+  byId('best').textContent = current.length ?
+    fmt(current.reduce((best, item) => Math.max(best, item.distance), 0)) : '—';
 }
 
 function updateField() {
@@ -143,8 +147,11 @@ async function sync() {
 
 function selectMode(selected) {
   mode = selected;
-  if (mode === 'water') angle.value = '45';
-  if (mode === 'angle') water.value = '35';
+  if (mode !== 'free') {
+    for (const [key, control] of Object.entries(controls)) {
+      if (key !== mode) control.value = String(defaults[key]);
+    }
+  }
   result.hidden = true;
   updateControls();
   updateField();
@@ -154,7 +161,10 @@ function completeFlight(attempt) {
   active = null;
   const distance = document.createElement('strong');
   distance.textContent = fmt(attempt.distance);
-  result.replaceChildren('水平距離', distance);
+  const spray = document.createElement('span');
+  spray.className = 'spray-result';
+  spray.textContent = `噴水 ${attempt.sprayDuration.toFixed(2)} 秒`;
+  result.replaceChildren('水平距離', distance, spray);
   result.hidden = false;
   updateControls();
   updateField();
@@ -163,15 +173,19 @@ function completeFlight(attempt) {
 }
 
 function flightArgs(item) {
-  return eventArgs(item.id, 'flight', item.mode, {water:item.water,angle:item.angle}, item.timestamp);
+  const settings = {water: item.water, angle: item.angle, ...item.design};
+  return eventArgs(item.id, 'flight', item.mode, settings, item.timestamp);
 }
 function launch() {
   if (active || !pupil) return;
   const waterValue = Number(water.value);
   const angleValue = Number(angle.value);
-  const flight = model(waterValue, angleValue);
+  const design = {version: modelVersion, mass: Number(controls.mass.value),
+    drag: controls.drag.value, nozzle: controls.nozzle.value};
+  const flight = model(waterValue, angleValue, design);
   const attempt = {id: newId(), number: log.attempts.length + 1, mode, water: waterValue,
-    angle: angleValue, distance: flight.distance, synced: false, timestamp: new Date().toISOString()};
+    angle: angleValue, design, sprayDuration: flight.sprayDuration,
+    distance: flight.distance, synced: false, timestamp: new Date().toISOString()};
   active = {flight, attempt, fraction: 0};
   log.attempts.push(attempt);
   try {queueEvent(flightArgs(attempt));} catch { /* In-memory upload still runs. */ }
@@ -185,10 +199,16 @@ function launch() {
     completeFlight(attempt);
     return;
   }
-  const duration = 1300 + flight.time * 240;
+  const sprayPlayback = 250 + flight.sprayDuration * 2400;
+  const coastTime = flight.time - flight.sprayDuration;
+  const coastPlayback = 950 + coastTime * 230;
   const start = performance.now();
   function animate(now) {
-    active.fraction = Math.max(0, Math.min(1, (now - start) / duration));
+    const elapsed = Math.max(0, now - start);
+    const flightTime = elapsed < sprayPlayback
+      ? flight.sprayDuration * elapsed / sprayPlayback
+      : flight.sprayDuration + coastTime * (elapsed - sprayPlayback) / coastPlayback;
+    active.fraction = Math.min(1, flightTime / flight.time);
     if (active.fraction < 1) {
       draw();
       requestAnimationFrame(animate);
@@ -198,9 +218,12 @@ function launch() {
 }
 
 function exportCsv() {
-  const headings = ['發射次數', '活動', '水量 (%)', '發射角度 (°)', '水平距離 (米)', '時間 (UTC)', '儲存狀態'];
-  const rows = visibleAttempts().map(item => [item.number, modes[item.mode].name, item.water, item.angle,
-    item.distance.toFixed(1), item.timestamp, item.synced ? '已儲存' : '待儲存']);
+  const headings = ['發射次數', '活動', '水量 (%)', '發射角度 (°)', '瓶身重量 (克)', '尾翼阻力',
+    '噴嘴口徑', '噴水時間 (秒)', '水平距離 (米)', '時間 (UTC)', '儲存狀態'];
+  const rows = visibleAttempts().map(item => [item.number,
+    modes[item.mode].name + (item.design ? '' : '（舊模型）'), item.water, item.angle,
+    item.design?.mass ?? '', dragLabels[item.design?.drag] ?? '', nozzleLabels[item.design?.nozzle] ?? '',
+    item.sprayDuration?.toFixed(2) ?? '', item.distance.toFixed(1), item.timestamp, item.synced ? '已儲存' : '待儲存']);
   const csv = [headings, ...rows].map(row => row.join(',')).join('\r\n');
   const url = URL.createObjectURL(new Blob(['\ufeff', csv], {type: 'text/csv;charset=utf-8'}));
   const link = document.createElement('a');
@@ -211,7 +234,7 @@ function exportCsv() {
 }
 
 for (const button of modeButtons) button.addEventListener('click', () => selectMode(button.dataset.mode));
-for (const slider of [water, angle]) slider.addEventListener('input', () => {
+for (const control of Object.values(controls)) control.addEventListener('input', () => {
   updateControls();
   draw();
 });

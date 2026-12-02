@@ -1,12 +1,19 @@
 import {rpc} from './classroom.js';
+import {model} from './flight.js';
+import {dragLabels, nozzleLabels, flightModes} from './flight-settings.js';
 const $=id=>document.getElementById(id);
-const labels={up:'上',down:'下',rightUp:'右上',leftDown:'左下',water:'水',rocket:'火箭',vertical:'瓶口向下',tilted:'瓶口向左下',continues:'繼續飛',stops:'立刻停下',direction:'起動預測',arrows:'兩支力箭嘴',coast:'推力結束',flight:'發射',angle:'探究角度',free:'自由挑戰'};
+const labels={up:'上',down:'下',rightUp:'右上',leftDown:'左下',water:'水',rocket:'火箭',vertical:'瓶口向下',tilted:'瓶口向左下',continues:'繼續飛',stops:'立刻停下',direction:'起動預測',arrows:'兩支力箭嘴',coast:'推力結束',flight:'發射'};
 let rows=[],secret='',csvRows=[];
 function row(body,values){const tr=body.insertRow();for(const s of values)tr.insertCell().textContent=s;}
 const grade=v=>v===undefined?'未作答':v?'正確':'待鞏固';
 function detail(r){
   const a=r.answer;
-  if(r.kind==='flight')return `水量 ${a.water}% · ${a.angle}°`;
+  if(r.kind==='flight') {
+    const setup = `水量 ${a.water}% · ${a.angle}°`;
+    if (!a.version) return setup + '（舊模型）';
+    const spray = model(a.water, a.angle, a).sprayDuration.toFixed(2);
+    return `${setup} · 瓶身 ${a.mass} 克 · 尾翼阻力 ${dragLabels[a.drag]} · 噴嘴 ${nozzleLabels[a.nozzle]} · 噴水 ${spray} 秒`;
+  }
   if(r.kind==='arrows')return `火箭推水 → ${labels[a.rocketForce]}（${labels[a.rocketDir]}）；水推火箭 → ${labels[a.waterForce]}（${labels[a.waterDir]}）`;
   return labels[a.choice]??'其他選擇';
 }
@@ -25,7 +32,7 @@ function render(){
   csvRows=[['香港時間','班別','學號','活動','作答或設定','結果']];
   for(const r of filtered){
     const fields=[new Date(r.answered_at).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong',hour12:false}),r.class_code,r.seat,
-      labels[r.kind]+' · '+(r.scene==='water'?'探究水量':labels[r.scene]),detail(r),r.kind==='flight'?r.distance+' 米':grade(r.correct)];
+      labels[r.kind]+' · '+(r.kind==='flight'?flightModes[r.scene]?.name:labels[r.scene]),detail(r),r.kind==='flight'?r.distance+' 米':grade(r.correct)];
     row($('detail'),fields);csvRows.push(fields);
   }
   $('notice').textContent=filtered.length?'共 '+filtered.length+' 項紀錄。':'此班別暫時未有紀錄。';

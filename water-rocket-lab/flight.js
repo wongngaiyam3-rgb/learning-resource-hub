@@ -1,18 +1,75 @@
-const gravity = 9.81;
+import {defaults} from './flight-settings.js';
 
-export function model(water, angle) {
-  const speed = 8 + 17 * Math.sin(Math.PI * (water / 100) ** 0.75);
+const gravity = 9.81;
+const rulerLength = 70;
+const heightLimit = 34;
+const dragRates = {low: 0.04, medium: 0.1, high: 0.2};
+const nozzleFlow = {narrow: 0.65, standard: 1, wide: 1.6};
+const nozzleWidth = {narrow: 0.6, standard: 1, wide: 1.45};
+
+export function model(water, angle, design) {
+  const baseSpeed = 8 + 17 * Math.sin(Math.PI * (water / 100) ** 0.75);
   const heading = angle * Math.PI / 180;
+
+  if (!design?.version) {
+    const horizontal = baseSpeed * Math.cos(heading);
+    const vertical = baseSpeed * Math.sin(heading);
+    const time = 2 * vertical / gravity;
+    return {
+      time,
+      distance: Math.round(horizontal * time * 10) / 10,
+      sprayDuration: time * 0.2,
+      sprayWidth: 1,
+      at(fraction) {
+        const t = fraction * time;
+        return {x: horizontal * t, y: Math.max(0, vertical * t - gravity * t * t / 2),
+          angle: Math.atan2(vertical - gravity * t, horizontal)};
+      },
+    };
+  }
+
+  const {mass, drag, nozzle} = design;
+  // Approximate the mass effect using the same reference launch energy.
+  const effectiveWater = 4 * water;
+  const speed = baseSpeed * Math.sqrt((defaults.mass + effectiveWater) / (mass + effectiveWater));
+  const sprayDuration = (0.12 + 0.35 * water / 100) / nozzleFlow[nozzle];
   const horizontal = speed * Math.cos(heading);
-  const vertical = speed * Math.sin(heading);
-  const time = 2 * vertical / gravity;
+  const vertical = Math.max(0.75, speed * Math.sin(heading) - gravity * sprayDuration / 2);
+  const startX = horizontal * sprayDuration / 2;
+  const startY = vertical * sprayDuration / 2;
+  const dragRate = dragRates[drag] * defaults.mass / mass;
+  const terminalSpeed = gravity / dragRate;
+
+  // After a brief powered phase, use linear drag and constant gravity.
+  const driftTime = t => (1 - Math.exp(-dragRate * t)) / dragRate;
+  const altitude = t => startY + (vertical + terminalSpeed) * driftTime(t) - terminalSpeed * t;
+  let lower = 0;
+  let upper = 20;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lower + upper) / 2;
+    if (altitude(mid) > 0) lower = mid;
+    else upper = mid;
+  }
+  const coastTime = (lower + upper) / 2;
+  const time = sprayDuration + coastTime;
   return {
     time,
-    distance: Math.round(horizontal * time * 10) / 10,
+    distance: Math.round((startX + horizontal * driftTime(coastTime)) * 10) / 10,
+    sprayDuration,
+    sprayWidth: nozzleWidth[nozzle],
     at(fraction) {
       const t = fraction * time;
-      return {x: horizontal * t, y: Math.max(0, vertical * t - gravity * t * t / 2),
-        angle: Math.atan2(vertical - gravity * t, horizontal)};
+      if (t < sprayDuration) {
+        const accelerationFactor = t * t / (2 * sprayDuration);
+        return {x: horizontal * accelerationFactor, y: vertical * accelerationFactor, angle: heading};
+      }
+      const coast = t - sprayDuration;
+      const decay = Math.exp(-dragRate * coast);
+      return {
+        x: startX + horizontal * driftTime(coast),
+        y: Math.max(0, altitude(coast)),
+        angle: Math.atan2((vertical + terminalSpeed) * decay - terminalSpeed, horizontal * decay),
+      };
     },
   };
 }
@@ -47,7 +104,7 @@ export function fieldView(canvas, currentState) {
     for (const [index, attempt] of state.paths.entries()) {
       const color = index === 0 && (state.paths.length > 1 || state.active) ?
         routeColors.previous : routeColors.recent;
-      drawPath(model(attempt.water, attempt.angle), 1, color);
+      drawPath(model(attempt.water, attempt.angle, attempt.design), 1, color);
     }
     state.paths.forEach((attempt, index) => {
       const overlapping = index === 1 && Math.abs(attempt.distance - state.paths[0].distance) * scale < 20;
@@ -60,14 +117,14 @@ export function fieldView(canvas, currentState) {
       drawPath(flight, state.active.fraction, routeColors.recent);
       const point = flight.at(state.active.fraction);
       drawRocket(start + point.x * scale, base - point.y * scale - 19, point.angle,
-        state.active.fraction < 0.2, 0);
+        state.active.fraction * flight.time < flight.sprayDuration ? flight.sprayWidth : 0, 0);
     } else {
       drawRocket(start, base - 22, state.angle * Math.PI / 180, false, state.water);
     }
   }
 
   function drawScale(distance) {
-    const end = start + 65 * scale;
+    const end = start + rulerLength * scale;
     context.fillStyle = '#f8fff2ed';
     context.fillRect(start - 13, base + 7, end - start + 28, 33);
     if (distance !== null && distance !== undefined) {
@@ -86,13 +143,15 @@ export function fieldView(canvas, currentState) {
     context.font = '700 13px system-ui';
     context.textAlign = 'center';
     context.fillStyle = '#183f39';
-    for (let meters = 0; meters <= 60; meters += width < 460 ? 20 : 10) {
+    const step = width < 460 ? 20 : 10;
+    const lastTick = Math.floor(rulerLength / step) * step;
+    for (let meters = 0; meters <= lastTick; meters += step) {
       const x = start + meters * scale;
       context.beginPath();
       context.moveTo(x, base + 8);
       context.lineTo(x, base + 15);
       context.stroke();
-      context.fillText(meters === 60 ? '60 米' : String(meters), x, base + 31);
+      context.fillText(meters === lastTick ? `${meters} 米` : String(meters), x, base + 31);
     }
   }
 
@@ -140,11 +199,14 @@ export function fieldView(canvas, currentState) {
     context.fillText(label, x, base - 42);
   }
 
-  function drawRocket(x, y, angle, spray, water) {
+  function drawRocket(x, y, angle, sprayWidth, water) {
     context.save();
     context.translate(x, y);
     context.rotate(Math.PI / 2 - angle);
-    if (spray && images.spray.naturalWidth) context.drawImage(images.spray, -19, 4, 38, 44);
+    if (sprayWidth && images.spray.naturalWidth) {
+      const jetWidth = 38 * sprayWidth;
+      context.drawImage(images.spray, -jetWidth / 2, 4, jetWidth, 44);
+    }
     if (images.rocket.naturalWidth) context.drawImage(images.rocket, -21, -59, 42, 68);
     if (water) {
       context.save();
@@ -169,7 +231,7 @@ export function fieldView(canvas, currentState) {
     canvas.height = Math.round(height * pixelRatio);
     base = height * 0.857;
     start = width < 460 ? 30 : 51;
-    scale = Math.min((width - start - 36) / 65, (base - 95) / 32);
+    scale = Math.min((width - start - 36) / rulerLength, (base - 95) / heightLimit);
     draw();
   }).observe(canvas);
   return draw;
