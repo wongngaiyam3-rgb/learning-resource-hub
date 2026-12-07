@@ -481,5 +481,41 @@
     "checked": "2026-11-30",
     "embed": true,
     "pageTitle": "太空救援隊｜小五科學 RPG"
+  },
+  {
+    "id": "sky-island-maths",
+    "url": "https://wongngaiyam3-rgb.github.io/learning-resource-hub/sky-island-maths/",
+    "title": "浮空島數學冒險",
+    "subject": "數學",
+    "unit": "整除",
+    "description": "小四像素 RPG。選擇勇者，在浮空島及極光群島完成六層限時挑戰，練習最大公因數和最小公倍數。",
+    "icon": "🏝️",
+    "type": "數學闖關",
+    "minutes": "15–25",
+    "audience": "student",
+    "grade": "小四",
+    "featured": true,
+    "status": "available",
+    "checked": "2026-12-08",
+    "embed": false,
+    "pageTitle": "浮空島數學冒險"
+  },
+  {
+    "id": "sky-island-maths-teacher",
+    "url": "https://wongngaiyam3-rgb.github.io/learning-resource-hub/sky-island-maths/#teacher",
+    "title": "浮空島數學冒險｜教師平台",
+    "subject": "數學",
+    "unit": "教師工具",
+    "description": "登入後可按班別及學號查閱闖關進度、分數及逐題作答紀錄。",
+    "icon": "📋",
+    "type": "教師工具",
+    "minutes": "",
+    "audience": "teacher",
+    "grade": "教師",
+    "featured": false,
+    "status": "available",
+    "checked": "2026-12-08",
+    "embed": false,
+    "pageTitle": "浮空島數學冒險"
   }
 ]
