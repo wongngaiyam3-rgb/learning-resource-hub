@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-HK"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>重疊拼圖室｜小五數學</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4eb;color:#163e42;font:18px system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:22px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #244d4d;padding-bottom:14px}a{color:#165c62}h1{font-size:clamp(30px,5vw,52px);margin:0}h2{font-size:clamp(21px,3vw,30px);margin:6px 0 12px}section{padding:clamp(14px,3vw,32px);border:1px solid #d3d7c9;background:#fffdf7;border-radius:20px;margin-top:20px}button,select{font:inherit;min-height:46px;border-radius:12px;border:1px solid #a1b7ac;background:white;padding:8px 14px;color:#163e42}button{cursor:pointer;font-weight:650}button:hover{border-color:#165d59}.primary{background:#205f59;color:white}label{display:inline-flex;align-items:center;gap:7px}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}svg{width:100%;display:block}#board{background-color:#faf9ee;background-image:radial-gradient(#d0d5c9 1px,transparent 1px);background-size:17px 17px;border-radius:15px;touch-action:manipulation}.boardWrap{margin:12px 0}.tag{font-weight:700;color:#587269}#msg{min-height:1.6em;color:#8a471a}#hero{max-width:470px;margin:auto}.actions{display:flex;gap:9px;flex-wrap:wrap}#solution{font-weight:700;margin:12px 0}progress{width:100%;accent-color:#28746b;height:9px}#board g.sheet{transition:transform .55s ease}small{font-size:15px}button:disabled{opacity:.55}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){#board g.sheet{transition:none}}</style>
+<main><header><div><small>小五數學 · 多邊形面積</small><h1>重疊拼圖室</h1></div><a href="teacher.html">教師管理</a></header>
+<section id="login"><svg id="hero" viewBox="0 0 300 115" role="img" aria-label="兩張紙片疊成一個圖形"><rect x="45" y="8" width="130" height="70" rx="2" fill="#efb658"/><rect x="120" y="38" width="130" height="70" rx="2" fill="#76bdb0"/><rect x="120" y="38" width="55" height="40" fill="#698d64"/></svg><h2>哪一部分計了兩次？</h2><p>用兩張紙片拼出新圖形。共 10 題，只需觀察、點選和拼合。</p><div class="controls"><label>班別 <select id="cl"><option>5A</option><option>5B</option><option>5C</option></select></label><label>學號 <select id="no"></select></label><button class="primary" id="start">開始／繼續</button><button id="demo">教師示範（不記錄）</button><span id="connection"></span></div></section>
+<section id="game" hidden><span class="tag" id="mission"></span><progress id="progress" max="10"></progress><h2 id="prompt"></h2><div class="boardWrap"><svg id="board" viewBox="0 0 340 145" aria-label="金黃色及青綠色紙片"></svg></div><div id="choices" class="actions"></div><p id="msg" role="status"></p><div id="solution"></div><div class="actions"><button id="hint">提示</button><button id="next" class="primary" hidden>下一題</button></div></section><section id="report" hidden></section></main><script>
+const $=id=>document.getElementById(id), names=["兩張長方形","高低正方形","交叉紙條","斜放的紙片","長方形與梯形","三角形屋頂","兩個梯形","交錯的三角形","兩個平行四邊形","三角形的交會"];
+for(let i=1;i<=40;i++)$('no').add(new Option(i,i));
+const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+const puzzles=[
+ [rect(20,14,80,48),rect(68,30,80,48)],
+ [rect(22,15,62,62),rect(63,43,55,55)],
+ [rect(12,44,136,32),rect(64,10,38,92)],
+ [rect(25,25,65,58),[[66,40],[136,40],[118,92],[48,92]]],
+ [rect(15,45,90,44),[[72,18],[110,18],[140,69],[50,69]]],
+ [[[20,84],[68,13],[116,84]],rect(67,50,74,48)],
+ [[[15,72],[38,24],[86,24],[109,72]],[[55,89],[74,49],[111,49],[140,89]]],
+ [[[12,82],[71,12],[130,82]],[[45,35],[138,35],[91,98]]],
+ [[[15,75],[43,23],[116,23],[88,75]],[[50,94],[81,47],[146,47],[115,94]]],
+ [[[12,80],[60,20],[108,80]],[[45,48],[141,48],[93,108]]]
+];
+let level=0,stage=0,removed=-1,errors=0,hints=0,started=0,done=false,demo=false,key='',records=[];
+const pts=p=>p.map(v=>v.join(',')).join(' ');
+function contains(poly,p){
+ let signs=poly.map(([x,y],i)=>{let [u,v]=poly[(i+1)%poly.length];return (u-x)*(p.y-y)-(v-y)*(p.x-x)});
+ return signs.every(n=>n>=-.01)||signs.every(n=>n<=.01)
+}
+function load(){stage=0;removed=-1;errors=hints=0;started=Date.now();done=false;$('next').hidden=true;$('solution').textContent=$('msg').textContent='';drawBoard();render()}
+function offset(i){return stage===1 ? (i===0?6:170) : 90}
+function drawBoard(){
+ const [a,b]=puzzles[level],board=$('board');
+ board.innerHTML='<defs><clipPath id="clipA"><polygon points="'+pts(a)+'"/></clipPath><clipPath id="clipB"><polygon points="'+pts(b)+'"/></clipPath><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#ccd8a2"/><path d="M-1 1L1 -1M0 5L5 0M4 6L6 4" stroke="#497563" stroke-width="1"/></pattern></defs>';
+ [a,b].forEach((poly,i)=>{
+ const other=i?a:b,clip=i?'clipB':'clipA';
+ board.insertAdjacentHTML('beforeend','<mask id="cut'+i+'" maskUnits="userSpaceOnUse" x="0" y="0" width="166" height="130"><rect width="166" height="130" fill="white"/><polygon points="'+pts(other)+'" fill="black"/></mask><g class="sheet" id="sheet'+i+'"><polygon class="paper" points="'+pts(poly)+'" fill="'+(i?'#76bdb0':'#efb658')+'" fill-opacity=".85" stroke="'+(i?'#205d58':'#996524')+'" stroke-width="1.2"/><g class="mark" clip-path="url(#'+clip+')"><polygon points="'+pts(other)+'" fill="url(#hatch)"/></g></g>');
+ });
+}
+function render(){
+ $('mission').textContent='第 '+(level+1)+' / 10 題　'+names[level];$('progress').value=level+(done?1:0);
+ $('prompt').textContent=['點選兩張紙片重疊的部分。','紙片分開了。點選其中一份斜紋，把多計的一份扣除。','把兩張紙片的面積相加後，應怎樣找出新圖形的面積？'][stage];
+ if(done)$('prompt').textContent='拼合完成！';
+ for(let i=0;i<2;i++){const g=$('sheet'+i);g.style.transform='translate('+offset(i)+'px, 14px)';g.querySelector('.paper').setAttribute('mask',removed===i?'url(#cut'+i+')':'none');g.querySelector('.mark').style.display=stage===0||removed===i?'none':''}
+ $('hint').hidden=done;$('choices').replaceChildren();
+ if(stage===2&&!done){let opts=['保留兩份重疊部分','扣除一份重疊部分','扣除兩份重疊部分'];for(let j=0;j<3;j++){let k=(j+level)%3,b=document.createElement('button');b.textContent=opts[k];b.onclick=()=>{if(k===1){$('msg').textContent='兩張紙片各有一份重疊部分。扣除其中一份，便剛好覆蓋整個新圖形。';finish()}else wrong(k===0?'這樣會把中間的一塊計兩次。':'中間的一塊仍屬於新圖形，要保留一份。')};$('choices').append(b)}}
+}
+function wrong(msg){errors++;$('msg').textContent=msg}
+$('board').onclick=e=>{
+ if(done||stage===2)return;
+ const svg=$('board'),point=svg.createSVGPoint();point.x=e.clientX;point.y=e.clientY;
+ const click=point.matrixTransform(svg.getScreenCTM().inverse());
+ const copy=stage===1&&click.x>170?1:0, p={x:click.x-offset(copy),y:click.y-14};
+ const [a,b]=puzzles[level];
+ if(!contains(a,p)||!contains(b,p)){wrong(stage===0?'看看兩張紙片的邊線，哪一塊同時在兩張紙片之內？':'試點其中一張紙片上的斜紋部分。');return}
+ if(stage===0){stage=1;$('msg').textContent='相加時，兩張紙片各計了一份斜紋。'}else{removed=copy;stage=2;$('msg').textContent='紙片重新拼合。留意中間仍有一份斜紋。'}render()
+};
+$('hint').onclick=()=>{hints++;$('msg').textContent=['找出金黃色和青綠色混在一起的部分。','左右各有一份相同的斜紋，任選一份扣除。','要讓每一部分剛好計一次。'][stage]};
+let revision=0;
+const savedList=name=>JSON.parse(localStorage.getItem(name)||'[]');
+const currentEntries=(list,version)=>list.filter(item=>(item.revision??0)===version);
+async function finish(){done=true;let stars=errors===0&&hints===0?3:errors+hints<=3?2:1,rec={revision,id:crypto.randomUUID(),class_code:$('cl').value,student_no:+$('no').value,level:level+1,mistakes:errors,hints,seconds:Math.min(86400,Math.round((Date.now()-started)/1000)),stars};records.push(rec);if(!demo){const cachedVersion=Number(localStorage.getItem(key+'_revision')||0);
+if(cachedVersion!==revision){alert('老師已重設紀錄，請重新開始。');location.reload();return}
+localStorage.setItem(key,JSON.stringify(records));let pending=JSON.parse(localStorage.getItem('area_overlap_pending')||'[]');pending.push(rec);localStorage.setItem('area_overlap_pending',JSON.stringify(pending));sync()}$('solution').textContent='⭐'.repeat(stars)+' 拼合成功！每一部分現在都只計一次。';$('next').hidden=false;$('next').textContent=level===names.length-1?'查看學習報告':'下一關 →';render()}
+async function sync(){let pending=JSON.parse(localStorage.getItem('area_overlap_pending')||'[]');for(let x of pending){try{let res=await fetch('https://eoweuhjuazcjjztnugoi.supabase.co/rest/v1/area_overlap_attempts',{method:'POST',headers:{apikey:'sb_publishable_J-QQNbSeUsya0w7-PK1GWA_TdSDpJ7k','Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(x)});const stale=!res.ok && res.status!==409 && (await res.json()).message==='area_overlap_reset';
+if(stale&&!demo&&x.class_code===$('cl').value&&x.student_no===+$('no').value&&(x.revision??0)===revision){
+  alert('老師已重設紀錄，請重新登入並由第 1 關開始。');location.reload();return;
+}
+if(res.ok||res.status===409||stale){let rest=JSON.parse(localStorage.getItem('area_overlap_pending')||'[]').filter(y=>y.id!==x.id);localStorage.setItem('area_overlap_pending',JSON.stringify(rest))}}catch(e){}}}
+async function begin(d){demo=d;key='area_overlap_only_v1_'+$('cl').value+'_'+$('no').value;if(!d){
+ const controls=['cl','no','start','demo'];
+ controls.forEach(id=>$(id).disabled=true);
+ $('connection').textContent='正在核對進度…';
+ try{
+  const response=await fetch('https://eoweuhjuazcjjztnugoi.supabase.co/rest/v1/rpc/area_overlap_revision',{method:'POST',headers:{apikey:'sb_publishable_J-QQNbSeUsya0w7-PK1GWA_TdSDpJ7k','Content-Type':'application/json'},body:JSON.stringify({p_class:$('cl').value,p_no:+$('no').value}),signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error();
+  revision=await response.json();
+  if(!Number.isSafeInteger(revision)||revision<0)throw Error();
+  localStorage.setItem(key+'_revision',String(revision));
+  const pending=savedList('area_overlap_pending').filter(x=>x.class_code!==$('cl').value||x.student_no!==+$('no').value||(x.revision??0)===revision);
+  localStorage.setItem('area_overlap_pending',JSON.stringify(pending));
+ }catch{
+  revision=Number(localStorage.getItem(key+'_revision')||0);
+  alert('暫時未能連線，將使用此裝置的進度。重新連線後，以老師最近一次重設為準。');
+ }finally{controls.forEach(id=>$(id).disabled=false);$('connection').textContent=''}
+}
+records=d?[]:currentEntries(savedList(key),revision);
+if(!d)localStorage.setItem(key,JSON.stringify(records));level=Math.min(records.length,names.length);$('login').hidden=true;$('game').hidden=false;if(level===names.length)report();else load();if(!d)sync()}$('start').onclick=()=>begin(false);$('demo').onclick=()=>begin(true);$('next').onclick=()=>{if(!done)return;level++;if(level===names.length)report();else load()};function report(){$('game').hidden=true;$('report').hidden=false;$('report').innerHTML='<h2>🏆 重疊拼圖室</h2><p>全部拼圖完成！ 10 / 10 關</p><p>星星：'+records.reduce((s,x)=>s+x.stars,0)+' / 30</p><p>答錯次數：'+records.reduce((s,x)=>s+x.mistakes,0)+'　提示次數：'+records.reduce((s,x)=>s+x.hints,0)+'</p><button onclick="location.reload()">返回首頁</button>'}
+</script></html>
