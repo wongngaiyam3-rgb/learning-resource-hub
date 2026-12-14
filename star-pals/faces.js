@@ -57,7 +57,7 @@ function eyelids(face,amount,happy=false){
  for(const lid of face.querySelectorAll('.eyelid')){
   lid.setAttribute('opacity',Math.min(1,amount*6))
   if(!amount)continue
-  lid.querySelector('.fold').setAttribute('d',`M-160 -16H140V${top}L95 ${top}Q0 ${high+1} -95 ${top}H-160ZM-160 115H140V${lower}L95 ${lower}Q0 ${low-1} -95 ${lower}H-160Z`)
+  lid.parentElement.querySelector('.fold').setAttribute('d',amount>.98?'M-160 -16H140V115H-160Z':`M-160 -16H140V${top}L95 ${top}Q0 ${high+1} -95 ${top}H-160ZM-160 115H140V${lower}L95 ${lower}Q0 ${low-1} -95 ${lower}H-160Z`)
   const end=95-22*amount
   lid.querySelector('.lash').setAttribute('d',`M${-end} ${top}Q0 ${high} ${end} ${top}`)
  }

@@ -1,4 +1,4 @@
-import {features} from './faces.js?v=108'
+import {features} from './faces.js?v=109'
 import {jewel} from './treasures.js?v=107'
 import {arm} from './rig.js'
 const shapes={

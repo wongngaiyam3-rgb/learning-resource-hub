@@ -1,12 +1,12 @@
-import {startBlinks,smile,meal} from './faces.js?v=108'
+import {startBlinks,smile,meal} from './faces.js?v=109'
 startBlinks()
-import {catalogue,examine} from './codex.js?v=108'
+import {catalogue,examine} from './codex.js?v=109'
 import {jewel} from './treasures.js?v=107'
 let shelf=0,entry=0,tryStage=0,shelfScroll=0
 function showEntry(){modal(examine(s,entry,shelf,tryStage),true)}
 import {reach} from './rig.js'
 import {pets,isles,subjects,tiers,boxes,foods,quality,items,limits,counts,xp,bond,stage,day,initial,play,view} from './core.js?v=106'
-import {pet,icon,fruit} from './art.js?v=108'
+import {pet,icon,fruit} from './art.js?v=109'
 import art from './arena.js'
 const $=s=>document.querySelector(s),app=$('#app'),pop=$('#pop'),toast=$('#toast'),base='https://nltqzuhubqhwtfxwuupr.supabase.co',apikey='sb_publishable_lnFCcbPSjbJg_z6QG-KZUw__n6rnwll',key='islepals_v1',demoKey='isle_guest_v1'
 let actionTimer,offlineCopy=null, s=null,session=JSON.parse(sessionStorage.getItem(key)||'null'),guest=false,today=day(),screen='title',busy=false,topic=0,tier=1,which=0,phase=0,fit=-1,showFood=false,review=null,selected=null,fxTimer,timer,voice=false,context,lastTouch=Date.now(),authMode='login',byMail=false,reminder=false

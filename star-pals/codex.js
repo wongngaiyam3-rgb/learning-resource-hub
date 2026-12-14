@@ -1,6 +1,6 @@
 import {items,foods,boxes,quality,bond,xp,tiers,counts,limits,stage,pets,rarity} from './core.js?v=106'
 import {jewel} from './treasures.js?v=107'
-import {pet,icon} from './art.js?v=108'
+import {pet,icon} from './art.js?v=109'
 
 const names=[...items,...foods,...boxes,'星砂','寵物經驗','親密值']
 const kinds=['裝飾','食材','寶箱','資源'],tabs=['全部',...kinds,'未集齊']
