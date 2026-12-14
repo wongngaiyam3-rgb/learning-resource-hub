@@ -60,3 +60,4 @@ body[aria-busy=true]{cursor:progress}body[aria-busy=true] button{cursor:wait}bod
 }
 @media(max-height:620px){.home .buddy,.home:has(.feeding) .buddy{width:min(78vw,40dvh);bottom:28%}.home .bubble{display:none}.home>.gallery{top:100px}.home .feeding{bottom:20%}.choice .model{max-height:155px}}
 
+.turntable canvas{display:block;height:100%;max-width:100%;margin:auto;object-fit:contain;touch-action:none;cursor:grab;filter:drop-shadow(0 7px 4px #42346430)}.turntable canvas:active{cursor:grabbing}

@@ -46,7 +46,7 @@ export function pet(p,st=0,gear=[],dyed=[]){
  const path=trail==null?'':`<g class="petTrail" fill="${paint(trail)}">${trail===11?'<path d="M5 286Q54 393 375 311Q166 404 5 286" opacity=".8"/>':''}${[26,61,312,353].map((x,i)=>trail===3?`<path transform="translate(${x} ${278+i*15}) rotate(${i*42})" d="M0 18Q-23-1 6-18Q18 0 0 18" stroke="white" stroke-width="2"/>`:star(x,284+(i%2)*38,1.15,paint(trail))).join('')}</g>`
  const z=[.81,.91,1][st]
  return `<svg class="model" aria-hidden="true" viewBox="0 0 380 380">
- <defs><image id="${n}" href="pet${p}.png" width="380" height="380"/><linearGradient id="${n}lid" x2="0" y2="1"><stop stop-color="${fur}"/><stop offset="1" stop-color="#fff3dd"/></linearGradient></defs>
+ <defs><image id="${n}" href="pet${p}.png?v=104" width="380" height="380"/><linearGradient id="${n}lid" x2="0" y2="1"><stop stop-color="${fur}"/><stop offset="1" stop-color="#fff3dd"/></linearGradient></defs>
  <g transform="translate(${190*(1-z)} ${370*(1-z)}) scale(${z})">
  <ellipse cx="190" cy="358" rx="122" ry="17" fill="#372750" opacity=".19"/>
  <g class="bodypet"><use href="#${n}"/>${eyes}
