@@ -1,5 +1,6 @@
+import {reach} from './rig.js'
 import {pets,isles,subjects,tiers,boxes,foods,quality,items,limits,counts,xp,bond,stage,day,initial,play,view} from './core.js'
-import {pet,icon,fruit} from './art.js?v=104'
+import {pet,icon,fruit} from './art.js?v=105'
 import art from './arena.js'
 const $=s=>document.querySelector(s),app=$('#app'),pop=$('#pop'),toast=$('#toast'),base='https://nltqzuhubqhwtfxwuupr.supabase.co',apikey='sb_publishable_lnFCcbPSjbJg_z6QG-KZUw__n6rnwll',key='islepals_v1',demoKey='isle_guest_v1'
 let actionTimer,offlineCopy=null, s=null,session=JSON.parse(sessionStorage.getItem(key)||'null'),guest=false,today=day(),screen='title',busy=false,topic=0,tier=1,which=0,phase=0,fit=-1,showFood=false,review=null,selected=null,fxTimer,timer,voice=false,context,lastTouch=Date.now(),authMode='login',byMail=false,reminder=false
@@ -80,11 +81,11 @@ function enter(){shut();lastTouch=Date.now();which=0;phase=0;showFood=false;revi
 const center=(html,back='',wide=false)=>'<div class="screen">'+bar(back,screen==='pick'?'logout':'home')+'<div class="center"><section class="panel '+(wide?'widebox':'')+'">'+html+'</section></div></div>'
 function choose(){
  screen='pick'
- app.innerHTML=center('<h2>選擇你的星空夥伴</h2><p>點一下打招呼。每個帳戶只能養一隻，能力和獎勵都相同。</p><div class="pick">'+pets.map((name,i)=>button('pick:'+i,pet(i,phase)+'<b>'+name+'</b><small>'+['拍翼吐雲','搖尾畫星','跳躍留光'][i]+'</small>','choice '+(i===which?'on':''))).join('')+'</div><div class="tabs">'+stages.map((v,i)=>button('phase:'+i,v,'tab '+(phase===i?'on':''))).join('')+'</div><small>預覽成長外觀，領養時由幼年期開始。</small><div class="flex adoptActions">'+galleryButton(which)+button('confirm','選擇'+pets[which],'btn gold')+'</div>','離開',true)
+ app.innerHTML=center('<h2>選擇你的星空夥伴</h2><p>點一下打招呼。每個帳戶只能養一隻，能力和獎勵都相同。</p><div class="pick">'+pets.map((name,i)=>button('pick:'+i,pet(i,phase)+'<b>'+name+'</b><small>'+['拍翼吐雲','搖尾畫星','跳躍留光'][i]+'</small>','choice '+(i===which?'on':''))).join('')+'</div><div class="tabs">'+stages.map((v,i)=>button('phase:'+i,v,'tab '+(phase===i?'on':''))).join('')+'</div><small>預覽成長外觀，領養時由幼年期開始。</small><div class="flex adoptActions">'+galleryButton(which)+button('demo:'+(which*3+phase),'試招','pill')+button('confirm','選擇'+pets[which],'btn gold')+'</div>','離開',true)
 }
 function home(){
  screen='home';let st=stage(s.xp),base=[0,360,1800][st],limit=[360,1800,1800][st],g=s.active
- app.innerHTML='<div class="home"><header><div class="level"><div class="row"><strong>'+pets[s.pet]+'</strong><span>'+stages[st]+'</span></div>'+meter(st===2?1:(s.xp-base)/(limit-base))+'<div class="row tiny"><span>'+s.xp+(st===2?'':' / '+limit)+' XP</span><span>'+icon('heart')+' '+s.bond+'</span></div></div><div class="tools">'+button('book',guest?'試玩紀錄':'學習冊','pill')+soundBtn()+round('settings','設定','gear')+'</div></header>'+galleryButton(s.pet)+'<button class="buddy" data-act="pat" aria-label="摸摸夥伴">'+pet(s.pet,st,s.gear,s.colors)+'<span class="bubble">'+(showFood?'把食物拖到嘴邊，或點一下餵我！':g?'繼續剛才的挑戰吧！':s.xp?'今天一起去哪座島？':'摸摸我，然後一起冒險吧！')+'</span></button>'+(showFood?'<div class="feeding flex">'+foods.map((v,i)=>'<button class="pill" data-act="eat:'+i+'" '+(s.food[i]?'':'disabled')+'>'+fruit(i)+v+' ×'+s.food[i]+'</button>').join('')+'</div>':'')+'<div class="dock">'+button('food',icon('feed')+(showFood?'收起':'餵食'),'pill')+button('wear',icon('wear')+'換裝','pill')+button('map',icon('compass')+(g?'繼續冒險':'去冒險'),'btn gold')+button('bag',icon('bag')+'背包','pill')+'</div></div>'
+ app.innerHTML='<div class="home"><header><div class="level"><div class="row"><strong>'+pets[s.pet]+'</strong>'+button('demo:'+(s.pet*3+st),stages[st]+' · 試招 ›','tryout')+'</div>'+meter(st===2?1:(s.xp-base)/(limit-base))+'<div class="row tiny"><span>'+s.xp+(st===2?'':' / '+limit)+' XP</span><span>'+icon('heart')+' '+s.bond+'</span></div></div><div class="tools">'+button('book',guest?'試玩紀錄':'學習冊','pill')+soundBtn()+round('settings','設定','gear')+'</div></header>'+galleryButton(s.pet)+'<button class="buddy" data-act="pat" aria-label="摸摸夥伴">'+pet(s.pet,st,s.gear,s.colors)+'<span class="bubble">'+(showFood?'把食物拖到嘴邊，或點一下餵我！':g?'繼續剛才的挑戰吧！':s.xp?'今天一起去哪座島？':'摸摸我，然後一起冒險吧！')+'</span></button>'+(showFood?'<div class="feeding flex">'+foods.map((v,i)=>'<button class="pill" data-act="eat:'+i+'" '+(s.food[i]?'':'disabled')+'>'+fruit(i)+v+' ×'+s.food[i]+'</button>').join('')+'</div>':'')+'<div class="dock">'+button('food',icon('feed')+(showFood?'收起':'餵食'),'pill')+button('wear',icon('wear')+'換裝','pill')+button('map',icon('compass')+(g?'繼續冒險':'去冒險'),'btn gold')+button('bag',icon('bag')+'背包','pill')+'</div></div>'
 }
 function animate(kind,msg,i){
  let b=$('.buddy');if(!b)return
@@ -110,7 +111,7 @@ function battle(){
  const msg=review?(ok?['答對了！','好厲害！','做得好！','真細心！','漂亮！','繼續加油！','太棒了！']:['再想一想','一起看看','差一點！','不要放棄','慢慢來','下次再試','繼續努力'])[j%7]:''
  const extra=!review&&r.i>=2&&r.qs.slice(r.i-2,r.i).every(a=>a.answer!==a.correct)?'<p class="sub">一起想一想。可先用下面的提示，把數字逐個列出來。</p>':''
  const detail=review?'<div class="note"><b>'+(ok?'答對了！':'正確答案是 '+q.correct+'。')+'</b> '+q.why+'</div>'+button('next',s.active?'下一題':'查看結果','btn gold wide'):q.help?'<div class="note">'+q.hint+'</div>':extra+button('hint','給我提示','ghost')
- app.innerHTML='<div class="screen">'+bar('暫停')+'<div class="center"><section class="panel quest"><div class="row" style="margin:0 3px 10px"><span>'+isles[r.t]+' · '+tiers[r.d]+(r.practice?'練習':'')+'</span><span class="badge">第 '+j+' / '+counts[r.d]+' 題</span></div><div class="fight '+(review?(ok?'cast':'think'):'')+'" style="background-image:url('+art['higgs-arena'+r.t]+')"><img alt="'+pets[s.pet]+'" src="'+art[['dragon','fox','rabbit'][s.pet]]+'"><img alt="守關者" src="'+art[['slime','golem','aurora'][r.t]]+'">'+(ok?'<span class="spell">'+icon('star')+'</span>':'')+(msg?'<div class="fx">'+msg+'</div>':'')+'</div><div class="row tiny"><span>答對 '+r.score+' 題</span><span>距通關還差 '+Math.max(0,limits[r.d]-r.score)+' 題</span></div><h2 class="question">'+q.q+'</h2><div class="answers">'+q.choices.map((v,i)=>'<button class="answer '+(review?(v===q.correct?'good':v===q.answer?'bad':''):'')+'" data-act="answer:'+v+'" '+(review?'disabled':'')+'><i>'+'ABCD'[i]+'</i>'+v+'</button>').join('')+'</div>'+detail+'</section></div></div>'
+ app.innerHTML='<div class="screen">'+bar('暫停')+'<div class="center"><section class="panel quest"><div class="row" style="margin:0 3px 10px"><span>'+isles[r.t]+' · '+tiers[r.d]+(r.practice?'練習':'')+'</span><span class="badge">第 '+j+' / '+counts[r.d]+' 題</span></div>'+arena(s.pet,st,r.t,ok,msg)+'<div class="row tiny"><span>答對 '+r.score+' 題</span><span>距通關還差 '+Math.max(0,limits[r.d]-r.score)+' 題</span></div><h2 class="question">'+q.q+'</h2><div class="answers">'+q.choices.map((v,i)=>'<button class="answer '+(review?(v===q.correct?'good':v===q.answer?'bad':''):'')+'" data-act="answer:'+v+'" '+(review?'disabled':'')+'><i>'+'ABCD'[i]+'</i>'+v+'</button>').join('')+'</div>'+detail+'</section></div></div>'
 }
 function result(){
  review=null;let r=s.runs[0];screen='result'
@@ -138,7 +139,7 @@ function wardrobe(){
  modal('<h2>'+pets[s.pet]+'的衣櫃</h2><div class="wardrobe"><div><div class="fitting">'+pet(s.pet,stage(s.xp),g,s.colors)+'</div><b>'+(i<0?'選一件裝飾試穿':items[i]+' · '+label[i%4])+'</b><p class="sub">'+(i<0?'已擁有 '+s.owned.length+' / 12 件':quality[Math.floor(i/4)]+' · '+(eq?'已裝備':owned?'已擁有':'未取得，可預覽'))+'</p></div><div class="bag">'+items.map((v,j)=>button('fit:'+j,icon(['wear','star','bag','compass'][j%4])+v+'<small>'+(s.gear.includes(j)?'穿戴中':s.owned.includes(j)?'已擁有':'預覽')+'</small>',i===j?'on':'')).join('')+'</div></div>'+(owned?button('equip',eq?'卸下':'穿上','btn gold')+(s.dust>=12&&!s.colors.includes(i)?button('dye','花 12 星砂解鎖粉紅配色','ghost'):''):'')+'<p class="sub">星砂 '+s.dust+' · 收集同品質全套後，重複款會轉成星砂。</p>'+button('home','返回家園','link'),true)
 }
 function help(){
- modal('<h2>冒險指南</h2><div class="record"><p>① 選一位夥伴，牠會一直陪你成長。</p><p>② 點選地圖上的森林、礦洞或城堡。完成所有題目並達標，便能取得寶箱。</p><p>③ 每個課題每天只有一箱，香港時間零時更新。重玩可以繼續練習。</p><p>④ 用食材餵夥伴，摸摸牠的頭或腳，還可以在衣櫃試穿裝飾。</p><p>⑤ 累積 360 XP 進入少年期，1,800 XP 進入成熟期。不登入也不會扣分。</p></div>'+button('close','知道了','btn gold')+button('privacy','私隱說明','link'))
+ modal('<h2>冒險指南</h2><div class="record"><p>① 選一位夥伴，牠會一直陪你成長。</p><p>② 點選地圖上的森林、礦洞或城堡。每次答對，夥伴便會出掌拍擊守關者。完成所有題目並達標，便能取得寶箱。</p><p>③ 每個課題每天只有一箱，香港時間零時更新。重玩可以繼續練習。</p><p>④ 用食材餵夥伴，摸摸牠的頭或腳，還可以在衣櫃試穿裝飾。</p><p>⑤ 累積 360 XP 進入少年期，1,800 XP 進入成熟期。不登入也不會扣分。</p></div>'+button('close','知道了','btn gold')+button('privacy','私隱說明','link'))
 }
 function offlinePrompt(){modal('<h2>網絡暫時中斷</h2><p>已同步的進度會保留。現在可以進行離線練習，練習不會發放寶箱、寫入學習冊或改變原有冒險。</p>'+button('offline','開始離線練習','btn gold')+button('close','取消','link'))}
 function settings(){
@@ -150,6 +151,8 @@ async function act(k,v){
  if(k==='offline'){offlineCopy=s;shut();s=structuredClone(s);s.active=null;showFood=false;return map()}
  if(k==='resumeOnline'){if(!navigator.onLine)return tell('仍未連線，請稍後再試。');s=offlineCopy;offlineCopy=null;shut();enter();await refresh();return enter()}
  if(k==='spin'){let el=pop.querySelector('.turntable canvas');el.autoRotate=!el.autoRotate;pop.querySelector('.spin').textContent=el.autoRotate?'暫停旋轉':'自動旋轉';return}
+ if(k==='demo')return showcase(i)
+ if(k==='strike'){const ring=pop.querySelector('.fight');ring.classList.remove('cast');void ring.offsetWidth;ring.classList.add('cast');return}
  if(k==='models')return gallery(i)
  if(k==='close'){shut();return}
  if(k==='sound'){voice=!voice;sound();document.querySelectorAll('[data-act="sound"]').forEach(b=>b.outerHTML=soundBtn());return}
@@ -238,7 +241,7 @@ function galleryButton(i){
 const models=["https://d8j0ntlcm91z4.cloudfront.net/user_3JEZj9VFAXM5ksXRLGB7j99068h/hf_20261214_042738_37699475-b619-4d7d-aa3f-a4dbc3239a8e.glb","https://d8j0ntlcm91z4.cloudfront.net/user_3JEZj9VFAXM5ksXRLGB7j99068h/hf_20261214_042725_d74f5fdb-08e3-47a6-8311-7204474fdd3d.glb","https://d8j0ntlcm91z4.cloudfront.net/user_3JEZj9VFAXM5ksXRLGB7j99068h/hf_20261214_042730_f2173195-d79c-4cab-a02d-2cf8ebc7c0e6.glb"]
 function gallery(i){
  const rotate=!document.body.classList.contains('quiet')&&!matchMedia('(prefers-reduced-motion: reduce)').matches
- modal('<h2>夥伴 3D 圖鑑</h2><div class="turntable tone'+i+'"><canvas tabindex="0" aria-label="'+pets[i]+'，方向鍵旋轉"></canvas><img src="pet'+i+'.png?v=104" alt="'+pets[i]+'"></div><div class="caption" role="status">正在載入立體模型…</div><div class="tabs models">'+pets.map((name,j)=>button('models:'+j,name,'tab '+(i===j?'on':''))).join('')+'</div><small>只展示原始造型，切換預覽不會更改領養紀錄。</small>')
+ modal('<h2>夥伴 3D 圖鑑</h2><div class="turntable tone'+i+'"><canvas tabindex="0" aria-label="'+pets[i]+'，方向鍵旋轉"></canvas><img src="pet'+i+'.png?v=104" alt="'+pets[i]+'"></div><div class="caption" role="status">正在載入立體模型…</div><div class="tabs models">'+pets.map((name,j)=>button('models:'+j,name,'tab '+(i===j?'on':''))).join('')+'</div><small>3D 模型展示少年期。預覽不會更改領養紀錄。</small>'+button('demo:'+(i*3+1),'成長與試招','btn'))
  const viewer=pop.querySelector('.turntable canvas'),poster=viewer.nextElementSibling,cap=pop.querySelector('.caption')
  function fail(){
    poster.hidden=false
@@ -249,4 +252,24 @@ function gallery(i){
 }
 pop.addEventListener('close',()=>{if(!pop.open)pop.querySelector('.turntable canvas')?.remove()})
 
+
+
+const strikes=['雲翼拍擊','焰尾飛撲','月影跳拍']
+function arena(p,st,topic,correct,msg=''){
+ const mine=s.pet===p
+ const style='--reach:'+reach(p,st)+';--tone:'+['#61ffef','#ffae29','#e2a4ff'][p]+';background-image:url('+art['higgs-arena'+topic]+')'
+ return '<div class="fight form'+st+' kind'+p+(correct?' cast':msg?' think':'')+'" style="'+style+'">'+
+ '<div class="ally" role="img" aria-label="'+pets[p]+' · '+stages[st]+'">'+pet(p,st,mine?s.gear:[],mine?s.colors:[],true)+'</div>'+
+ '<img class="guardian" alt="守關者" src="'+art[['slime','golem','aurora'][topic]]+'">'+
+ '<div class="burst" aria-hidden="true"></div>'+
+ (msg?'<div class="fx">'+msg+'</div>':'')+
+ '<div class="skillTag">'+pets[p]+' · '+(correct?strikes[p]:stages[st])+'</div></div>'
+}
+function showcase(id){
+ const p=Math.floor(id/3),st=id%3
+ const tabs=(names,now,code)=>'<div class="tabs models">'+names.map((v,i)=>button('demo:'+code(i),v,'tab '+(now===i?'on':''))).join('')+'</div>'
+ modal('<h2>成長與試招</h2>'+tabs(pets,p,i=>i*3+st)+arena(p,st,p,false)+
+ tabs(stages,st,i=>p*3+i)+'<p class="sub">'+[0,360,1800][st]+' XP 開始 · '+(p===s.pet&&st===stage(s.xp)?'目前形態':'預覽形態')+'</p>'+
+ button('strike','試招 · '+strikes[p],'btn gold')+'<small>試招不會更改已領養的夥伴或進度。</small>',true)
+}
 

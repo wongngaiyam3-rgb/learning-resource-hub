@@ -61,3 +61,56 @@ body[aria-busy=true]{cursor:progress}body[aria-busy=true] button{cursor:wait}bod
 @media(max-height:620px){.home .buddy,.home:has(.feeding) .buddy{width:min(78vw,40dvh);bottom:28%}.home .bubble{display:none}.home>.gallery{top:100px}.home .feeding{bottom:20%}.choice .model{max-height:155px}}
 
 .turntable canvas{display:block;height:100%;max-width:100%;margin:auto;object-fit:contain;touch-action:none;cursor:grab;filter:drop-shadow(0 7px 4px #42346430)}.turntable canvas:active{cursor:grabbing}
+
+.tryout{background:#c4edff;color:#164774;border-radius:18px;padding:4px 10px;font-size:14px;font-weight:900;white-space:nowrap}
+.home .level .row{gap:2px}
+@media(max-width:520px){.tryout{padding:3px 6px;font-size:12px}.home .level{width:60vw}.home .level strong{font-size:13px}.adoptActions>*{padding:6px 9px}}
+.screen .fight,dialog .fight{height:clamp(145px,25dvh,250px);container-type:size;isolation:isolate;padding:0;box-shadow:inset 0 0 0 2px #14365d3d}
+dialog .fight{height:clamp(170px,33dvh,320px)}
+.fight{--size:min(30cqw,80cqh);--foe:min(27cqw,64cqh);--contact:calc(81cqw - var(--foe)*.27);--travel:calc(var(--contact) - 19cqw - var(--size)*var(--reach));--lift:-8cqh;--charge:-11deg;--swipe:1.16s}
+.form0{--size:min(26cqw,65cqh)}
+.form2{--size:min(35cqw,89cqh)}
+.kind0{--lift:-11cqh;--charge:-14deg}
+.kind1{--lift:-5cqh;--charge:-19deg}
+.kind2{--lift:-16cqh;--charge:-9deg}
+.ally,.fight img.guardian{position:absolute;bottom:4%;translate:-50% 0;filter:drop-shadow(0 4px 2px #1621445e)}
+.ally{left:19%;width:var(--size);z-index:2;transform-origin:50% 88%}
+.ally svg{display:block;width:100%;overflow:visible}
+.fight img.guardian{left:81%;width:var(--foe);height:var(--foe);object-fit:contain;max-width:none;animation:float 1.7s ease-in-out infinite alternate}
+.skillTag{position:absolute;left:9px;top:8px;padding:3px 11px;background:#16365ee6;color:#fff;border-radius:18px;border:1px solid #ffffff9e;font-size:clamp(11px,2.4cqw,15px);z-index:3}
+.fight .fx{inset:3% 0 auto;z-index:4;font-size:clamp(22px,5.9cqw,42px);width:max-content;left:50%;translate:-50% 0;white-space:nowrap}
+.fight.cast .fx{animation:rise .25s .72s both}
+.fight.cast .skillTag,.fight.think .skillTag{opacity:0}
+.fight.cast .skillTag{animation:announce .66s both}
+@keyframes announce{0%,85%{opacity:1}100%{opacity:0}}
+.fight .limb,.burst{opacity:0}
+.fight.cast .bodypet{animation:none}
+.fight.cast .ally{animation:pounce var(--swipe) both}
+@keyframes pounce{
+ 0%,100%{transform:none}
+ 17%{transform:translateX(-7%) rotate(var(--charge))}
+ 37%{transform:translate(calc(var(--travel)*.67),var(--lift)) rotate(-5deg)}
+ 49%,57%{transform:translate(var(--travel),-3cqh)}
+ 73%{transform:translate(calc(var(--travel)*.62),-6cqh) rotate(-9deg)}
+ 90%{transform:translateY(1%) rotate(3deg)}
+}
+.fight.cast .limb{animation:drawArm var(--swipe) both}
+@keyframes drawArm{0%,14%,84%,100%{opacity:0}20%,77%{opacity:1}}
+.joint,.pawFan{transform-origin:0 0}
+.cast .shoulder{animation:shoulderTurn var(--swipe) both}
+.cast .elbow{animation:elbowTurn var(--swipe) both}
+.cast .wrist{animation:wristTurn var(--swipe) both}
+.cast .pawFan{animation:openPalm var(--swipe) both}
+@keyframes shoulderTurn{0%,13%,86%,100%{transform:rotate(76deg)}30%{transform:rotate(-15deg)}39%{transform:rotate(-48deg)}49%,55%{transform:rotate(-4deg)}63%{transform:rotate(20deg)}}
+@keyframes elbowTurn{0%,25%,87%,100%{transform:rotate(-128deg)}39%{transform:rotate(-44deg)}49%,55%{transform:rotate(9deg)}66%{transform:rotate(-43deg)}}
+@keyframes wristTurn{0%,35%,82%,100%{transform:rotate(-35deg)}44%{transform:rotate(-12deg)}50%,55%{transform:rotate(16deg)}68%{transform:rotate(28deg)}}
+@keyframes openPalm{0%,29%,85%,100%{transform:scale(.62)}47%,56%{transform:scale(1.35)}}
+.fight.cast img.guardian{animation:recoil .45s .57s both}
+@keyframes recoil{0%,100%{transform:none}30%{transform:translate(13%,-9%) rotate(13deg);filter:brightness(1.85)}65%{transform:rotate(-5deg)}}
+.burst{position:absolute;z-index:3;width:min(24cqw,55cqh);aspect-ratio:1;left:var(--contact);bottom:calc(var(--foe)*.48 + 4cqh);translate:-50% 50%;pointer-events:none;background:radial-gradient(white 15%,#fff5a2 30%,var(--tone) 58%);clip-path:polygon(50% 0,57% 31%,87% 8%,70% 37%,100% 40%,75% 52%,99% 79%,62% 68%,58% 100%,43% 72%,18% 95%,30% 64%,0 58%,30% 46%,4% 17%,41% 32%)}
+.cast .burst{animation:popStrike .34s .55s both}
+@keyframes popStrike{0%{opacity:0;transform:scale(.25)}25%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(1.42) rotate(18deg)}}
+@media(max-height:650px){.screen .fight{height:122px}}
+.quiet .cast .burst{opacity:.9}
+@media(prefers-reduced-motion:reduce){.cast .burst{opacity:.9}}
+
