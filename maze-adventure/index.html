@@ -91,6 +91,10 @@ button,select{font:inherit;min-height:44px;border-radius:12px;padding:8px 12px;b
 #first-hint{margin:4px 0 0}
 #program{position:relative}
 #planned{color:#99f3ca;font-size:1rem}
+#remaining{color:#99f3ca}
+#remaining[data-full="true"]{color:#ffdc82}
+#palette:has(button:disabled) button{opacity:.52}
+#palette input:disabled{opacity:.6}
 .layout{align-items:start}
 body.in-game h1{font-size:1.5rem;margin:0}
 body.in-game header{padding:0;border:0}
@@ -134,15 +138,15 @@ body.in-game .scenes{padding:8px 12px;margin-bottom:10px;gap:6px 10px}
 <h1>越障探險隊</h1>
 <section id="welcome" class="panel">
 <h2>排指令卡，到達終點</h2>
-<p>每回合有三個障礙。第 6 回合起，每個障礙佔 2 至 3 格。用最少步數繞過它們，到達旗仔。</p><p class="accent">想前進 3 格？在「前進」下方輸入 3，再按「前進」，一張卡就可以了！</p>
+<p>每回合有三個障礙。第 6 回合起，每個障礙佔 2 至 3 格。用最少的指令卡繞過障礙，到達旗仔。每回合只會給你剛好足夠的卡。</p><p class="accent">想前進 3 格？在「前進」下方輸入 3，再按「前進」，一張卡就可以了！</p>
 <form id="entry" class="fields"><label>班別<select id="class" required><option value="">選擇班別</option><option>2A</option><option>2B</option></select></label><label>學號<select id="number" required><option value="">選擇學號</option></select></label><button class="primary">開始探險</button></form>
 <div class="row character-control"><button id="welcome-character" type="button" class="character-trigger">選擇角色</button></div>
 </section>
 <section id="game" hidden>
 <div class="row scenes"><strong id="scene"></strong><span id="dimensions"></span><small id="sync-status" role="status"></small><button id="retry-sync" type="button" hidden>重試同步</button></div>
 <div class="layout">
-<section class="panel" aria-label="迷宮地圖"><div class="stats"><div>最少步數<br><strong id="target"></strong></div><div>已排指令<br><strong id="count"></strong></div><div>已執行<br><strong id="executed"></strong></div></div><div class="board-frame"><div id="board" role="img"></div></div><div class="row character-control"><span class="accent" id="facing-label"></span><button id="game-character" type="button" class="character-trigger">換角色</button></div><p class="legend"><small id="legend"></small></p></section>
-<section class="panel"><h2>排好你的指令卡</h2><small>先在下方輸入 <strong class="accent">1 至 99</strong>，再按指令卡。每走一格或原地轉 90° 都算一步。</small><div id="palette" class="cards"></div><h3 class="palette-label row">指令順序 <span id="planned"></span></h3>
+<section class="panel" aria-label="迷宮地圖"><div class="stats"><div>最少用卡<br><strong id="target"></strong></div><div>已排卡牌<br><strong id="count"></strong></div><div>還可用<br><strong id="remaining"></strong></div></div><div class="board-frame"><div id="board" role="img"></div></div><div class="row character-control"><span class="accent" id="facing-label"></span><button id="game-character" type="button" class="character-trigger">換角色</button></div><p class="legend"><small id="legend"></small></p></section>
+<section class="panel"><h2>排好你的指令卡</h2><small>先在下方輸入 <strong class="accent">1 至 99</strong>，再按指令卡。走多少格或轉多少次，都只用一張卡。</small><div id="palette" class="cards"></div><h3 class="palette-label row">指令順序 <span id="planned"></span></h3>
 <div id="program" class="program" aria-label="指令列，按卡選取"></div>
 <div id="edits" class="actions edits" hidden><div id="adjust"><button id="less" aria-label="減少一次">−</button><strong id="amount"></strong><button id="more" aria-label="增加一次">＋</button></div><button id="insert" aria-pressed="false">在前面插入</button><button id="remove">刪除這張</button></div>
 <div id="turn-preview" hidden><strong id="turn-arrow"></strong><small id="turn-text"></small></div>
@@ -189,18 +193,26 @@ function move(map,p,card){
  const q={x:p.x+dx*distance,y:p.y+dy*distance,d:p.d};
  return q.x>=0&&q.x<map.w&&q.y>=0&&q.y<map.h&&!map.blocks.has(key(q))?q:null;
 }
-function shortest(map){
- const queue=[[map.start,[]]], seen=new Set([key(map.start)+','+map.start.d]);
- const choices=Object.keys(cards);
+// Each breadth-first layer adds one card, regardless of its repeat count.
+function minimumCards(map){
+ const queue=[{position:map.start,count:0}];
+ const stateId=p=>key(p)+','+p.d;
+ const seen=new Set([stateId(map.start)]);
  for(let i=0;i<queue.length;i++){
-  const [p,route]=queue[i];
-  if(same(p,map.exit))return route;
-  for(const card of choices){
-   const q=move(map,p,card);
-   if(!q)continue;
-   const id=key(q)+','+q.d;
-   if(seen.has(id))continue;
-   seen.add(id);queue.push([q,[...route,card]]);
+  const {position,count}=queue[i];
+  if(same(position,map.exit))return count;
+  for(const code of Object.keys(cards)){
+   // A fourth quarter turn returns to the same heading.
+   const maxRepeats=code==='L'||code==='R'?3:99;
+   let next=position;
+   for(let n=1;n<=maxRepeats;n++){
+    next=move(map,next,code);
+    if(!next)break;
+    const id=stateId(next);
+    if(seen.has(id))continue;
+    seen.add(id);
+    queue.push({position:next,count:count+1});
+   }
   }
  }
  return null;
@@ -234,15 +246,15 @@ function buildSingleCellRound(round,seed){
     :{x:edge.x<map.w/2?map.w-1:0,y:edge.y};
    if(!map.blocks.has(key(corner)))map.exit=corner;
   }
-  const route=shortest(map);
-  if(route)return {...map,target:route.length};
+  const cardLimit=minimumCards(map);
+  if(cardLimit!==null)return {...map,cardLimit};
  }
  const [w,h]=sizes[round],column=Math.floor(w/2);
  const map={
   w,h,start:{x:0,y:2,d:1},exit:{x:w-1,y:2},
   blocks:new Set([column+',1',column+',2',column+',3']),
  };
- return {...map,target:shortest(map).length};
+ return {...map,cardLimit:minimumCards(map)};
 }
 function buildClusterRound(round,seed){
  let n=seed>>>0;
@@ -266,7 +278,7 @@ function buildClusterRound(round,seed){
  });
  const blocks=new Set(groups.flat().map(key));
  const map={w,h,start,exit,blocks,groups,version:2};
- return {...map,target:shortest(map).length};
+ return {...map,cardLimit:minimumCards(map)};
 }
 function buildRound(round,seed,version=2){
  return round>=5&&version>=2?buildClusterRound(round,seed):buildSingleCellRound(round,seed);
@@ -401,7 +413,7 @@ function scene(){
  $('scene').textContent='第 '+(progress.round+1)+' / '+sizes.length+' 回合 · '+icon+' '+title;
  $('dimensions').textContent=map.w+' 欄 × '+map.h+' 行';
  $('legend').textContent=character.name+'　🏁 終點　'+icon+' '+obstacle+' × 3'+(map.groups?'（每組佔 2–3 格）':'');
- $('target').textContent=map.target+' 步';
+ $('target').textContent=map.cardLimit+' 張';
  $('first-hint').hidden=progress.round!==0;
  return icon;
 }
@@ -465,7 +477,7 @@ const makeButton=(text,action)=>{
  const btn=document.createElement('button');
  btn.type='button';btn.textContent=text;btn.onclick=action;return btn;
 };
-const limit=()=>map.w*map.h*2;
+const atCardLimit=()=>program.length>=map.cardLimit;
 const unit=code=>code==='F'||code==='B'?'步':'次';
 const quantities=new Map();
 function resetQuantities(){
@@ -488,7 +500,7 @@ for(const [code,[symbol,name]] of Object.entries(cards)){
  suffix.textContent=unit(code);label.append(field,suffix);
  quantities.set(code,field);
  const btn=makeButton(name,()=>{
-  if(playing||won||program.length>=limit())return;
+  if(playing||won||atCardLimit())return;
   if(!/^\d{1,2}$/.test(field.value)||Number(field.value)<1){
    field.setAttribute('aria-invalid','true');field.focus();field.select();
    message('請在「'+name+'」下方輸入 1 至 99 的整數。','error');return;
@@ -497,7 +509,7 @@ for(const [code,[symbol,name]] of Object.entries(cards)){
   program.splice(index,0,{code,n});
   field.value='1';field.removeAttribute('aria-invalid');field.blur();resetEditor();
   revealCard(index);
-  message('已加入「'+name+' '+n+' '+unit(code)+'」。按指令列中的卡可修改數量。');
+  message(atCardLimit()?'卡已用完！按「執行全部」試試，或點選已排好的卡修改。':'已加入「'+name+' '+n+' '+unit(code)+'」。按指令列中的卡可修改數量。');
  });
  field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();btn.click();}};
  const icon=document.createElement('b');
@@ -522,10 +534,12 @@ function changeAmount(delta){
 $('less').onclick=()=>changeAmount(-1);
 $('more').onclick=()=>changeAmount(1);
 function render(){
- $('count').textContent=program.length+' 張';
- $('planned').textContent=program.length?'共 '+program.reduce((n,item)=>n+item.n,0)+' 步':'';
- const executed=won?progress.steps:taken;
- $('executed').textContent=executed==null?'—':executed+' 步';
+ const used=won?progress.cardsUsed:program.length;
+ const remaining=used==null?null:map.cardLimit-used;
+ $('count').textContent=used==null?'—':used+' 張';
+ $('remaining').textContent=remaining==null?'—':remaining+' 張';
+ $('remaining').dataset.full=String(remaining===0);
+ $('planned').textContent=won?'已過關':atCardLimit()?'卡已用完，點卡可修改':'還可用 '+remaining+' 張';
  const sequence=$('program'), previousScroll=sequence.scrollTop;
  sequence.replaceChildren(...program.map(({code,n},i)=>{
   const [symbol,name]=cards[code];
@@ -549,8 +563,8 @@ function render(){
  sequence.scrollTop=previousScroll;
  if(selected>=0)revealCard(selected);
  else if(active>=0)revealCard(active);
- if(!program.length)sequence.textContent='試試在「前進」下方輸入 3，再按「前進」。';
- for(const control of $('palette').querySelectorAll('button,input'))control.disabled=playing||won||program.length>=limit();
+ if(!program.length)sequence.textContent=won?'本回合已完成。':'同一方向連走幾格？輸入格數，一張卡就可以了。';
+ for(const control of $('palette').querySelectorAll('button,input'))control.disabled=playing||won||atCardLimit();
  $('run').disabled=playing||won||!program.length;
  $('step').disabled=$('run').disabled;
  $('game-character').disabled=playing;
@@ -561,7 +575,7 @@ function render(){
  $('edits').hidden=selected<0||playing||won;
  $('insert').setAttribute('aria-pressed',String(inserting));
  $('insert').textContent=inserting?'取消插入':'在前面插入';
- $('insert').disabled=program.length>=limit();
+ $('insert').disabled=atCardLimit();
  $('adjust').hidden=inserting;
  if(selected>=0){
   const {code,n}=program[selected];
@@ -595,9 +609,9 @@ function loadRound(){
  const version=progress.won?(progress.boardVersion??1):2;
  map=buildRound(progress.round,progress.seed,version);program=[];selected=-1;inserting=false;playing=false;won=progress.won;
  resetPosition();
- if(won)position=shortest(map).reduce((p,card)=>move(map,p,card),map.start);
+ if(won)position={...map.exit,d:progress.finalDirection??map.start.d};
  scene();draw();render();
- message(won?(progress.round===sizes.length-1?'十個回合全部完成！':'本回合已過關。'):'找出可以繞過障礙的最短路線。');
+ message(won?(progress.round===sizes.length-1?'十個回合全部完成！':'本回合已過關。'):'這一關只可用 '+map.cardLimit+' 張卡。試試把連續的動作放在同一張卡上。');
 }
 $('entry').onsubmit=event=>{
  event.preventDefault();
@@ -635,26 +649,31 @@ function advance(){
  const current='第 '+(active+1)+' 張卡「'+cards[card][1]+'」'+repeatIndex+'/'+n;
  if(!next){
   hit=true;ended=true;
-  message(current+' 遇到阻礙。試試減少步數或轉向。','error');
+  message(current+' 遇到阻礙。點選卡牌減少步數，或刪卡後改用其他方向。','error');
  }else{
   position=next;taken++;trail.add(key(next));
   if(same(position,map.exit)){
    ended=true;
    const steps=taken;
-   won=steps===map.target;
+   const cardsUsed=active+1;
+   won=cardsUsed===map.cardLimit&&program.length===map.cardLimit;
    if(won){
     progress.won=true;
     progress.steps=steps;
+    progress.cardsUsed=cardsUsed;
+    progress.finalDirection=position.d;
     progress.boardVersion=map.version??1;
     const stored=save();
     queueCompletion(steps);
-    message((progress.round===sizes.length-1?'十個回合全部完成！':'成功！你用 '+map.target+' 步到達終點。')+(stored?'':'　此裝置未能儲存進度。'),'success');
+    const result=progress.round===sizes.length-1?'十個回合全部完成！':'過關了！';
+    message(result+'你只用了 '+cardsUsed+' 張指令卡就到達終點！'+(stored?'':'　此裝置未能儲存進度。'),'success');
    }else{
-    const extra=steps-map.target;
-    message('已到達終點！今次執行了 '+steps+' 步，比最短路線多 '+extra+' 步。目標是 '+map.target+' 步。','error');
+    message('請用 '+map.cardLimit+' 張指令卡到達終點。','error');
    }
   }else if(active+1===program.length&&repeatIndex===n){
-   ended=true;message('指令用完了，'+character.name+'還未到終點。再排幾張卡試試！','error');
+   ended=true;
+   const hint=atCardLimit()?'卡已用完。點選卡牌修改數量，或刪去一張再換方向。':'還可用 '+(map.cardLimit-program.length)+' 張卡。';
+   message('還未到終點。'+hint,'error');
   }else{
    message(current+'。'+character.name+'朝'+directions[position.d]+'方。');
   }
