@@ -1,10 +1,12 @@
-import {catalogue,examine} from './codex.js?v=107'
+import {startBlinks,smile,meal} from './faces.js?v=108'
+startBlinks()
+import {catalogue,examine} from './codex.js?v=108'
 import {jewel} from './treasures.js?v=107'
 let shelf=0,entry=0,tryStage=0,shelfScroll=0
 function showEntry(){modal(examine(s,entry,shelf,tryStage),true)}
 import {reach} from './rig.js'
 import {pets,isles,subjects,tiers,boxes,foods,quality,items,limits,counts,xp,bond,stage,day,initial,play,view} from './core.js?v=106'
-import {pet,icon,fruit} from './art.js?v=107'
+import {pet,icon,fruit} from './art.js?v=108'
 import art from './arena.js'
 const $=s=>document.querySelector(s),app=$('#app'),pop=$('#pop'),toast=$('#toast'),base='https://nltqzuhubqhwtfxwuupr.supabase.co',apikey='sb_publishable_lnFCcbPSjbJg_z6QG-KZUw__n6rnwll',key='islepals_v1',demoKey='isle_guest_v1'
 let actionTimer,offlineCopy=null, s=null,session=JSON.parse(sessionStorage.getItem(key)||'null'),guest=false,today=day(),screen='title',busy=false,topic=0,tier=1,which=0,phase=0,fit=-1,showFood=false,review=null,selected=null,fxTimer,timer,voice=false,context,lastTouch=Date.now(),authMode='login',byMail=false,reminder=false
@@ -91,11 +93,36 @@ function home(){
  screen='home';let st=stage(s.xp),base=[0,360,1800][st],limit=[360,1800,1800][st],g=s.active
  app.innerHTML='<div class="home"><header><div class="level"><div class="row"><strong>'+pets[s.pet]+'</strong>'+button('demo:'+(s.pet*3+st),stages[st]+' · 試招 ›','tryout')+'</div>'+meter(st===2?1:(s.xp-base)/(limit-base))+'<div class="row tiny"><span>'+s.xp+(st===2?'':' / '+limit)+' XP</span><span>'+icon('heart')+' '+s.bond+'</span></div></div><div class="tools">'+button('book',guest?'試玩紀錄':'學習冊','pill')+soundBtn()+round('settings','設定','gear')+'</div></header><div class="guides">'+button('atlas:0',icon('book')+'道具圖鑑','pill')+galleryButton(s.pet)+'</div><button class="buddy" data-act="pat" aria-label="摸摸夥伴">'+pet(s.pet,st,s.gear,s.colors)+'<span class="bubble">'+(showFood?'把食物拖到嘴邊，或點一下餵我！':g?'繼續剛才的挑戰吧！':s.xp?'今天一起去哪座島？':'摸摸我，然後一起冒險吧！')+'</span></button>'+(showFood?'<div class="feeding flex">'+foods.map((v,i)=>'<button class="pill" data-act="eat:'+i+'" '+(s.food[i]?'':'disabled')+'>'+fruit(i)+v+' ×'+s.food[i]+'</button>').join('')+'</div>':'')+'<div class="dock">'+button('food',icon('feed')+(showFood?'收起':'餵食'),'pill')+button('wear',icon('wear')+'換裝','pill')+button('map',icon('compass')+(g?'繼續冒險':'去冒險'),'btn gold')+button('bag',icon('bag')+'背包','pill')+'</div></div>'
 }
-function animate(kind,msg,i){
- let b=$('.buddy');if(!b)return
+function animate(kind,msg){
+ const b=$('.buddy');if(!b)return
  clearTimeout(fxTimer);b.className='buddy '+kind;b.querySelector('.bubble').textContent=msg
- if(i!=null)b.insertAdjacentHTML('beforeend','<span class="eatfx">'+fruit(i)+'</span>')
- fxTimer=setTimeout(()=>{b.className='buddy';b.querySelector('.eatfx')?.remove()},kind==='eat'?2100:1100)
+ if(kind==='pat'||kind==='wavehi')smile(b)
+ fxTimer=setTimeout(()=>{b.className='buddy'},1100)
+}
+function centerOf(el){
+ if(!el)return
+ const r=el.getBoundingClientRect()
+ return {x:r.left+r.width/2,y:r.top+r.height/2}
+}
+async function feed(i,from,viaBook){
+ if($('.buddy.eat')||$('.dining'))return
+ await change('feed',{i})
+ if(viaBook){shut();showFood=false}
+ home()
+ const b=$('.buddy'),speech=b.querySelector('.bubble')
+ b.classList.add('eat')
+ const buttons=[...document.querySelectorAll('.feeding [data-act^="eat:"]:enabled')]
+ buttons.forEach(el=>el.disabled=true)
+ speech.textContent='啊嗚～'
+ meal(b,fruit(i),from,sound,()=>{
+   buttons.forEach(el=>el.disabled=false);b.classList.remove('eat')
+   speech.textContent=['雲莓好香！','星蜜梨好甜！','極光果好好吃！'][i]+' 親密值 +'+bond[i]
+ })
+}
+function tasting(id){
+ const p=Math.floor(id/3),st=id%3
+ const tabs=(ns,selected,code)=>'<div class="tabs models">'+ns.map((name,i)=>button('taste:'+code(i),name,'tab '+(selected===i?'on':''))).join('')+'</div>'
+ modal('<h2>餵食預覽</h2>'+tabs(pets,p,i=>i*3+st)+'<div class="taster tone'+p+'">'+pet(p,st,p===s.pet?s.gear:[],p===s.pet?s.colors:[])+'</div>'+tabs(stages,st,i=>p*3+i)+'<div class="samples">'+foods.map((v,i)=>button('sample:'+i,fruit(i)+v,'ghost')).join('')+'</div><p class="sub">點選食材觀看動作，不會消耗食材或增加親密值。</p>'+button('demo:'+id,'返回試招','link'))
 }
 function map(){
  shut();screen='map';review=null;showFood=false
@@ -150,11 +177,18 @@ function settings(){
  modal('<h2>帳戶及設定</h2><p>'+(guest?'訪客進度只儲存在本機，不會轉移到正式帳戶。':'個人帳戶 · 進度儲存在雲端')+'</p><div class="list">'+button('sync','重新同步進度','ghost')+button('motion',document.body.classList.contains('quiet')?'恢復動態':'減少動態','ghost')+button('help','玩法及成長說明','ghost')+button('privacy','私隱說明','ghost')+(guest?button('clear','清除本機試玩紀錄','ghost'):'')+'</div>'+button('logout',guest?'返回標題':'登出','btn gold'))
 }
 async function refresh(){if(offlineCopy)return;if(guest)readGuest();else update(await cloud('read'))}
-async function act(k,v){
+async function act(k,v,point){
  let i=Number(v)
  if(k==='offline'){offlineCopy=s;shut();s=structuredClone(s);s.active=null;showFood=false;return map()}
  if(k==='resumeOnline'){if(!navigator.onLine)return tell('仍未連線，請稍後再試。');s=offlineCopy;offlineCopy=null;shut();enter();await refresh();return enter()}
  if(k==='spin'){let el=pop.querySelector('.turntable canvas');el.autoRotate=!el.autoRotate;pop.querySelector('.spin').textContent=el.autoRotate?'暫停旋轉':'自動旋轉';return}
+ if(k==='taste')return tasting(i)
+ if(k==='sample'){
+  const host=$('.taster')
+  if(!host||host.classList.contains('dining'))return
+  if(document.body.classList.contains('quiet')||matchMedia('(prefers-reduced-motion:reduce)').matches)return tell('已開啟減少動態，餵食動畫已暫停。')
+  return meal(host,fruit(i),point,sound,()=>{})
+ }
  if(k==='demo')return showcase(i)
  if(k==='strike'){const ring=pop.querySelector('.fight');ring.classList.remove('cast');void ring.offsetWidth;ring.classList.add('cast');return}
  if(k==='models')return gallery(i)
@@ -202,9 +236,9 @@ async function act(k,v){
  }
  if(k==='costume'){tryStage=i;return showEntry()}
  if(k==='put'){await change('wear',{i});home();showEntry();tell(s.gear.includes(i)?'已穿上'+items[i]:'已卸下'+items[i]);return}
- if(k==='serve'){await change('feed',{i});shut();showFood=false;home();animate('eat','好美味！親密值 +'+bond[i],i);sound([392,523,659]);return}
+ if(k==='serve')return feed(i,null,true)
  if(k==='food'||k==='feedNow'){shut();showFood=k==='feedNow'||!showFood;home();if(!s.food.some(Boolean))tell('食材用完了，去地圖找寶箱吧！');return}
- if(k==='eat'){await change('feed',{i});home();animate('eat','好美味！親密值 +'+bond[i],i);sound([392,523,659]);return}
+ if(k==='eat')return feed(i,point,false)
  if(k==='wear'){fit=-1;return wardrobe()}
  if(k==='fit'){fit=i;return wardrobe()}
  if(k==='equip'||k==='dye'){await change(k==='equip'?'wear':'dye',{i:fit});if(screen==='home')home();fit=-1;return wardrobe()}
@@ -225,7 +259,7 @@ document.addEventListener('click',e=>{
  let el=e.target.closest('[data-act]');if(!el||el.disabled||Date.now()<suppress)return
  let [k,v]=el.dataset.act.split(':')
  if(k==='pat'&&e.detail){let r=el.getBoundingClientRect();selected=e.clientY>r.top+r.height*.73?'feet':'head'}
- run(()=>act(k,v))
+ run(()=>act(k,v,['eat','sample'].includes(k)?centerOf(el):null))
 })
 document.addEventListener('pointerdown',e=>{lastTouch=Date.now();reminder=false;let el=e.target.closest('[data-act^="eat:"]');if(!el||el.disabled)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,k:el.dataset.act.split(':')[1],el};el.setPointerCapture(e.pointerId)})
 document.addEventListener('keydown',()=>lastTouch=Date.now())
@@ -239,7 +273,7 @@ document.addEventListener('pointermove',e=>{
  drag.node.style.cssText='left:'+e.clientX+'px;top:'+e.clientY+'px;font-size:42px'
  }
 })
-function endDrag(e){let a=drag;drag=null;if(!a?.node)return;a.node.remove();suppress=Date.now()+350;let r=$('.buddy .mouth')?.getBoundingClientRect();if(e.type==='pointerup'&&r&&Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<Math.max(50,r.width*1.6))run(()=>act('eat',a.k));else tell('可把食材拖到嘴巴，或直接點選。')}
+function endDrag(e){let a=drag;drag=null;if(!a?.node)return;a.node.remove();suppress=Date.now()+350;let r=$('.buddy .mouth')?.getBoundingClientRect();if(e.type==='pointerup'&&r&&Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<Math.max(50,r.width*1.6))run(()=>act('eat',a.k,{x:e.clientX,y:e.clientY}));else tell('可把食材拖到嘴巴，或直接點選。')}
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag)
 setInterval(()=>{if(!s||busy)return;if(!guest&&Date.now()-lastTouch>1080000&&!reminder){reminder=true;tell('兩分鐘後將自動登出。請點一下畫面繼續。')}if(!guest&&Date.now()-lastTouch>1200000){exit();tell('閒置時間已達 20 分鐘，請重新登入。');return}if(today!==day()&&!busy&&!pop.open&&['home','map'].includes(screen))run(async()=>{await refresh();screen==='map'?map():home()})},15000)
 window.addEventListener('storage',e=>{if(guest&&e.key===demoKey&&!busy){readGuest();enter()}})
@@ -285,8 +319,9 @@ function showcase(id){
  const tabs=(names,now,code)=>'<div class="tabs models">'+names.map((v,i)=>button('demo:'+code(i),v,'tab '+(now===i?'on':''))).join('')+'</div>'
  modal('<h2>成長與試招</h2>'+tabs(pets,p,i=>i*3+st)+arena(p,st,p,false)+
  tabs(stages,st,i=>p*3+i)+'<p class="sub">'+[0,360,1800][st]+' XP 開始 · '+(p===s.pet&&st===stage(s.xp)?'目前形態':'預覽形態')+'</p>'+
- button('strike','試招 · '+strikes[p],'btn gold')+'<small>試招不會更改已領養的夥伴或進度。</small>',true)
+ '<div class="actions previewActions">'+button('strike','試招 · '+strikes[p],'btn gold')+button('taste:'+id,'餵食預覽','ghost')+'</div><small>試招不會更改已領養的夥伴或進度。</small>',true)
 }
+
 
 
 

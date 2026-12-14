@@ -1,3 +1,4 @@
+import {features} from './faces.js?v=108'
 import {jewel} from './treasures.js?v=107'
 import {arm} from './rig.js'
 const shapes={
@@ -35,8 +36,8 @@ export function pet(p,st=0,gear=[],dyed=[],combat=false){
  const src=st===1?'pet'+p+'.png?v=104':'st'+(p+(st===2?3:0))+'.png'
  const star=(x,y,z,color='#ffe05e')=>`<path transform="translate(${x} ${y}) scale(${z})" fill="${color}" stroke="#fffde2" stroke-width="2" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15"/>`
  const eyes=[l,r].map((x,i)=>`<clipPath id="${n}eye${i}"><ellipse cx="${x}" cy="${y}" rx="${w-1}" ry="${w+2}"/></clipPath>
- <g clip-path="url(#${n}eye${i})"><use href="#${n}" class="pupil"/></g>
- <g class="lids" transform="translate(${x} ${y}) scale(${w/18})"><ellipse rx="29" ry="29" fill="url(#${n}lid)"/><path d="M-17 4Q0 -11 17 4" fill="none" stroke="#452033" stroke-width="5" stroke-linecap="round"/></g>`).join('')
+ <g clip-path="url(#${n}eye${i})"><use href="#${n}" class="pupil" style="--gaze:${st===2?.25:st===1?.62:1}"/></g>
+`).join('')
  const paint=k=>dyed.includes(k)?'#ff79a8':['#4bbde5','#986ce6','#21d8b6'][Math.floor(k/4)]
  const [hat,scarf,pack,trail]=gear
  const wear=(id,x,y,size)=>{
@@ -50,13 +51,14 @@ export function pet(p,st=0,gear=[],dyed=[],combat=false){
  const path=trail==null?'':`<g class="petTrail" fill="${paint(trail)}">${trail===11?'<path d="M5 286Q54 393 375 311Q166 404 5 286" opacity=".8"/><path fill="#bc77ff" d="M6 290Q63 402 369 320Q109 406 6 290" opacity=".85"/><path fill="#ff82ab" d="M9 292Q81 415 356 328Q105 412 9 292"/>':''}${[26,61,312,353].map((x,i)=>trail===3?`<path transform="translate(${x} ${278+i*15}) rotate(${i*42})" d="M0 18Q-23-1 6-18Q18 0 0 18" stroke="white" stroke-width="2"/>`:star(x,284+(i%2)*38,1.15,paint(trail))).join('')}</g>`
  const z=combat?1:[.74,.89,1][st]
  return `<svg class="model" aria-hidden="true" viewBox="0 0 380 380">
- <defs><image id="${n}" href="${src}" width="380" height="380"/><linearGradient id="${n}lid" x2="0" y2="1"><stop stop-color="${fur}"/><stop offset="1" stop-color="#fff3dd"/></linearGradient></defs>
+ <defs><image id="${n}" href="${src}" width="380" height="380"/></defs>
  <g transform="translate(${190*(1-z)} ${370*(1-z)}) scale(${z})">
  <ellipse cx="190" cy="358" rx="122" ry="17" fill="#372750" opacity=".19"/>
  <g class="bodypet"><use href="#${n}"/>${eyes}
- <g class="mouth"><ellipse cx="${c}" cy="${m}" rx="25" ry="16" fill="transparent"/><path class="chew" transform="translate(${c} ${m}) scale(${st===2?.36:1})" d="M-24 -17q24 10 48 0q-24 69-48 0" fill="#ff8478" stroke="#963d3a" stroke-width="3"/></g>
+ ${features(n,p,st)}
  ${back}${collar}${head}${path}${combat?'<g class="limb">'+arm(p,st,n)+'</g>':""}
  <g class="shine">${star(76,108,.8)}${star(307,65,1.1)}${star(327,83,.5)}</g></g></g></svg>`
 }
+
 
 

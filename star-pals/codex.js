@@ -1,6 +1,6 @@
 import {items,foods,boxes,quality,bond,xp,tiers,counts,limits,stage,pets,rarity} from './core.js?v=106'
 import {jewel} from './treasures.js?v=107'
-import {pet,icon} from './art.js?v=107'
+import {pet,icon} from './art.js?v=108'
 
 const names=[...items,...foods,...boxes,'星砂','寵物經驗','親密值']
 const kinds=['裝飾','食材','寶箱','資源'],tabs=['全部',...kinds,'未集齊']
@@ -43,7 +43,7 @@ export function examine(s,i,filter,preview){
  }else if(i<15){
   panel='<p>餵給'+pets[s.pet]+'，每份增加 <strong>'+bond[rank]+' 點親密值</strong>。食材不會增加經驗值。</p><b>抽中'+names[i]+'的機率</b>'+chances(i)+'<p class="sub">每個木箱有 1 份、星銀箱有 2 份、極光箱有 3 份同款食材。</p>'
   controls=s.food[rank]?btn('serve:'+rank,'餵食 1 份','btn gold'):btn('map','去找食材','btn gold')
-  controls+=btn('inspect:20','親密值獎勵')
+  controls+=btn('taste:'+(s.pet*3+stage(s.xp)),'餵食預覽')+btn('inspect:20','親密值獎勵')
  }else if(i<18){
   const pending=s.runs.find(r=>r.d===rank&&r.reward&&!r.reward.seen)
   panel=line(tiers[rank]+'難度',counts[rank]+' 題答對 '+limits[rank]+' 題或以上')+line('寵物經驗','+'+xp[rank]+' XP')+line('食材及裝飾',(rank+1)+' 份食材、1 件裝飾')+'<p>食材和裝飾分開抽取，兩次的品質機率相同。</p><div class="odds">'+quality.map((q,j)=>'<div class="chance grade'+j+'">'+q+'<b>'+rates[rank][j]+'%</b></div>').join('')+'</div><small>每個課題每日只發一箱，按當日首次過關的難度決定。香港時間午夜重設。</small>'
@@ -62,3 +62,4 @@ export function examine(s,i,filter,preview){
  const nav=at>=0&&list.length>1
  return '<div class="inspector"><div class="shelfNav">'+btn('returnAtlas','‹ 道具圖鑑','link')+(nav?'<small>'+(at+1)+' / '+list.length+'</small>':'')+'</div><div class="itemLayout"><div class="showpiece '+tint(i)+'">'+picture+'</div><div class="itemText"><div class="itemName">'+jewel(i,pink)+'<div><small>'+qualityLabel(i)+'</small><h2>'+names[i]+'</h2></div><span class="count">'+status(s,i)+'</span></div>'+panel+'</div></div><div class="itemActions">'+controls+'</div>'+(nav?'<div class="browse">'+btn('inspect:'+list[(at+list.length-1)%list.length],'‹ 上一件')+btn('inspect:'+list[(at+1)%list.length],'下一件 ›')+'</div>':'')+'</div>'
 }
+
