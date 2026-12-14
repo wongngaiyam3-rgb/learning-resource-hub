@@ -1,6 +1,10 @@
+import {catalogue,examine} from './codex.js?v=107'
+import {jewel} from './treasures.js?v=107'
+let shelf=0,entry=0,tryStage=0,shelfScroll=0
+function showEntry(){modal(examine(s,entry,shelf,tryStage),true)}
 import {reach} from './rig.js'
 import {pets,isles,subjects,tiers,boxes,foods,quality,items,limits,counts,xp,bond,stage,day,initial,play,view} from './core.js?v=106'
-import {pet,icon,fruit} from './art.js?v=105'
+import {pet,icon,fruit} from './art.js?v=107'
 import art from './arena.js'
 const $=s=>document.querySelector(s),app=$('#app'),pop=$('#pop'),toast=$('#toast'),base='https://nltqzuhubqhwtfxwuupr.supabase.co',apikey='sb_publishable_lnFCcbPSjbJg_z6QG-KZUw__n6rnwll',key='islepals_v1',demoKey='isle_guest_v1'
 let actionTimer,offlineCopy=null, s=null,session=JSON.parse(sessionStorage.getItem(key)||'null'),guest=false,today=day(),screen='title',busy=false,topic=0,tier=1,which=0,phase=0,fit=-1,showFood=false,review=null,selected=null,fxTimer,timer,voice=false,context,lastTouch=Date.now(),authMode='login',byMail=false,reminder=false
@@ -85,7 +89,7 @@ function choose(){
 }
 function home(){
  screen='home';let st=stage(s.xp),base=[0,360,1800][st],limit=[360,1800,1800][st],g=s.active
- app.innerHTML='<div class="home"><header><div class="level"><div class="row"><strong>'+pets[s.pet]+'</strong>'+button('demo:'+(s.pet*3+st),stages[st]+' · 試招 ›','tryout')+'</div>'+meter(st===2?1:(s.xp-base)/(limit-base))+'<div class="row tiny"><span>'+s.xp+(st===2?'':' / '+limit)+' XP</span><span>'+icon('heart')+' '+s.bond+'</span></div></div><div class="tools">'+button('book',guest?'試玩紀錄':'學習冊','pill')+soundBtn()+round('settings','設定','gear')+'</div></header>'+galleryButton(s.pet)+'<button class="buddy" data-act="pat" aria-label="摸摸夥伴">'+pet(s.pet,st,s.gear,s.colors)+'<span class="bubble">'+(showFood?'把食物拖到嘴邊，或點一下餵我！':g?'繼續剛才的挑戰吧！':s.xp?'今天一起去哪座島？':'摸摸我，然後一起冒險吧！')+'</span></button>'+(showFood?'<div class="feeding flex">'+foods.map((v,i)=>'<button class="pill" data-act="eat:'+i+'" '+(s.food[i]?'':'disabled')+'>'+fruit(i)+v+' ×'+s.food[i]+'</button>').join('')+'</div>':'')+'<div class="dock">'+button('food',icon('feed')+(showFood?'收起':'餵食'),'pill')+button('wear',icon('wear')+'換裝','pill')+button('map',icon('compass')+(g?'繼續冒險':'去冒險'),'btn gold')+button('bag',icon('bag')+'背包','pill')+'</div></div>'
+ app.innerHTML='<div class="home"><header><div class="level"><div class="row"><strong>'+pets[s.pet]+'</strong>'+button('demo:'+(s.pet*3+st),stages[st]+' · 試招 ›','tryout')+'</div>'+meter(st===2?1:(s.xp-base)/(limit-base))+'<div class="row tiny"><span>'+s.xp+(st===2?'':' / '+limit)+' XP</span><span>'+icon('heart')+' '+s.bond+'</span></div></div><div class="tools">'+button('book',guest?'試玩紀錄':'學習冊','pill')+soundBtn()+round('settings','設定','gear')+'</div></header><div class="guides">'+button('atlas:0',icon('book')+'道具圖鑑','pill')+galleryButton(s.pet)+'</div><button class="buddy" data-act="pat" aria-label="摸摸夥伴">'+pet(s.pet,st,s.gear,s.colors)+'<span class="bubble">'+(showFood?'把食物拖到嘴邊，或點一下餵我！':g?'繼續剛才的挑戰吧！':s.xp?'今天一起去哪座島？':'摸摸我，然後一起冒險吧！')+'</span></button>'+(showFood?'<div class="feeding flex">'+foods.map((v,i)=>'<button class="pill" data-act="eat:'+i+'" '+(s.food[i]?'':'disabled')+'>'+fruit(i)+v+' ×'+s.food[i]+'</button>').join('')+'</div>':'')+'<div class="dock">'+button('food',icon('feed')+(showFood?'收起':'餵食'),'pill')+button('wear',icon('wear')+'換裝','pill')+button('map',icon('compass')+(g?'繼續冒險':'去冒險'),'btn gold')+button('bag',icon('bag')+'背包','pill')+'</div></div>'
 }
 function animate(kind,msg,i){
  let b=$('.buddy');if(!b)return
@@ -115,12 +119,12 @@ function battle(){
 }
 function result(){
  review=null;let r=s.runs[0];screen='result'
- app.innerHTML=center('<h2>'+(r.pass?'成功過關！':'再接再厲！')+'</h2><p>'+subjects[r.t]+' · '+tiers[r.d]+'</p><div class="paper"><h2>'+r.score+' / '+r.i+'</h2>首次作答正確題數</div>'+(r.reward?'<img class="chest" src="'+art.chest+'" alt="寶箱">'+button('reveal', '打開'+boxes[r.d],'btn gold wide'):r.pass?'<p>練習完成，這次沒有新寶箱。</p>':'<p>需要答對 '+limits[r.d]+' 題。看看解說後再試吧！</p>'+button('retry','再試一次','btn gold'))+'<div class="actions">'+button('detail:0','本局解析','link')+button('map','返回地圖','link')+'</div>','家園')
+ app.innerHTML=center('<h2>'+(r.pass?'成功過關！':'再接再厲！')+'</h2><p>'+subjects[r.t]+' · '+tiers[r.d]+'</p><div class="paper"><h2>'+r.score+' / '+r.i+'</h2>首次作答正確題數</div>'+(r.reward?'<div class="chestIcon">'+jewel(15+r.d)+'</div>'+button('reveal', '打開'+boxes[r.d],'btn gold wide'):r.pass?'<p>練習完成，這次沒有新寶箱。</p>':'<p>需要答對 '+limits[r.d]+' 題。看看解說後再試吧！</p>'+button('retry','再試一次','btn gold'))+'<div class="actions">'+button('detail:0','本局解析','link')+button('map','返回地圖','link')+'</div>','家園')
 }
 function reward(r){
- if(!r.reward.seen)return modal('<h2>你有一個'+boxes[r.d]+'</h2><img class="chest" src="'+art.chest+'" alt="寶箱"><p>'+subjects[r.t]+' · '+r.date+'</p>'+button('open:'+r.id,'立即開箱','btn gold wide'))
+ if(!r.reward.seen)return modal('<h2>你有一個'+boxes[r.d]+'</h2><div class="chestIcon">'+jewel(15+r.d)+'</div><p>'+subjects[r.t]+' · '+r.date+'</p>'+button('open:'+r.id,'立即開箱','btn gold wide'))
  let a=r.reward,k=Math.floor(a.item/4),e=stage(a.before)!==stage(a.after)
- modal('<h2>'+boxes[r.d]+'的寶物</h2><p>'+pets[s.pet]+' · '+r.date+'</p><div class="loot"><div>'+icon('star')+'+'+xp[r.d]+' XP<small>寵物經驗</small></div><div>'+fruit(a.f)+foods[a.f]+' ×'+(r.d+1)+'<small>'+quality[a.f]+'食材</small></div><div>'+icon('wear')+items[a.item]+'<small>'+quality[k]+'裝飾</small></div></div>'+(a.dust?'<p>重複款已轉為 '+a.dust+' 顆星砂。</p>':'')+(e?'<div class="fitting jump">'+pet(s.pet,stage(a.after),s.gear,s.colors)+'</div><b>恭喜！進化至'+stages[stage(a.after)]+'！</b>':'<p>經驗由 '+a.before+' 增至 '+a.after+' XP。</p>')+'<div class="actions">'+button('feedNow','去餵食','btn gold')+button('wear','試穿裝飾')+'</div>'+button('map','繼續冒險','link'))
+ modal('<h2>'+boxes[r.d]+'的寶物</h2><p>'+pets[s.pet]+' · '+r.date+'</p><div class="loot"><div>'+icon('star')+'+'+xp[r.d]+' XP<small>寵物經驗</small></div><div>'+fruit(a.f)+foods[a.f]+' ×'+(r.d+1)+'<small>'+quality[a.f]+'食材</small></div><div>'+jewel(a.item,s.colors.includes(a.item))+items[a.item]+'<small>'+quality[k]+'裝飾</small></div></div>'+(a.dust?'<p>重複款已轉為 '+a.dust+' 顆星砂。</p>':'')+(e?'<div class="fitting jump">'+pet(s.pet,stage(a.after),s.gear,s.colors)+'</div><b>恭喜！進化至'+stages[stage(a.after)]+'！</b>':'<p>經驗由 '+a.before+' 增至 '+a.after+' XP。</p>')+'<div class="actions">'+button('feedNow','去餵食','btn gold')+button('fit:'+a.item,'試穿裝飾')+'</div>'+button('map','繼續冒險','link'))
 }
 function book(){
  let n=0,c=0,miss=[0,0]
@@ -131,15 +135,15 @@ function details(i){
  let r=s.runs[i];modal('<h2>'+subjects[r.t]+' · '+r.score+'/'+r.i+'</h2>'+(r.reward?button('open:'+r.id,'查看寶箱','btn gold'):'')+r.qs.map((q,j)=>'<div class="record paper"><b>'+(j+1)+'. '+q.q+'</b><p class="'+(q.answer===q.correct?'':'error')+'">你的答案 '+q.answer+'　正解 '+q.correct+(q.help?'　已提示':'')+'</p><small>'+q.why+'</small></div>').join('')+button('book','所有紀錄','ghost'),true)
 }
 function bag(){
- modal('<h2>我的背包</h2><div class="bag">'+foods.map((v,i)=>'<div>'+fruit(i)+v+' × '+s.food[i]+'<small>親密值 +'+bond[i]+'</small></div>').join('')+'</div>'+button('feedNow','餵夥伴吃一份','btn gold')+'<div class="paper">'+tex('已收集裝飾',s.owned.length+' / 12')+tex('星砂',s.dust)+tex('親密值',s.bond)+'</div><p class="sub">親密值達 10、40、100，可依次解鎖碰掌、迎接和合照姿勢。</p>'+button('wear','打開衣櫃')+button('book','查看寶箱紀錄','link'))
+ modal('<h2>我的背包</h2><div class="bag">'+foods.map((v,i)=>'<div>'+fruit(i)+v+' × '+s.food[i]+'<small>親密值 +'+bond[i]+'</small></div>').join('')+'</div>'+button('feedNow','餵夥伴吃一份','btn gold')+'<div class="paper">'+tex('已收集裝飾',s.owned.length+' / 12')+tex('星砂',s.dust)+tex('親密值',s.bond)+'</div><p class="sub">親密值達 10、40、100，可依次解鎖碰掌、迎接和合照姿勢。</p>'+'<div class="actions">'+button('atlas:0','道具圖鑑','btn gold')+button('wear','打開衣櫃')+'</div>'+button('book','查看寶箱紀錄','link'))
 }
 function wardrobe(){
  let i=fit,owned=s.owned.includes(i),eq=s.gear.includes(i),g=s.gear.slice()
  if(i>=0)g[i%4]=i
- modal('<h2>'+pets[s.pet]+'的衣櫃</h2><div class="wardrobe"><div><div class="fitting">'+pet(s.pet,stage(s.xp),g,s.colors)+'</div><b>'+(i<0?'選一件裝飾試穿':items[i]+' · '+label[i%4])+'</b><p class="sub">'+(i<0?'已擁有 '+s.owned.length+' / 12 件':quality[Math.floor(i/4)]+' · '+(eq?'已裝備':owned?'已擁有':'未取得，可預覽'))+'</p></div><div class="bag">'+items.map((v,j)=>button('fit:'+j,icon(['wear','star','bag','compass'][j%4])+v+'<small>'+(s.gear.includes(j)?'穿戴中':s.owned.includes(j)?'已擁有':'預覽')+'</small>',i===j?'on':'')).join('')+'</div></div>'+(owned?button('equip',eq?'卸下':'穿上','btn gold')+(s.dust>=12&&!s.colors.includes(i)?button('dye','花 12 星砂解鎖粉紅配色','ghost'):''):'')+'<p class="sub">星砂 '+s.dust+' · 收集同品質全套後，重複款會轉成星砂。</p>'+button('home','返回家園','link'),true)
+ modal('<h2>'+pets[s.pet]+'的衣櫃</h2><div class="wardrobe"><div><div class="fitting">'+pet(s.pet,stage(s.xp),g,s.colors)+'</div><b>'+(i<0?'選一件裝飾試穿':items[i]+' · '+label[i%4])+'</b><p class="sub">'+(i<0?'已擁有 '+s.owned.length+' / 12 件':quality[Math.floor(i/4)]+' · '+(eq?'已裝備':owned?'已擁有':'未取得，可預覽'))+'</p></div><div class="bag">'+items.map((v,j)=>button('fit:'+j,jewel(j,s.colors.includes(j))+v+'<small>'+(s.gear.includes(j)?'穿戴中':s.owned.includes(j)?'已擁有':'預覽')+'</small>',i===j?'on':'')).join('')+'</div></div>'+(owned?button('equip',eq?'卸下':'穿上','btn gold')+(s.dust>=12&&!s.colors.includes(i)?button('dye','花 12 星砂解鎖粉紅配色','ghost'):''):'')+'<p class="sub">星砂 '+s.dust+' · 收集同品質全套後，重複款會轉成星砂。</p>'+button('atlas:1','裝飾圖鑑','ghost')+button('home','返回家園','link'),true)
 }
 function help(){
- modal('<h2>冒險指南</h2><div class="record"><p>① 選一位夥伴，牠會一直陪你成長。</p><p>② 森林練習最大公因數，礦洞練習最小公倍數，城堡交替練習兩種計算。每次答對，夥伴便會出掌拍擊守關者。完成所有題目並達標，便能取得寶箱。</p><p>③ 每個課題每天只有一箱，香港時間零時更新。重玩可以繼續練習。</p><p>④ 用食材餵夥伴，摸摸牠的頭或腳，還可以在衣櫃試穿裝飾。</p><p>⑤ 累積 360 XP 進入少年期，1,800 XP 進入成熟期。不登入也不會扣分。</p></div>'+button('close','知道了','btn gold')+button('privacy','私隱說明','link'))
+ modal('<h2>冒險指南</h2><div class="record"><p>① 選一位夥伴，牠會一直陪你成長。</p><p>② 森林練習最大公因數，礦洞練習最小公倍數，城堡交替練習兩種計算。每次答對，夥伴便會出掌拍擊守關者。完成所有題目並達標，便能取得寶箱。</p><p>③ 每個課題每天只有一箱，香港時間零時更新。重玩可以繼續練習。</p><p>④ 在道具圖鑑查看獎勵和試穿裝飾。用食材餵夥伴，摸摸牠的頭或腳，還可以在衣櫃試穿裝飾。</p><p>⑤ 累積 360 XP 進入少年期，1,800 XP 進入成熟期。不登入也不會扣分。</p></div>'+button('close','知道了','btn gold')+button('privacy','私隱說明','link'))
 }
 function offlinePrompt(){modal('<h2>網絡暫時中斷</h2><p>已同步的進度會保留。現在可以進行離線練習，練習不會發放寶箱、寫入學習冊或改變原有冒險。</p>'+button('offline','開始離線練習','btn gold')+button('close','取消','link'))}
 function settings(){
@@ -188,6 +192,17 @@ async function act(k,v){
  if(k==='book')return book()
  if(k==='detail')return details(i)
  if(k==='bag')return bag()
+ if(k==='atlas'||k==='returnAtlas'){
+  if(k==='atlas'){shelf=i;shelfScroll=0}
+  modal(catalogue(s,shelf),true);pop.scrollTop=shelfScroll;return
+ }
+ if(k==='inspect'){
+  if(pop.querySelector('.atlas'))shelfScroll=pop.scrollTop
+  entry=i;tryStage=stage(s.xp);return showEntry()
+ }
+ if(k==='costume'){tryStage=i;return showEntry()}
+ if(k==='put'){await change('wear',{i});home();showEntry();tell(s.gear.includes(i)?'已穿上'+items[i]:'已卸下'+items[i]);return}
+ if(k==='serve'){await change('feed',{i});shut();showFood=false;home();animate('eat','好美味！親密值 +'+bond[i],i);sound([392,523,659]);return}
  if(k==='food'||k==='feedNow'){shut();showFood=k==='feedNow'||!showFood;home();if(!s.food.some(Boolean))tell('食材用完了，去地圖找寶箱吧！');return}
  if(k==='eat'){await change('feed',{i});home();animate('eat','好美味！親密值 +'+bond[i],i);sound([392,523,659]);return}
  if(k==='wear'){fit=-1;return wardrobe()}
@@ -272,5 +287,6 @@ function showcase(id){
  tabs(stages,st,i=>p*3+i)+'<p class="sub">'+[0,360,1800][st]+' XP 開始 · '+(p===s.pet&&st===stage(s.xp)?'目前形態':'預覽形態')+'</p>'+
  button('strike','試招 · '+strikes[p],'btn gold')+'<small>試招不會更改已領養的夥伴或進度。</small>',true)
 }
+
 
 

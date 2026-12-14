@@ -114,3 +114,90 @@ dialog .fight{height:clamp(170px,33dvh,320px)}
 .quiet .cast .burst{opacity:.9}
 @media(prefers-reduced-motion:reduce){.cast .burst{opacity:.9}}
 
+
+.guides{position:absolute;z-index:5;display:flex;gap:10px;top:calc(108px + clamp(14px,2.4vw,32px));left:clamp(14px,3vw,52px)}
+.guides .pill{padding:0 14px;gap:6px}
+.chestIcon{width:134px;margin:10px auto;animation:float 1.5s infinite alternate}
+.jewel{display:block;filter:drop-shadow(0 3px 1px #43265e29)}
+.model .jewel{filter:none}
+.wardrobe .bag button>.jewel{width:42px;height:42px}
+.wardrobe .bag button{padding:4px 1px}
+.wardrobe .bag small{font-size:13px}
+.chestIcon .jewel,.drag .jewel{width:100%}
+.atlas h2 .ic{vertical-align:middle;width:1.15em;height:1.15em}
+.atlasStatus,.statline,.browse,.itemName,.itemActions,.shelfNav,.atlas h3,.tryStages{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.atlasStatus{background:linear-gradient(120deg,#143c75,#236495);border-radius:17px;padding:9px 16px;color:white;font-size:16px}
+.atlasStatus b{display:flex;align-items:center;gap:5px}
+.atlasStatus svg{width:32px}
+.atlasStatus .meter{flex:1;box-shadow:inset 0 1px 4px #08162e}
+.atlasTabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;position:sticky;top:-1px;z-index:3;padding:13px 0;background:#fffbef}
+.atlasTabs .tab,.tryStages .tab{padding:5px 2px;min-height:40px;border-radius:12px}
+.atlas h3{font-size:19px;justify-content:start;margin:6px 0 9px;color:#184473}
+.atlas h3:after{content:"";height:2px;background:#ead8b8;flex:1}
+.atlas h3 small{font-weight:650;font-size:14px}
+.atlas section{margin-bottom:18px}
+.specimens,.odds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.specimens.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grade0{--light:#ecf9ff;--rim:#a7d6ed;--deep:#235682}
+.grade1{--light:#f3eaff;--rim:#c0a1eb;--deep:#67419f}
+.grade2{--light:#fff1cd;--rim:#efb35f;--deep:#8e4a0a}
+.grade3{--light:#e1fbec;--rim:#98dac1;--deep:#176455}
+.specimen,.showpiece{border:2px solid var(--rim);background:radial-gradient(circle at 50% 45%,#fff 5%,var(--light) 76%);border-radius:18px;box-shadow:inset 0 2px white,0 3px 0 var(--rim)}
+.specimen{padding:7px 3px 8px;display:flex;flex-direction:column;align-items:center;position:relative}
+.specimen>.jewel{width:min(75px,90%);margin:3px auto}
+.specimen .rank{color:var(--deep);font-size:13px;font-weight:800}
+.specimen>b{font-size:18px;letter-spacing:.04em}
+.count{padding:2px 10px;background:#ffffffda;color:#455879;border-radius:16px;font-size:13px;font-weight:800;white-space:nowrap}
+.found .count{background:#127455;color:#fff}
+.found:after{content:"✓";border-radius:50%;position:absolute;right:5px;top:6px;color:white;background:#158060;width:21px;height:21px;line-height:21px;font-size:14px}
+.specimen:hover{box-shadow:0 4px var(--rim),0 8px 14px #45266222}
+.atlas>.paper .jewel{width:92px;margin:auto}
+.shelfNav{margin:0 36px 12px 0}
+.shelfNav .link{font-size:18px;font-weight:850;text-decoration:none;color:#1a5795}
+.itemLayout{display:grid;grid-template-columns:42% 1fr;gap:22px;align-items:center}
+.showpiece{padding:12px;display:grid;align-content:center;min-height:270px}
+.showpiece>.model{display:block;width:100%;max-height:27dvh;margin:auto}
+.showpiece>.jewel{width:68%;margin:auto}
+.tryStages{gap:5px;margin-top:10px}
+.tryStages .tab{flex:1;font-size:15px}
+.itemText{text-align:left;line-height:1.6}
+.itemText h2{margin:0;font-size:26px}
+.itemName{justify-content:start;padding-bottom:8px;border-bottom:2px solid #f0debc;margin-bottom:9px}
+.itemName .count{margin-left:auto;background:#d6eefc;color:#144c7c}
+.itemName>.jewel{width:54px}
+.odds{margin:10px 0;gap:6px}
+.chance{background:var(--light,#fff);border:2px solid var(--rim,#ecdab8);border-radius:13px;display:grid;place-items:center;padding:5px 0;color:var(--deep,#264972);font-size:14px}
+.chance b{font-size:18px}
+.chance .jewel{width:42px}
+.statline{border-bottom:1px solid #ecdab8;padding:5px 0}
+.itemActions{justify-content:center;flex-wrap:wrap;margin:23px 0 10px}
+.browse{border-top:1px solid #ecdab8;margin-top:16px;padding-top:10px}
+.browse .ghost{font-size:15px;min-height:38px}
+dialog:has(.atlas){padding-top:19px}
+dialog:has(.inspector){padding-top:13px}
+@media(max-width:700px){
+ .guides{top:113px;gap:6px}.guides .pill{min-height:39px;padding:0 9px}
+ .atlasStatus{padding:6px 10px;gap:6px;font-size:13px}.atlasStatus svg{width:23px}
+ .atlasTabs{grid-template-columns:repeat(3,1fr);gap:4px;padding:7px 0}
+ .atlasTabs .tab{min-height:35px;font-size:14px}
+ .specimens.four{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .specimens{gap:10px 6px}.specimen{padding:6px 1px;border-radius:14px}
+ .specimen .rank{font-size:11px}.specimen>b{font-size:15px}.specimen .jewel{width:58px}
+ .found:after{top:24px;right:2px;font-size:11px;width:17px;height:17px;line-height:17px}
+ .count{font-size:12px;padding:2px 6px}
+ dialog:has(.inspector),dialog:has(.atlas){padding:12px 10px 17px}
+ .itemLayout{grid-template-columns:1fr;gap:12px}
+ .showpiece{min-height:0;padding:8px;grid-template-columns:1.3fr 1fr;align-items:center}
+ .showpiece>.model{max-height:160px;grid-row:1/3}
+ .showpiece>.jewel{width:100px;grid-column:1/-1}
+ .tryStages{flex-wrap:wrap;margin-top:4px}
+ .tryStages .tab{font-size:13px;min-height:36px}
+ .showpiece small{font-size:13px}
+ .itemText{font-size:15px}.itemText small,.itemText .sub{font-size:14px}
+ .itemName h2{font-size:21px}.itemName>.jewel{width:43px}
+ .itemActions{margin:11px 0}.itemActions button{padding:6px 10px;font-size:15px}
+ .shelfNav{margin-bottom:6px}
+}
+@media(max-height:620px){.guides{top:107px;flex-direction:column;gap:7px}.guides .pill{min-height:36px;font-size:13px;padding:0 8px}}
+@media(max-height:620px) and (max-width:520px){.guides{flex-direction:row}.home .buddy{width:min(78vw,36dvh)}}
+

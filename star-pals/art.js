@@ -1,3 +1,4 @@
+import {jewel} from './treasures.js?v=107'
 import {arm} from './rig.js'
 const shapes={
 star:'<path fill="#ffcb36" stroke="#ab5818" d="M16 1l4 10 11 1-8 8 2 10-9-5-9 5 2-10-8-8 11-1z"/><path fill="#fff6a2" stroke="none" d="M16 6v11l-8-3 6-1z"/>',
@@ -16,7 +17,7 @@ heart:'<path d="M16 28C-11 12 8-3 16 8 25-3 43 12 16 28" fill="#ff808c" stroke="
 play:'<path d="M8 5l18 11L8 27z" fill="#fff9d3"/>'
 }
 export function icon(k){return '<svg aria-hidden="true" class="ic" viewBox="0 0 32 32" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(['help','mute','sound','user'].includes(k)?3:2)+'">'+shapes[k]+'</svg>'}
-export const fruit=i=>'<span style="display:inline-block;filter:hue-rotate('+[270,55,165][i]+'deg)">'+icon('feed')+'</span>'
+export const fruit=i=>jewel(12+i)
 let seq=0
 export function pet(p,st=0,gear=[],dyed=[],combat=false){
  const n='pal'+(++seq), [l,r,y,w,c,m,h,t,neck,fur]=[
@@ -38,20 +39,15 @@ export function pet(p,st=0,gear=[],dyed=[],combat=false){
  <g class="lids" transform="translate(${x} ${y}) scale(${w/18})"><ellipse rx="29" ry="29" fill="url(#${n}lid)"/><path d="M-17 4Q0 -11 17 4" fill="none" stroke="#452033" stroke-width="5" stroke-linecap="round"/></g>`).join('')
  const paint=k=>dyed.includes(k)?'#ff79a8':['#4bbde5','#986ce6','#21d8b6'][Math.floor(k/4)]
  const [hat,scarf,pack,trail]=gear
- const wear=(id,x,y,options)=>id==null?'':`<g transform="translate(${x} ${y}) scale(${st===2?.68:1})" fill="${paint(id)}" stroke="#633945" stroke-linejoin="round" stroke-width="3">${options[Math.floor(id/4)]}</g>`
- const head=wear(hat,c,t,[
- '<path d="M-44 6Q-62-20-32-21C-24-53 23-53 32-20Q62-17 44 6Z"/><path fill="white" d="M-46 0Q-58 16-29 16H31Q56 17 46 0Z"/>',
- '<ellipse cy="-14" rx="51" ry="12" stroke="#ffe173" stroke-width="7" fill="none"/>'+star(30,-4,1.3,paint(hat)),
- '<path d="M-39 10L-48-27-21-12 0-44 21-12 48-27 39 10Z" stroke="#a85c20" fill="#ffce49"/><path d="M0-29L13-10 0 6-13-10Z"/>'+star(-37,-20,.7)])
- const collar=wear(scarf,h,neck,[
- '<path d="M-24 1Q-48 6-42 44L-27 32-15 42-5 6M-27-8Q0-16 32-7L28 6 0 30-25 6Z"/><path d="M-17-2L0 15 19-2" fill="none" stroke="white"/>',
- '<circle r="20"/><circle r="15" fill="#ffdc72"/><path d="M0 17V7M-13-4H13"/><circle cy="6" r="3"/>',
- '<path d="M0 7Q-53 32-38-15L-5-6Q0-13 5-6L38-15Q53 32 0 7Z"/>'+star(0,0,1.3)])
- const back=wear(pack,combat?94:st===2?245:[294,262,246][p],270,[
- '<rect width="61" height="65" y="-21" rx="13"/><rect width="61" height="28" y="-23" rx="9"/><rect x="23" y="1" width="15" height="15" rx="4" fill="#ffd760"/>',
- '<g transform="rotate(26)"><rect y="-57" width="34" height="94" rx="7"/><ellipse cx="17" cy="-54" rx="17" ry="7" fill="#ffeeb3"/>'+star(17,-10,1)+'</g>',
- '<path d="M5 39V-57L73 1Q42 0 5 17Z"/>'+star(23,-14,1)])
- const path=trail==null?'':`<g class="petTrail" fill="${paint(trail)}">${trail===11?'<path d="M5 286Q54 393 375 311Q166 404 5 286" opacity=".8"/>':''}${[26,61,312,353].map((x,i)=>trail===3?`<path transform="translate(${x} ${278+i*15}) rotate(${i*42})" d="M0 18Q-23-1 6-18Q18 0 0 18" stroke="white" stroke-width="2"/>`:star(x,284+(i%2)*38,1.15,paint(trail))).join('')}</g>`
+ const wear=(id,x,y,size)=>{
+  if(id==null)return ''
+  const w=size*(st===2?.68:1)
+  return '<g transform="translate('+(x-w/2)+' '+(y-w/2)+') scale('+(w/100)+')">'+jewel(id,dyed.includes(id)).replace('<svg ','<svg width="100" height="100" style="width:100px;height:100px" ')+'</g>'
+ }
+ const head=wear(hat,c,t-6,hat===4?118:97)
+ const collar=wear(scarf,h,neck+5,scarf===5?56:78)
+ const back=wear(pack,combat?99:st===2?263:[311,287,270][p],274,92)
+ const path=trail==null?'':`<g class="petTrail" fill="${paint(trail)}">${trail===11?'<path d="M5 286Q54 393 375 311Q166 404 5 286" opacity=".8"/><path fill="#bc77ff" d="M6 290Q63 402 369 320Q109 406 6 290" opacity=".85"/><path fill="#ff82ab" d="M9 292Q81 415 356 328Q105 412 9 292"/>':''}${[26,61,312,353].map((x,i)=>trail===3?`<path transform="translate(${x} ${278+i*15}) rotate(${i*42})" d="M0 18Q-23-1 6-18Q18 0 0 18" stroke="white" stroke-width="2"/>`:star(x,284+(i%2)*38,1.15,paint(trail))).join('')}</g>`
  const z=combat?1:[.74,.89,1][st]
  return `<svg class="model" aria-hidden="true" viewBox="0 0 380 380">
  <defs><image id="${n}" href="${src}" width="380" height="380"/><linearGradient id="${n}lid" x2="0" y2="1"><stop stop-color="${fur}"/><stop offset="1" stop-color="#fff3dd"/></linearGradient></defs>
@@ -62,4 +58,5 @@ export function pet(p,st=0,gear=[],dyed=[],combat=false){
  ${back}${collar}${head}${path}${combat?'<g class="limb">'+arm(p,st,n)+'</g>':""}
  <g class="shine">${star(76,108,.8)}${star(307,65,1.1)}${star(327,83,.5)}</g></g></g></svg>`
 }
+
 
