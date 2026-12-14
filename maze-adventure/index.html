@@ -16,7 +16,6 @@ button,select{font:inherit;min-height:44px;border-radius:12px;padding:8px 12px;b
 .cell:nth-child(even){background:color-mix(in srgb,var(--tile) 36%,#142837)}.cell.trail{box-shadow:inset 0 0 0 2px #91efbc}.cell.goal{background:#684f20}.cell.block{background:#3c2632;box-shadow:inset 0 0 0 1px #f2bb8a65}.cell.start{outline:1px dashed #c2e7ec;outline-offset:-2px}
 .facing{position:absolute;bottom:0;right:0;background:#101e28;color:#baffdc;border-radius:5px;font:bold clamp(.65rem,2vw,1rem) system-ui;padding:0 2px}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1vw,8px)}
-.repeat{display:grid;gap:6px;text-align:center;min-width:0}.repeat input{box-sizing:border-box;min-width:0;width:100%;height:44px;padding:2px;border:2px solid #72cebc;border-radius:12px;font:bold 20px system-ui;text-align:center;background:#effffa;color:#123125}.repeat input:focus{outline:3px solid gold}
 .cards button{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;min-height:clamp(66px,9vw,92px);padding:7px 1px;border-radius:15px;color:#123125;background:var(--card-fill,#dce9ed);border:2px solid var(--card-edge,#afc8ce);box-shadow:0 4px 0 #07131a80;font-size:clamp(.8rem,2vw,1.05rem);line-height:1.2;white-space:nowrap}
 .cards b{font-size:clamp(1.65rem,4.5vw,2.4rem);line-height:1}
 .cards .card-F{--card-fill:#adeda2;--card-edge:#5bbb63}
@@ -70,13 +69,72 @@ button,select{font:inherit;min-height:44px;border-radius:12px;padding:8px 12px;b
 .character-trigger .choice-icon{width:28px}
 #turn-arrow{display:grid;place-items:center;padding:0}
 @media(max-width:520px){.pawn[data-facing] .facing{font-size:.66rem}}
+
+/* One number field per instruction. */
+.repeat{display:grid;gap:6px;text-align:center;min-width:0}.repeat input{box-sizing:border-box;min-width:0;width:100%;height:44px;padding:2px;border:2px solid #72cebc;border-radius:12px;font:bold 20px system-ui;text-align:center;background:#effffa;color:#123125}.repeat input:focus{outline:3px solid gold}
+.repeat{grid-template-columns:minmax(0,1fr)}
+.repeat label{display:block;position:relative}
+.repeat input{padding-right:1em}
+.quantity[aria-invalid=true]{border-color:#ff9379}
+.repeat label span{position:absolute;left:calc(50% + 10px);top:50%;transform:translateY(-50%);color:#285c55;pointer-events:none}
+.repeat button{width:100%}
+#program button{min-height:44px;display:flex;align-items:center;gap:4px;font-size:1.1rem}
+#program button small{font-size:.8rem;color:inherit}
+#program button b{font-size:.95rem}
+#program button.active{box-shadow:inset 0 -5px #9a541c}
+#adjust{display:flex;align-items:center;gap:8px}
+#adjust button{width:44px;padding:2px;font-size:1.25rem}
+#adjust strong{min-width:3em;text-align:center}
+#insert[aria-pressed=true]{background:#ffdc82;color:#132432}
+#turn-arrow{flex:none}
+#feedback{margin-top:10px;line-height:1.45}
+#first-hint{margin:4px 0 0}
+#program{position:relative}
+#planned{color:#99f3ca;font-size:1rem}
+.layout{align-items:start}
+body.in-game h1{font-size:1.5rem;margin:0}
+body.in-game header{padding:0;border:0}
+body.in-game main{padding:10px 14px}
+body.in-game .brand{font-size:0;gap:0}
+body.in-game .brand .badge{margin-right:8px}
+body.in-game header{justify-content:flex-start;gap:0;margin-bottom:8px}
+body.in-game header .row{margin-left:auto}
+body.in-game .scenes{padding:8px 12px;margin-bottom:10px;gap:6px 10px}
+#game .panel{padding:14px}
+#game h2{font-size:1.28rem;margin:0 0 5px}
+#game h3{font-size:1.05rem;margin-top:10px}
+#palette{margin-top:10px}
+#palette button{min-height:76px}
+#turn-preview{margin:8px 0}
+#game .actions{gap:6px;margin-top:8px}
+#game .actions button{padding:6px 10px}
+#game .stats{justify-content:space-around;text-align:center;margin:0 0 8px}
+#game .stats strong{font-size:1.2rem}
+@media(min-width:761px){
+ .layout{grid-template-columns:minmax(0,1fr) minmax(390px,1.03fr);gap:12px}
+ .board-frame{max-width:clamp(320px,calc(100vh - 310px),530px);margin:auto;padding:7px}
+}
+@media(max-width:760px){
+ .layout{grid-template-columns:1fr}
+ .board-frame{max-width:410px;margin:auto}
+ body.in-game main{padding:8px}
+ #game .panel{padding:10px}
+ .brand .badge{display:none}
+ body.in-game h1{font-size:1.2rem}
+}
+@media(min-width:761px) and (max-width:940px){
+ #game .panel{padding:10px}
+ #game .actions button{padding:5px 7px}
+ #game .stats{gap:6px;font-size:.9rem}
+ #game .stats strong{font-size:1rem}
+}
 </style>
 <main>
 <header><strong class="brand"><span class="badge" aria-hidden="true">✦</span>ivan’s learning-explorer</strong><div class="row"><span id="identity"></span><button id="switch" hidden>切換學生</button></div></header>
 <h1>越障探險隊</h1>
 <section id="welcome" class="panel">
 <h2>排指令卡，到達終點</h2>
-<p>每回合有三個障礙。第 6 回合起，每個障礙佔 2 至 3 格。用最少步數繞過它們，到達旗仔。</p>
+<p>每回合有三個障礙。第 6 回合起，每個障礙佔 2 至 3 格。用最少步數繞過它們，到達旗仔。</p><p class="accent">想前進 3 格？在「前進」下方輸入 3，再按「前進」，一張卡就可以了！</p>
 <form id="entry" class="fields"><label>班別<select id="class" required><option value="">選擇班別</option><option>2A</option><option>2B</option></select></label><label>學號<select id="number" required><option value="">選擇學號</option></select></label><button class="primary">開始探險</button></form>
 <div class="row character-control"><button id="welcome-character" type="button" class="character-trigger">選擇角色</button></div>
 </section>
@@ -84,9 +142,9 @@ button,select{font:inherit;min-height:44px;border-radius:12px;padding:8px 12px;b
 <div class="row scenes"><strong id="scene"></strong><span id="dimensions"></span><small id="sync-status" role="status"></small><button id="retry-sync" type="button" hidden>重試同步</button></div>
 <div class="layout">
 <section class="panel" aria-label="迷宮地圖"><div class="stats"><div>最少步數<br><strong id="target"></strong></div><div>已排指令<br><strong id="count"></strong></div><div>已執行<br><strong id="executed"></strong></div></div><div class="board-frame"><div id="board" role="img"></div></div><div class="row character-control"><span class="accent" id="facing-label"></span><button id="game-character" type="button" class="character-trigger">換角色</button></div><p class="legend"><small id="legend"></small></p></section>
-<section class="panel"><h2>排好你的指令卡</h2><small>先在下方輸入次數（1 至 99），再按指令卡。前進或後退一次走一格，轉向一次在原地轉 90°。每次算一步。</small><h3 class="palette-label">指令卡與次數</h3><div id="palette" class="cards"></div><h3 class="palette-label">指令順序</h3>
+<section class="panel"><h2>排好你的指令卡</h2><small>先在下方輸入 <strong class="accent">1 至 99</strong>，再按指令卡。每走一格或原地轉 90° 都算一步。</small><div id="palette" class="cards"></div><h3 class="palette-label row">指令順序 <span id="planned"></span></h3>
 <div id="program" class="program" aria-label="指令列，按卡選取"></div>
-<div id="edits" class="actions edits" hidden><button id="insert" aria-pressed="false">在前面插入</button><button id="remove">刪除這張</button></div>
+<div id="edits" class="actions edits" hidden><div id="adjust"><button id="less" aria-label="減少一次">−</button><strong id="amount"></strong><button id="more" aria-label="增加一次">＋</button></div><button id="insert" aria-pressed="false">在前面插入</button><button id="remove">刪除這張</button></div>
 <div id="turn-preview" hidden><strong id="turn-arrow"></strong><small id="turn-text"></small></div>
 <div class="actions"><button id="run" class="primary">執行全部</button><button id="step">逐步執行</button><button id="rewind">回到起點</button><button id="clear">清空指令</button><button id="next" class="primary" hidden>下一回合</button></div>
 <p id="feedback" role="status" aria-live="polite"></p><p id="first-hint" hidden><small>第一關提示：起點和終點在同一直線。試試轉向，從旁邊繞過障礙。</small></p></section>
@@ -215,8 +273,8 @@ function buildRound(round,seed,version=2){
 }
 for(let n=1;n<=25;n++)$('number').add(new Option(n+' 號',n));
 let profile,progress,map,program=[],position,trail,playing=false,won=false,version=0;
-let active=-1,selected=-1,inserting=false,ended=false,hit=false;
 let taken=0,repeatIndex=0;
+let active=-1,selected=-1,inserting=false,ended=false,hit=false;
 let character=characters[0];
 let renderedPreview='';
 
@@ -408,36 +466,80 @@ const makeButton=(text,action)=>{
  btn.type='button';btn.textContent=text;btn.onclick=action;return btn;
 };
 const limit=()=>map.w*map.h*2;
+const unit=code=>code==='F'||code==='B'?'步':'次';
+const quantities=new Map();
+function resetQuantities(){
+ for(const field of quantities.values()){
+  field.value='1';field.removeAttribute('aria-invalid');
+ }
+}
 for(const [code,[symbol,name]] of Object.entries(cards)){
+ const group=document.createElement('div'),label=document.createElement('label');
+ group.className='repeat';
+ const field=document.createElement('input'),suffix=document.createElement('span');
+ field.className='quantity';field.type='text';field.inputMode='numeric';
+ field.autocomplete='off';field.value='1';field.id='qty-'+code;
+ field.setAttribute('aria-label',name+(unit(code)==='步'?'步數':'次數'));
+ field.onfocus=field.onclick=()=>field.select();
+ field.oninput=()=>{
+  field.value=field.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+  field.removeAttribute('aria-invalid');
+ };
+ suffix.textContent=unit(code);label.append(field,suffix);
+ quantities.set(code,field);
  const btn=makeButton(name,()=>{
-  const n=Number(input.value);
-  if(!/^\d{1,2}$/.test(input.value)||n<1){message('請輸入 1 至 99 的整數。','error');input.focus();input.select();return;}
-  if(program.length>=limit())return;
-  program.splice(inserting?selected:program.length,0,{code,n});input.value='1';resetEditor();
+  if(playing||won||program.length>=limit())return;
+  if(!/^\d{1,2}$/.test(field.value)||Number(field.value)<1){
+   field.setAttribute('aria-invalid','true');field.focus();field.select();
+   message('請在「'+name+'」下方輸入 1 至 99 的整數。','error');return;
+  }
+  const n=Number(field.value),index=inserting?selected:program.length;
+  program.splice(index,0,{code,n});
+  field.value='1';field.removeAttribute('aria-invalid');field.blur();resetEditor();
+  revealCard(index);
+  message('已加入「'+name+' '+n+' '+unit(code)+'」。按指令列中的卡可修改數量。');
  });
+ field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();btn.click();}};
  const icon=document.createElement('b');
  btn.classList.add('card-'+code);
- icon.textContent=symbol;icon.setAttribute('aria-hidden','true');btn.prepend(icon);const group=document.createElement('div'),input=document.createElement('input');
- group.className='repeat';input.inputMode='numeric';input.value='1';input.setAttribute('aria-label',name+'次數');
- input.onfocus=()=>input.select();input.onclick=()=>input.select();
- input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();btn.click();input.blur();}};
- group.append(btn,input);$('palette').append(group);
+ icon.textContent=symbol;icon.setAttribute('aria-hidden','true');btn.prepend(icon);group.append(btn,label);$('palette').append(group);
 }
+function revealCard(index){
+ const list=$('program'),item=list.children[index];
+ if(!item)return;
+ const area=list.getBoundingClientRect(),bounds=item.getBoundingClientRect();
+ if(bounds.top<area.top+4)list.scrollTop+=bounds.top-area.top-4;
+ else if(bounds.bottom>area.bottom-4)list.scrollTop+=bounds.bottom-area.bottom+4;
+}
+function changeAmount(delta){
+ const item=program[selected];
+ if(!item||playing||won||inserting)return;
+ const n=item.n+delta;
+ if(n<1||n>99)return;
+ item.n=n;resetPosition();draw();render();
+ message('第 '+(selected+1)+' 張卡已改為「'+cards[item.code][1]+' '+n+' '+unit(item.code)+'」。');
+}
+$('less').onclick=()=>changeAmount(-1);
+$('more').onclick=()=>changeAmount(1);
 function render(){
- $('count').textContent=program.length+' 張 · '+program.reduce((s,c)=>s+c.n,0)+' 步';
- const executed=won?progress.steps:taken-(hit?1:0);
+ $('count').textContent=program.length+' 張';
+ $('planned').textContent=program.length?'共 '+program.reduce((n,item)=>n+item.n,0)+' 步':'';
+ const executed=won?progress.steps:taken;
  $('executed').textContent=executed==null?'—':executed+' 步';
  const sequence=$('program'), previousScroll=sequence.scrollTop;
  sequence.replaceChildren(...program.map(({code,n},i)=>{
   const [symbol,name]=cards[code];
-  const btn=makeButton(symbol+(n>1?'×'+n:''),()=>{
+  const btn=makeButton(symbol,()=>{
    selected=selected===i?-1:i;inserting=false;render();
    sequence.children[i]?.focus({preventScroll:true});
   });
   const number=document.createElement('small');
   number.textContent=i+1;btn.prepend(number);
+  const badge=document.createElement('b');
+  badge.textContent=i===active&&n>1?repeatIndex+'/'+n:'×'+n;
+  btn.append(badge);
   btn.classList.add('card-'+code);
-  btn.setAttribute('aria-label','第 '+(i+1)+' 張，'+name+n+'次');
+  btn.setAttribute('aria-label','第 '+(i+1)+' 張，'+name+n+unit(code));
   btn.setAttribute('aria-pressed',String(selected===i));
   btn.disabled=playing||won;
   if(i===active)btn.classList.add(hit?'error':'active');
@@ -445,23 +547,27 @@ function render(){
   return btn;
  }));
  sequence.scrollTop=previousScroll;
- if(active>=0){
-  const current=sequence.children[active];
-  if(current&&current.getBoundingClientRect().bottom>sequence.getBoundingClientRect().bottom){
-   sequence.scrollTop+=current.getBoundingClientRect().bottom-sequence.getBoundingClientRect().bottom;
-  }
- }
- if(!program.length)sequence.textContent='點選上方的指令卡，依次排入這裏。';
- for(const btn of $('palette').querySelectorAll('button,input'))btn.disabled=playing||won||program.length>=limit();
+ if(selected>=0)revealCard(selected);
+ else if(active>=0)revealCard(active);
+ if(!program.length)sequence.textContent='試試在「前進」下方輸入 3，再按「前進」。';
+ for(const control of $('palette').querySelectorAll('button,input'))control.disabled=playing||won||program.length>=limit();
  $('run').disabled=playing||won||!program.length;
  $('step').disabled=$('run').disabled;
  $('game-character').disabled=playing;
- $('rewind').disabled=playing||won||active<0;
+ $('rewind').disabled=won||active<0;
  $('clear').disabled=playing||won||!program.length;
  $('next').hidden=!won;
  $('next').textContent=progress.round===sizes.length-1?'重新探險':'下一回合';
  $('edits').hidden=selected<0||playing||won;
  $('insert').setAttribute('aria-pressed',String(inserting));
+ $('insert').textContent=inserting?'取消插入':'在前面插入';
+ $('insert').disabled=program.length>=limit();
+ $('adjust').hidden=inserting;
+ if(selected>=0){
+  const {code,n}=program[selected];
+  $('amount').textContent=n+' '+unit(code);
+  $('less').disabled=n===1;$('more').disabled=n===99;
+ }
  let facing=map.start.d,last=-1;
  for(const [i,{code:card,n}] of program.entries()){
   if(card==='L'||card==='R'){facing=(facing+n*(card==='L'?3:1))%4;last=i;}
@@ -478,19 +584,20 @@ function render(){
 }
 function resetPosition(){
  position=map.start;trail=new Set([key(position)]);
- active=-1;ended=false;hit=false;taken=repeatIndex=0;
+ active=-1;repeatIndex=0;taken=0;ended=false;hit=false;
 }
 function resetEditor(){
  selected=-1;inserting=false;resetPosition();draw();render();
  message('排好指令後，按「執行全部」或「逐步執行」。');
 }
 function loadRound(){
+ resetQuantities();
  const version=progress.won?(progress.boardVersion??1):2;
- map=buildRound(progress.round,progress.seed,version);program=[];for(const el of $('palette').querySelectorAll('input'))el.value='1';selected=-1;inserting=false;playing=false;won=progress.won;
+ map=buildRound(progress.round,progress.seed,version);program=[];selected=-1;inserting=false;playing=false;won=progress.won;
  resetPosition();
  if(won)position=shortest(map).reduce((p,card)=>move(map,p,card),map.start);
  scene();draw();render();
- message(won?(progress.round===sizes.length-1?'十個回合全部完成！':'本回合已過關。'):'找出可以跨過障礙的最短路線。');
+ message(won?(progress.round===sizes.length-1?'十個回合全部完成！':'本回合已過關。'):'找出可以繞過障礙的最短路線。');
 }
 $('entry').onsubmit=event=>{
  event.preventDefault();
@@ -500,31 +607,37 @@ $('entry').onsubmit=event=>{
  profile=c+' · '+n+' 號';progress=restore();save();
  syncStatus('完成回合後會同步進度');
  void flushProgress();
+ document.body.classList.add('in-game');placeTitle();
  $('identity').textContent=profile;$('switch').hidden=false;$('welcome').hidden=true;$('game').hidden=false;
  loadRound();
 };
 $('switch').onclick=()=>{
+ document.body.classList.remove('in-game');placeTitle();
  version++;student=null;$('game').hidden=true;$('welcome').hidden=false;$('identity').textContent='';$('switch').hidden=true;$('entry').reset();
 };
-$('clear').onclick=()=>{program=[];for(const el of $('palette').querySelectorAll('input'))el.value='1';resetEditor();message('指令已清空。');};
-$('rewind').onclick=resetEditor;
+$('clear').onclick=()=>{program=[];resetQuantities();resetEditor();message('指令已清空。');};
+$('rewind').onclick=()=>{
+ version++;playing=false;resetEditor();
+};
 $('remove').onclick=()=>{program.splice(selected,1);resetEditor();};
 $('insert').onclick=()=>{
  inserting=!inserting;render();
  message(inserting?'點選一張指令卡，插入第 '+(selected+1)+' 張卡之前。':'已取消插入。');
 };
 $('next').onclick=()=>{
+ version++;
  progress={round:(progress.round+1)%sizes.length,seed:seed(),won:false};save();loadRound();
 };
 function advance(){
  if(active<0||repeatIndex===program[active].n){active++;repeatIndex=0;}
- repeatIndex++;taken++;
  const {code:card,n}=program[active],previous=position,next=move(map,position,card);
+ repeatIndex++;
+ const current='第 '+(active+1)+' 張卡「'+cards[card][1]+'」'+repeatIndex+'/'+n;
  if(!next){
   hit=true;ended=true;
-  message('第 '+(active+1)+' 張卡第 '+repeatIndex+' 次遇到阻礙。'+'檢查'+character.name+'的朝向，試試轉向繞過障礙。','error');
+  message(current+' 遇到阻礙。試試減少步數或轉向。','error');
  }else{
-  position=next;trail.add(key(next));
+  position=next;taken++;trail.add(key(next));
   if(same(position,map.exit)){
    ended=true;
    const steps=taken;
@@ -543,7 +656,7 @@ function advance(){
   }else if(active+1===program.length&&repeatIndex===n){
    ended=true;message('指令用完了，'+character.name+'還未到終點。再排幾張卡試試！','error');
   }else{
-   message('已執行第 '+(active+1)+' 張「'+cards[card][1]+'」卡第 '+repeatIndex+'／'+n+' 次。'+character.name+'朝'+directions[position.d]+'方。');
+   message(current+'。'+character.name+'朝'+directions[position.d]+'方。');
   }
  }
  draw(previous,card);render();
@@ -563,5 +676,10 @@ $('run').onclick=()=>execute(true);
 $('step').onclick=()=>execute(false);
 $('welcome-character').onclick=openCharacterPicker;
 $('game-character').onclick=openCharacterPicker;
+const title=document.querySelector('h1'),header=document.querySelector('header');
+function placeTitle(){
+ if(document.body.classList.contains('in-game'))header.querySelector('.brand').after(title);
+ else header.after(title);
+}
 updateCharacterButtons();
 </script>
