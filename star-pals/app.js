@@ -1,5 +1,5 @@
 import {pets,isles,subjects,tiers,boxes,foods,quality,items,limits,counts,xp,bond,stage,day,initial,play,view} from './core.js'
-import {pet,icon,fruit} from './art.js'
+import {pet,icon,fruit} from './art.js?v=103'
 import art from './arena.js'
 const $=s=>document.querySelector(s),app=$('#app'),pop=$('#pop'),toast=$('#toast'),base='https://nltqzuhubqhwtfxwuupr.supabase.co',apikey='sb_publishable_lnFCcbPSjbJg_z6QG-KZUw__n6rnwll',key='islepals_v1',demoKey='isle_guest_v1'
 let actionTimer,offlineCopy=null, s=null,session=JSON.parse(sessionStorage.getItem(key)||'null'),guest=false,today=day(),screen='title',busy=false,topic=0,tier=1,which=0,phase=0,fit=-1,showFood=false,review=null,selected=null,fxTimer,timer,voice=false,context,lastTouch=Date.now(),authMode='login',byMail=false,reminder=false
@@ -80,11 +80,11 @@ function enter(){shut();lastTouch=Date.now();which=0;phase=0;showFood=false;revi
 const center=(html,back='',wide=false)=>'<div class="screen">'+bar(back,screen==='pick'?'logout':'home')+'<div class="center"><section class="panel '+(wide?'widebox':'')+'">'+html+'</section></div></div>'
 function choose(){
  screen='pick'
- app.innerHTML=center('<h2>選擇你的星空夥伴</h2><p>點一下打招呼。每個帳戶只能養一隻，能力和獎勵都相同。</p><div class="pick">'+pets.map((name,i)=>button('pick:'+i,pet(i,phase)+'<b>'+name+'</b><small>'+['拍翼吐雲','搖尾畫星','跳躍留光'][i]+'</small>','choice '+(i===which?'on':''))).join('')+'</div><div class="tabs">'+stages.map((v,i)=>button('phase:'+i,v,'tab '+(phase===i?'on':''))).join('')+'</div><small>預覽成長外觀，領養時由幼年期開始。</small>'+button('confirm','選擇'+pets[which],'btn gold'),'離開',true)
+ app.innerHTML=center('<h2>選擇你的星空夥伴</h2><p>點一下打招呼。每個帳戶只能養一隻，能力和獎勵都相同。</p><div class="pick">'+pets.map((name,i)=>button('pick:'+i,pet(i,phase)+'<b>'+name+'</b><small>'+['拍翼吐雲','搖尾畫星','跳躍留光'][i]+'</small>','choice '+(i===which?'on':''))).join('')+'</div><div class="tabs">'+stages.map((v,i)=>button('phase:'+i,v,'tab '+(phase===i?'on':''))).join('')+'</div><small>預覽成長外觀，領養時由幼年期開始。</small><div class="flex adoptActions">'+galleryButton(which)+button('confirm','選擇'+pets[which],'btn gold')+'</div>','離開',true)
 }
 function home(){
  screen='home';let st=stage(s.xp),base=[0,360,1800][st],limit=[360,1800,1800][st],g=s.active
- app.innerHTML='<div class="home"><header><div class="level"><div class="row"><strong>'+pets[s.pet]+'</strong><span>'+stages[st]+'</span></div>'+meter(st===2?1:(s.xp-base)/(limit-base))+'<div class="row tiny"><span>'+s.xp+(st===2?'':' / '+limit)+' XP</span><span>'+icon('heart')+' '+s.bond+'</span></div></div><div class="tools">'+button('book',guest?'試玩紀錄':'學習冊','pill')+soundBtn()+round('settings','設定','gear')+'</div></header><button class="buddy" data-act="pat" aria-label="摸摸夥伴">'+pet(s.pet,st,s.gear,s.colors)+'<span class="bubble">'+(showFood?'把食物拖到嘴邊，或點一下餵我！':g?'繼續剛才的挑戰吧！':s.xp?'今天一起去哪座島？':'摸摸我，然後一起冒險吧！')+'</span></button>'+(showFood?'<div class="feeding flex">'+foods.map((v,i)=>'<button class="pill" data-act="eat:'+i+'" '+(s.food[i]?'':'disabled')+'>'+fruit(i)+v+' ×'+s.food[i]+'</button>').join('')+'</div>':'')+'<div class="dock">'+button('food',icon('feed')+(showFood?'收起':'餵食'),'pill')+button('wear',icon('wear')+'換裝','pill')+button('map',icon('compass')+(g?'繼續冒險':'去冒險'),'btn gold')+button('bag',icon('bag')+'背包','pill')+'</div></div>'
+ app.innerHTML='<div class="home"><header><div class="level"><div class="row"><strong>'+pets[s.pet]+'</strong><span>'+stages[st]+'</span></div>'+meter(st===2?1:(s.xp-base)/(limit-base))+'<div class="row tiny"><span>'+s.xp+(st===2?'':' / '+limit)+' XP</span><span>'+icon('heart')+' '+s.bond+'</span></div></div><div class="tools">'+button('book',guest?'試玩紀錄':'學習冊','pill')+soundBtn()+round('settings','設定','gear')+'</div></header>'+galleryButton(s.pet)+'<button class="buddy" data-act="pat" aria-label="摸摸夥伴">'+pet(s.pet,st,s.gear,s.colors)+'<span class="bubble">'+(showFood?'把食物拖到嘴邊，或點一下餵我！':g?'繼續剛才的挑戰吧！':s.xp?'今天一起去哪座島？':'摸摸我，然後一起冒險吧！')+'</span></button>'+(showFood?'<div class="feeding flex">'+foods.map((v,i)=>'<button class="pill" data-act="eat:'+i+'" '+(s.food[i]?'':'disabled')+'>'+fruit(i)+v+' ×'+s.food[i]+'</button>').join('')+'</div>':'')+'<div class="dock">'+button('food',icon('feed')+(showFood?'收起':'餵食'),'pill')+button('wear',icon('wear')+'換裝','pill')+button('map',icon('compass')+(g?'繼續冒險':'去冒險'),'btn gold')+button('bag',icon('bag')+'背包','pill')+'</div></div>'
 }
 function animate(kind,msg,i){
  let b=$('.buddy');if(!b)return
@@ -149,6 +149,8 @@ async function act(k,v){
  let i=Number(v)
  if(k==='offline'){offlineCopy=s;shut();s=structuredClone(s);s.active=null;showFood=false;return map()}
  if(k==='resumeOnline'){if(!navigator.onLine)return tell('仍未連線，請稍後再試。');s=offlineCopy;offlineCopy=null;shut();enter();await refresh();return enter()}
+ if(k==='spin'){let el=pop.querySelector('model-viewer');el.autoRotate=!el.autoRotate;pop.querySelector('.spin').textContent=el.autoRotate?'暫停旋轉':'自動旋轉';return}
+ if(k==='models')return gallery(i)
  if(k==='close'){shut();return}
  if(k==='sound'){voice=!voice;sound();document.querySelectorAll('[data-act="sound"]').forEach(b=>b.outerHTML=soundBtn());return}
  if(k==='help')return help()
@@ -229,3 +231,22 @@ async function boot(){
  if(session){await refresh();enter()}
 }
 title();run(boot)
+
+function galleryButton(i){
+ return button('models:'+i,'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 7V17L12 22 2 17V7ZM2 7 12 12 22 7M12 12V22"/></svg>3D 圖鑑','pill gallery')
+}
+const models=["https://d8j0ntlcm91z4.cloudfront.net/user_3JEZj9VFAXM5ksXRLGB7j99068h/hf_20261214_042738_37699475-b619-4d7d-aa3f-a4dbc3239a8e.glb","https://d8j0ntlcm91z4.cloudfront.net/user_3JEZj9VFAXM5ksXRLGB7j99068h/hf_20261214_042725_d74f5fdb-08e3-47a6-8311-7204474fdd3d.glb","https://d8j0ntlcm91z4.cloudfront.net/user_3JEZj9VFAXM5ksXRLGB7j99068h/hf_20261214_042730_f2173195-d79c-4cab-a02d-2cf8ebc7c0e6.glb"]
+function gallery(i){
+ const rotate=!document.body.classList.contains('quiet')&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ modal('<h2>夥伴 3D 圖鑑</h2><div class="turntable tone'+i+'"><model-viewer alt="'+pets[i]+'" loading="eager" camera-controls disable-pan camera-orbit="90deg 82deg 97%" interaction-prompt="none" shadow-intensity="1" exposure="1.1" '+(rotate?'auto-rotate rotation-per-second="22deg"':'')+'></model-viewer><img src="pet'+i+'.png" alt="'+pets[i]+'"></div><div class="caption" role="status">正在載入立體模型…</div><div class="tabs models">'+pets.map((name,j)=>button('models:'+j,name,'tab '+(i===j?'on':''))).join('')+'</div><small>只展示原始造型，切換預覽不會更改領養紀錄。</small>')
+ const viewer=pop.querySelector('model-viewer'),poster=viewer.nextElementSibling,cap=pop.querySelector('.caption')
+ function fail(){
+   poster.hidden=false
+   cap.innerHTML='暫時顯示插畫 · <a href="'+models[i]+'" target="_blank" rel="noopener">下載 3D 模型</a>'
+ }
+ viewer.addEventListener('error',fail)
+ viewer.addEventListener('load',()=>{poster.hidden=true;cap.innerHTML='拖動旋轉，雙指縮放 '+button('spin',rotate?'暫停旋轉':'自動旋轉','spin')})
+ import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js').then(()=>{if(viewer.isConnected)viewer.src=models[i]}).catch(fail)
+}
+pop.addEventListener('close',()=>{if(!pop.open)pop.querySelector('model-viewer')?.remove()})
+

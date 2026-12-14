@@ -19,3 +19,44 @@ h1,h1 span{-webkit-text-stroke-width:.078em;letter-spacing:.005em;font-weight:90
 @media(max-width:700px) and (orientation:landscape){.hero .logo{margin-top:60px}.hero h1{font-size:50px}.hero .trio{bottom:24%;max-height:42%}.hero .start{bottom:4%}}
 @media(prefers-reduced-motion:reduce){.spell{display:none}.head,.pupil{transform:none!important}}.quiet .spell{display:none}.quiet .head,.quiet .pupil{transform:none!important}
 body[aria-busy=true]{cursor:progress}body[aria-busy=true] button{cursor:wait}body[aria-busy=true]::after{position:fixed;z-index:99;bottom:10px;left:50%;translate:-50% 0;background:#153962;color:white;padding:6px 18px;content:"同步中…";border-radius:16px;animation:rise .1s .45s both;pointer-events:none}
+
+.model .bodypet{transform-origin:190px 360px;animation:rest 3.8s ease-in-out infinite}
+@keyframes rest{50%{transform:translateY(-3px)}}
+.lids,.chew{opacity:0}
+.lids{animation:lid 4.8s infinite}
+@keyframes lid{0%,41%,45%,100%{opacity:0}42%,44%{opacity:1}}
+.buddy.pat .lids,.buddy.eat .lids{animation:none;opacity:1}
+.buddy.eat .mouth{animation:none}
+.eat .chew{animation:bite .4s 5}
+@keyframes bite{50%{opacity:1}}
+.petTrail,.shine{animation:shimmer 1.7s ease-in-out alternate infinite}
+@keyframes shimmer{to{opacity:.42;transform:translateY(-9px)}}
+.pat .bodypet,.pose .bodypet,.choice.pat .bodypet{animation:happy .5s alternate 2}
+@keyframes happy{to{transform:translateY(-9px) rotate(4deg)}}
+.home>.gallery{position:absolute;left:clamp(14px,3vw,52px);top:calc(102px + clamp(14px,2.4vw,32px));z-index:5}
+.home .buddy{width:min(86vw,54dvh);min-width:0;bottom:22%}
+.home .bubble{top:-7%}
+.home:has(.feeding) .buddy{bottom:26%;width:min(85vw,50dvh)}
+.adoptActions{margin:15px auto 4px;flex-wrap:wrap}
+.gallery{gap:6px;color:#22548c}
+.pick .choice:nth-child(2):not(.on),.tone1{background:#ffeed5}
+.pick .choice:nth-child(3):not(.on),.tone2{background:#fae7fd}
+.pick .choice.on{box-shadow:0 4px #208561}
+.choice .model{max-height:27dvh;display:block;margin:0 auto 8px}
+.turntable{margin:12px 0;position:relative;isolation:isolate;height:min(44dvh,380px);border-radius:24px;overflow:hidden;background-image:radial-gradient(ellipse at 50% 48%,white,transparent 72%)}
+.tone0{background-color:#c2f6f1}
+.turntable model-viewer,.turntable img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.turntable img{padding:18px;pointer-events:none}
+.caption{font-size:15px;min-height:34px}
+.spin{color:#1755a1;background:#dfedff;padding:6px 10px;border-radius:12px}
+.models .tab{padding:6px 2px;font-size:clamp(13px,3.4vw,16px)}
+@media(max-width:620px){
+.home>.gallery{top:107px;min-height:39px}
+.adoptActions>*{font-size:14px;padding:6px 10px}
+.adoptActions{gap:6px}
+.home .buddy{width:min(88vw,49dvh);bottom:23%}
+.home:has(.feeding) .buddy{width:min(84vw,45dvh)}
+.home .bubble{top:-10%}
+}
+@media(max-height:620px){.home .buddy,.home:has(.feeding) .buddy{width:min(78vw,40dvh);bottom:28%}.home .bubble{display:none}.home>.gallery{top:100px}.home .feeding{bottom:20%}.choice .model{max-height:155px}}
+
