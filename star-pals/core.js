@@ -1,4 +1,4 @@
-export const pets=['雲朵小飛龍','晨曦小狐','月芽探險兔'],isles=['因數森林','倍數礦洞','天空城堡'],subjects=['最大公因數','最小公倍數','綜合應用'],tiers=['入門','標準','挑戰'],boxes=['木箱','星銀箱','極光箱'],foods=['雲莓','星蜜梨','極光果'],quality=['普通','稀有','史詩'],items=['雲朵帽','旅人巾','布背囊','葉光','星環帽','星鈴','星圖筒','星點','極光冠','流光領','雲帆','極光帶'],limits=[3,4,5],counts=[5,5,6],xp=[30,45,60],bond=[2,6,12]
+export const pets=['雲朵小飛龍','晨曦小狐','月芽探險兔'],isles=['因數森林','倍數礦洞','天空城堡'],subjects=['最大公因數','最小公倍數','混合計算'],tiers=['入門','標準','挑戰'],boxes=['木箱','星銀箱','極光箱'],foods=['雲莓','星蜜梨','極光果'],quality=['普通','稀有','史詩'],items=['雲朵帽','旅人巾','布背囊','葉光','星環帽','星鈴','星圖筒','星點','極光冠','流光領','雲帆','極光帶'],limits=[3,4,5],counts=[5,5,6],xp=[30,45,60],bond=[2,6,12]
 export const day=()=>new Date(Date.now()+28800000).toISOString().slice(0,10),stage=x=>x<360?0:x<1800?1:2
 const id=()=>crypto.randomUUID()
 export const initial=()=>({pet:null,xp:0,bond:0,dust:0,owned:[],gear:[null,null,null,null],colors:[],food:[0,0,0],runs:[],claims:{},active:null,rev:0})
@@ -7,37 +7,38 @@ const pick=a=>a[rand(a.length)]
 export function gcd(a,b){while(b)[a,b]=[b,a%b];return a}
 const factors=n=>Array.from({length:n},(_,i)=>i+1).filter(i=>n%i===0)
 function pair(t,d,used){
- let cap=[30,60,100][d],max=[60,100,300][d]
+ let cap=[20,50,99][d],max=[40,90,180][d]
  for(let k=0;k<1000;k++){
  let a=2+rand(cap-1),b=2+rand(cap-1);if(a>b)[a,b]=[b,a]
  let g=gcd(a,b),l=a/g*b
- if(a===b||used.has(a+'-'+b)||t===1&&l>max)continue
- if(t===0&&g===1&&k<35)continue
+ if(a===b||used.has(a+'-'+b)||t===1&&(l>max||l/a>[5,8,12][d]))continue
+ if(t===0&&g===1&&d===0&&k<35)continue
  if(t===1&&g===1&&d>0&&k<12)continue
  if(d&&b<cap*.3&&k<20)continue
  used.add(a+'-'+b);return [a,b,g,l]
  }
  for(let a=2;a<15;a++)if(!used.has(a+'-'+a*2)){used.add(a+'-'+a*2);return [a,a*2,a,a*2]}
 }
+function wording({a,b,skill}){
+ return a+' 和 '+b+' 的'+subjects[skill]+'是多少？'
+}
+function explain(a,b,skill,g,l){
+ const multiples=n=>Array.from({length:l/n},(_,i)=>n*(i+1)).join('、')
+ const hint=skill?'從 '+b+' 開始，逐個列出它的倍數，找出第一個也是 '+a+' 的倍數的數。':'先列出 '+a+' 的所有因數，再圈出同時是 '+b+' 的因數的數，選出最大的一個。'
+ const why=skill?a+' 的倍數有 '+multiples(a)+'……。'+b+' 的倍數有 '+multiples(b)+'……。第一個相同的數是 '+l+'，所以最小公倍數是 '+l+'。':a+' 的因數有 '+factors(a).join('、')+'。'+b+' 的因數有 '+factors(b).join('、')+'。公因數有 '+factors(g).join('、')+'，所以最大公因數是 '+g+'。'
+ return {hint,why}
+}
 export function questions(t,d){
- const used=new Set(),first=rand(2),offset=rand(3)
+ const used=new Set(),first=rand(2)
  return Array.from({length:counts[d]},(_,i)=>{
- let skill=t===2?(first+i)%2:t,[a,b,g,l]=pair(skill,d,used),correct=skill?l:g,m=subjects[skill],v=(i+offset)%3
- let story=skill?[
- '兩盞星燈每 '+a+' 和 '+b+' 分鐘各閃一次。現在一起亮起，最少再過多少分鐘會同時亮起？',
- '兩艘飛船分別每 '+a+' 天和 '+b+' 天到港一次。今天一起抵達，下一次一起到港是幾天後？',
- '雲莓可每盒放 '+a+' 粒，也可每盒放 '+b+' 粒，兩種都剛好裝完。最少有多少粒雲莓？'
- ]:[
- '把 '+a+' 顆星星和 '+b+' 枚寶石平均分給夥伴，每人兩樣都有且剛好分完。最多可分給多少人？',
- '兩條緞帶分別長 '+a+' 和 '+b+' 厘米。剪成同樣長的短段，不留餘料。每段最長多少厘米？',
- '把 '+a+' 個蘋果和 '+b+' 個梨分成一樣的禮包，兩種水果都分完，每包都有兩種。最多分成多少包？']
- let q=t===2?story[v]:[a+' 和 '+b+' 的'+m+'是多少？',skill?'哪個是 '+a+' 和 '+b+' 共同的最小正倍數？':'哪個是能同時整除 '+a+' 和 '+b+' 的最大正整數？',skill?'找出第一個同時出現在 '+a+' 和 '+b+' 的正倍數表中的數。':'列出 '+a+' 和 '+b+' 的所有公因數。最大的是哪一個？'][v]
- let choices=[...new Set([correct,...(skill?[2*l,g,b,a,a+b]:[a,l,...factors(g).reverse(),b]),correct+1,correct+2,correct+3])].slice(0,4)
+ const skill=t===2?(first+i)%2:t,[a,b,g,l]=pair(skill,d,used),correct=skill?l:g
+ const pool=skill?[a,b,a+b,b*2,a*2,l-b,l+b,l-a,2*l]:[...factors(a),...factors(b),g+1,g-1,2,3,4,5]
+ const wrong=[...new Set(pool)].filter(n=>n>0&&n!==correct&&n<=(skill?[60,120,200][d]:b))
+ const choices=[correct]
+ while(choices.length<4&&wrong.length)choices.push(wrong.splice(rand(wrong.length),1)[0])
+ for(let n=1;choices.length<4;n++)if(!choices.includes(n))choices.push(n)
  for(let j=3;j;j--){let k=rand(j+1);[choices[j],choices[k]]=[choices[k],choices[j]]}
- const common=factors(g).join('、'),mult=n=>Array.from({length:Math.min(5,l/n)},(_,j)=>n*(j+1)).join('、')+(l/n>5?'…':'')
- const hint=skill?'分別列出 '+a+' 和 '+b+' 的正倍數，找第一個相同的數。':'先列出 '+a+' 的因數，再找出當中也能整除 '+b+' 的數。'
- const why=skill?'兩數的最小公倍數是 '+l+'。'+a+' × '+(l/a)+' ＝ '+l+'，'+b+' × '+(l/b)+' ＝ '+l+'。'+(l/a<=5?'兩行倍數為 '+mult(a)+' 和 '+mult(b)+'。':'也可以算 '+a+' ÷ '+g+' × '+b+' ＝ '+l+'。'):'兩數的公因數有 '+common+'，當中最大的是 '+g+'。'
- return {id:id(),skill,a,b,q,choices,correct,hint,why,help:false,answer:null}
+ return {id:id(),skill,a,b,q:wording({a,b,skill}),choices,correct,...explain(a,b,skill,g,l),help:false,answer:null}
  })
 }
 export function rarity(d,n){return n<[8000,6000,4000][d]?0:n<[9800,9200,8200][d]?1:2}
@@ -86,5 +87,17 @@ export function view(s){
  return q
  })
  out.runs=out.runs.filter((r,i)=>i<40||r.reward&&!r.reward.seen)
+ // Reword saved games for display only. Keep their original IDs, choices and scoring.
+ for(const r of [out.active,...out.runs]){
+  if(!r)continue
+  for(const q of r.qs){
+   if(q.q===wording(q)&&!q.why?.includes('÷')&&!q.hint?.includes('整除'))continue
+   q.q=wording(q)
+   const g=gcd(q.a,q.b),info=explain(q.a,q.b,q.skill,g,q.a/g*q.b)
+   if('hint' in q)q.hint=info.hint
+   if('why' in q)q.why=info.why
+  }
+ }
  return out
 }
+

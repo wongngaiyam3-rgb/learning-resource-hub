@@ -1,5 +1,5 @@
 import {reach} from './rig.js'
-import {pets,isles,subjects,tiers,boxes,foods,quality,items,limits,counts,xp,bond,stage,day,initial,play,view} from './core.js'
+import {pets,isles,subjects,tiers,boxes,foods,quality,items,limits,counts,xp,bond,stage,day,initial,play,view} from './core.js?v=106'
 import {pet,icon,fruit} from './art.js?v=105'
 import art from './arena.js'
 const $=s=>document.querySelector(s),app=$('#app'),pop=$('#pop'),toast=$('#toast'),base='https://nltqzuhubqhwtfxwuupr.supabase.co',apikey='sb_publishable_lnFCcbPSjbJg_z6QG-KZUw__n6rnwll',key='islepals_v1',demoKey='isle_guest_v1'
@@ -102,7 +102,7 @@ function prepare(t){
  topic=t;let r=s.active
  if(r)return modal('<h2>'+isles[r.t]+'進行中</h2><p>你已完成 '+r.i+' / '+counts[r.d]+' 題。放棄後可改選其他任務。</p>'+button('battle','繼續原來的挑戰','btn gold')+button('abandon','放棄這一局','link'))
  let done=claimed(t)||!!offlineCopy,d=tier
- modal('<h2>'+isles[t]+'</h2><p>'+subjects[t]+'</p><div class="tabs">'+tiers.map((v,i)=>button('tier:'+i,v,'tab '+(tier===i?'on':''))).join('')+'</div><div class="paper">'+tex('通關條件',counts[d]+' 題答對 '+limits[d]+' 題')+tex('時間','不限時')+(done?'<p>本次為練習，不會另發寶箱。</p>':tex('寶箱',boxes[d])+tex('寵物經驗','+'+xp[d]+' XP')+tex('食材及裝飾',(d+1)+' 份食材、1 件裝飾'))+'</div>'+(done?'':'<p class="sub">每個課題每日一箱。首次過關決定獎勵，切換難度也不會再派箱。</p><details><summary>查看抽取機率</summary>普通、稀有、史詩各佔 '+['80%、18%、2%','60%、32%、8%','40%、42%、18%'][d]+'。食材和裝飾分開抽取，裝飾優先給未擁有的款式。</details>')+button('start',done?'再練一次':'開始冒險','btn gold wide'))
+ modal('<h2>'+isles[t]+'</h2><p>小四 · '+(t===2?'混合計算（最大公因數、最小公倍數）':subjects[t])+'</p><div class="tabs">'+tiers.map((v,i)=>button('tier:'+i,v,'tab '+(tier===i?'on':''))).join('')+'</div><div class="paper">'+tex('通關條件',counts[d]+' 題答對 '+limits[d]+' 題')+tex('時間','不限時')+(done?'<p>本次為練習，不會另發寶箱。</p>':tex('寶箱',boxes[d])+tex('寵物經驗','+'+xp[d]+' XP')+tex('食材及裝飾',(d+1)+' 份食材、1 件裝飾'))+'</div>'+(done?'':'<p class="sub">每個課題每日一箱。首次過關決定獎勵，切換難度也不會再派箱。</p><details><summary>查看抽取機率</summary>普通、稀有、史詩各佔 '+['80%、18%、2%','60%、32%、8%','40%、42%、18%'][d]+'。食材和裝飾分開抽取，裝飾優先給未擁有的款式。</details>')+button('start',done?'再練一次':'開始冒險','btn gold wide'))
 }
 function battle(){
  shut();screen='battle'
@@ -139,7 +139,7 @@ function wardrobe(){
  modal('<h2>'+pets[s.pet]+'的衣櫃</h2><div class="wardrobe"><div><div class="fitting">'+pet(s.pet,stage(s.xp),g,s.colors)+'</div><b>'+(i<0?'選一件裝飾試穿':items[i]+' · '+label[i%4])+'</b><p class="sub">'+(i<0?'已擁有 '+s.owned.length+' / 12 件':quality[Math.floor(i/4)]+' · '+(eq?'已裝備':owned?'已擁有':'未取得，可預覽'))+'</p></div><div class="bag">'+items.map((v,j)=>button('fit:'+j,icon(['wear','star','bag','compass'][j%4])+v+'<small>'+(s.gear.includes(j)?'穿戴中':s.owned.includes(j)?'已擁有':'預覽')+'</small>',i===j?'on':'')).join('')+'</div></div>'+(owned?button('equip',eq?'卸下':'穿上','btn gold')+(s.dust>=12&&!s.colors.includes(i)?button('dye','花 12 星砂解鎖粉紅配色','ghost'):''):'')+'<p class="sub">星砂 '+s.dust+' · 收集同品質全套後，重複款會轉成星砂。</p>'+button('home','返回家園','link'),true)
 }
 function help(){
- modal('<h2>冒險指南</h2><div class="record"><p>① 選一位夥伴，牠會一直陪你成長。</p><p>② 點選地圖上的森林、礦洞或城堡。每次答對，夥伴便會出掌拍擊守關者。完成所有題目並達標，便能取得寶箱。</p><p>③ 每個課題每天只有一箱，香港時間零時更新。重玩可以繼續練習。</p><p>④ 用食材餵夥伴，摸摸牠的頭或腳，還可以在衣櫃試穿裝飾。</p><p>⑤ 累積 360 XP 進入少年期，1,800 XP 進入成熟期。不登入也不會扣分。</p></div>'+button('close','知道了','btn gold')+button('privacy','私隱說明','link'))
+ modal('<h2>冒險指南</h2><div class="record"><p>① 選一位夥伴，牠會一直陪你成長。</p><p>② 森林練習最大公因數，礦洞練習最小公倍數，城堡交替練習兩種計算。每次答對，夥伴便會出掌拍擊守關者。完成所有題目並達標，便能取得寶箱。</p><p>③ 每個課題每天只有一箱，香港時間零時更新。重玩可以繼續練習。</p><p>④ 用食材餵夥伴，摸摸牠的頭或腳，還可以在衣櫃試穿裝飾。</p><p>⑤ 累積 360 XP 進入少年期，1,800 XP 進入成熟期。不登入也不會扣分。</p></div>'+button('close','知道了','btn gold')+button('privacy','私隱說明','link'))
 }
 function offlinePrompt(){modal('<h2>網絡暫時中斷</h2><p>已同步的進度會保留。現在可以進行離線練習，練習不會發放寶箱、寫入學習冊或改變原有冒險。</p>'+button('offline','開始離線練習','btn gold')+button('close','取消','link'))}
 function settings(){
@@ -272,4 +272,5 @@ function showcase(id){
  tabs(stages,st,i=>p*3+i)+'<p class="sub">'+[0,360,1800][st]+' XP 開始 · '+(p===s.pet&&st===stage(s.xp)?'目前形態':'預覽形態')+'</p>'+
  button('strike','試招 · '+strikes[p],'btn gold')+'<small>試招不會更改已領養的夥伴或進度。</small>',true)
 }
+
 
