@@ -2,7 +2,7 @@ import {pets,isles,subjects,tiers,boxes,foods,quality,items,limits,counts,xp,bon
 import {pet,icon,fruit} from './art.js'
 import art from './arena.js'
 const $=s=>document.querySelector(s),app=$('#app'),pop=$('#pop'),toast=$('#toast'),base='https://nltqzuhubqhwtfxwuupr.supabase.co',apikey='sb_publishable_lnFCcbPSjbJg_z6QG-KZUw__n6rnwll',key='islepals_v1',demoKey='isle_guest_v1'
-let s=null,session=JSON.parse(sessionStorage.getItem(key)||'null'),guest=false,today=day(),screen='title',busy=false,topic=0,tier=1,which=0,phase=0,fit=-1,showFood=false,review=null,selected=null,fxTimer,timer,voice=false,context,lastTouch=Date.now(),authMode='login',byMail=false,reminder=false
+let actionTimer,offlineCopy=null, s=null,session=JSON.parse(sessionStorage.getItem(key)||'null'),guest=false,today=day(),screen='title',busy=false,topic=0,tier=1,which=0,phase=0,fit=-1,showFood=false,review=null,selected=null,fxTimer,timer,voice=false,context,lastTouch=Date.now(),authMode='login',byMail=false,reminder=false
 const stages=['幼年期','少年期','成熟期'],label=['頭飾','頸飾','背飾','軌跡'],modes=['摸摸頭','碰掌','迎接','合照'],escaped=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),claimed=t=>!!s.claims[today+'/'+t],button=(id,txt,cls='btn')=>'<button type="button" class="'+cls+'" data-act="'+id+'">'+txt+'</button>',round=(id,name,i=id)=>'<button data-act="'+id+'" class="round" aria-label="'+name+'" title="'+name+'">'+icon(i)+'</button>',meter=x=>'<div class="meter"><i style="width:'+Math.min(100,x*100)+'%"></i></div>',tex=(k,v)=>'<div class="row"><span>'+k+'</span><strong>'+v+'</strong></div>'
 function tell(msg){clearTimeout(timer);if(pop.open)pop.append(toast);else document.body.append(toast);toast.textContent=msg;toast.className='show';timer=setTimeout(()=>toast.className='',3800)}
 function shut(){if(pop.contains(toast))document.body.append(toast);pop.close()}
@@ -20,7 +20,7 @@ const soundBtn=()=>round('sound',voice?'關閉聲音':'開啟聲音',voice?'soun
 function bar(name='',back='home'){return '<header>'+(name?button(back,icon('back')+name,'pill'):'<div class="brand">'+icon('compass')+'<span>星空夥伴</span></div>')+'<div class="tools">'+soundBtn()+round('help','玩法說明')+(s?round('settings','帳戶及設定','gear'):button('login',icon('user')+'登入','pill'))+'</div></header>'}
 function title(){
  screen='title';s=null
- app.innerHTML='<div class="hero">'+bar()+'<div class="starfield">'+Array.from({length:19},(_,i)=>'<i style="top:'+((i*53)%61+10)+'%;left:'+((i*71)%95+2)+'%;animation-delay:-'+i*.33+'s;font-size:'+(12+i%3*7)+'px">✦</i>').join('')+'</div><div class="logo"><b class="spark left">✦</b><h1>浮空島<span>數學</span>冒險</h1><b class="spark">✦</b><div class="ribbon"><i>✦</i> 星空夥伴 <i>✦</i></div></div><img class="trio" src="trio.webp" alt="晨曦小狐、雲朵小飛龍和月芽探險兔"><div class="col start">'+button('register',icon('compass')+'開始冒險<b>›</b>','btn gold big')+button('guest',icon('play')+(localStorage.getItem(demoKey)?'繼續試玩':'訪客試玩'),'pill')+'</div></div>'
+ app.innerHTML='<div class="hero">'+bar()+'<div class="starfield" aria-hidden="true">'+Array.from({length:19},(_,i)=>'<i style="top:'+((i*53)%61+10)+'%;left:'+((i*71)%95+2)+'%;animation-delay:-'+i*.33+'s;font-size:'+(12+i%3*7)+'px">✦</i>').join('')+'</div><div class="logo"><b class="spark left">✦</b><h1>浮空島<span>數學</span>冒險</h1><b class="spark">✦</b><div class="ribbon"><i>✦</i> 星空夥伴 <i>✦</i></div></div><img class="trio" src="trio.webp" alt="晨曦小狐、雲朵小飛龍和月芽探險兔"><div class="col start">'+button('register',icon('compass')+'開始冒險<b>›</b>','btn gold big')+button('guest',icon('play')+(localStorage.getItem(demoKey)?'繼續試玩':'訪客試玩'),'pill')+'</div></div>'
 }
 const errors={FORMAT:'帳號需以英文字母開頭，密碼最少 12 個字元，最多 72 位元組。',LIMIT:'嘗試次數太多，請於 10 分鐘後再試。',TAKEN:'無法使用這個帳號，請更改或登入。',LOGIN:'未能核對資料，請檢查帳號、密碼或復原碼。',STALE:'另一台裝置已更新進度。已同步，請確認後再操作。',AUTH:'登入已過期，請重新登入。',SERVER:'暫時未能連接，請稍後再試。'}
 async function request(url,body,extra={}){
@@ -43,10 +43,11 @@ function local(){return JSON.parse(localStorage.getItem(demoKey)||'null')||initi
 function readGuest(){let x=local();s=view(x);today=day()}
 async function change(type,props={}){
  const cmd={type,...props}
+ if(offlineCopy){if(type==='start')cmd.practice=true;if(!['answer','hint','start','leave'].includes(type))throw Error('請先恢復連線。');play(s,cmd);return}
  if(guest){let x=local();if(s.rev!==x.rev)throw Error('STALE');play(x,cmd);x.rev++;localStorage.setItem(demoKey,JSON.stringify(x));readGuest()}
  else update(await cloud('play',{rev:s.rev,op:crypto.randomUUID(),cmd}))
 }
-function exit(){shut();guest=false;sessionStorage.removeItem(key);session=null;showFood=false;review=null;title()}
+function exit(){offlineCopy=null;shut();guest=false;sessionStorage.removeItem(key);session=null;showFood=false;review=null;title()}
 function auth(mode){
  authMode=mode;let reg=mode==='register',rec=mode==='recover',pw=mode==='pw',text=reg?'登記帳戶':rec?'找回帳戶':pw?'設定新密碼':'登入'
  modal('<h2>'+text+'</h2>'+(pw?'':'<div class="tabs">'+button('userMode','自設帳號','tab '+(!byMail?'on':''))+button('mailMode','電郵','tab '+(byMail?'on':''))+'</div>')+'<form id="auth">'+(pw?'':byMail?'<label>電郵<input name="email" required type="email" autocomplete="email" placeholder="name@example.com"></label>':'<label>冒險帳號<input name="name" minlength="4" maxlength="20" required pattern="[a-zA-Z][a-zA-Z0-9_]{3,19}" autocomplete="username" autocapitalize="none" placeholder="英文字母開頭，4–20 個英數字或底線"></label>')+(rec&&!byMail?'<label>復原碼<input name="code" required autocomplete="off"></label>':'')+(rec&&byMail?'':'<label>'+(rec||pw?'新':'')+'密碼<input name="pass" required type="password" minlength="12" autocomplete="'+(mode==='login'?'current-password':'new-password')+'" placeholder="最少 12 個字元"></label>')+(reg?'<p class="sub">請勿使用真名。'+(byMail?'需要完成電郵驗證。':'請保存登記後的復原碼。')+'我們只用帳戶儲存夥伴、道具及學習紀錄。</p><label><input type="checkbox" required> 我已獲家長或老師同意使用。</label>':'')+'<div id="err" class="error" role="alert"></div><button class="btn gold wide">'+(rec&&byMail?'發送重設電郵':text)+'</button></form>'+(pw?'':button(reg?'login':'register',reg?'已有帳戶？登入':'登記新帳戶','link')+(mode==='login'?button('recover','忘記密碼','link'):'')+button('privacy','私隱說明','link')))
@@ -71,7 +72,7 @@ async function submit(form){
  guest=false;update(r);enter()
  if(r.code)modal('<h2>保存你的復原碼</h2><p>忘記密碼時，請用帳號和以下復原碼重設。請交給家長保管，勿告訴其他人。</p><div class="paper token">'+escaped(r.code)+'</div>'+button('continue','我已保存','btn gold'),false,true)
 }
-function enter(){shut();which=0;phase=0;showFood=false;review=null;if(s.pet===null)return choose()
+function enter(){shut();lastTouch=Date.now();which=0;phase=0;showFood=false;review=null;if(s.pet===null)return choose()
  home();let box=s.runs.find(x=>x.reward&&!x.reward.seen)
  if(box)reward(box)
  else if(s.active)modal('<h2>繼續冒險嗎？</h2><p>'+isles[s.active.t]+' · 已完成 '+s.active.i+' 題</p>'+button('battle','繼續挑戰','btn gold')+button('close','稍後再去','link'))
@@ -94,21 +95,22 @@ function animate(kind,msg,i){
 function map(){
  shut();screen='map';review=null;showFood=false
  let n=[0,1,2].filter(claimed).length
- app.innerHTML='<div class="map">'+bar('家園')+isles.map((v,i)=>button('isle:'+i,v+'<small>'+subjects[i]+'</small><em>'+(s.active?.t===i?'繼續挑戰':claimed(i)?'✓ 今日已領':'◆ 今日可得一箱')+'</em>','island i'+i+(claimed(i)?' done':''))).join('')+'<div class="mapfoot"><div class="level">今日寶箱　'+n+' / 3　 ·　香港零時更新</div><div class="flex" style="margin-top:12px">'+button('list','課題清單','pill')+button('book','學習冊','pill')+'</div></div></div>'
+ app.innerHTML='<div class="map">'+bar('家園')+isles.map((v,i)=>button('isle:'+i,v+'<small>'+subjects[i]+'</small><em>'+(s.active?.t===i?'繼續挑戰':offlineCopy?'離線練習':claimed(i)?'✓ 今日已領':'◆ 今日可得一箱')+'</em>','island i'+i+(claimed(i)?' done':''))).join('')+'<div class="mapfoot"><div class="level">今日寶箱　'+n+' / 3　 ·　香港零時更新</div><div class="flex" style="margin-top:12px">'+(offlineCopy?button('resumeOnline','返回原有進度','pill'):button('list','課題清單','pill'))+button('book','學習冊','pill')+'</div></div></div>'
 }
 function prepare(t){
  topic=t;let r=s.active
  if(r)return modal('<h2>'+isles[r.t]+'進行中</h2><p>你已完成 '+r.i+' / '+counts[r.d]+' 題。放棄後可改選其他任務。</p>'+button('battle','繼續原來的挑戰','btn gold')+button('abandon','放棄這一局','link'))
- let done=claimed(t),d=tier
- modal('<h2>'+isles[t]+'</h2><p>'+subjects[t]+'</p><div class="tabs">'+tiers.map((v,i)=>button('tier:'+i,v,'tab '+(tier===i?'on':''))).join('')+'</div><div class="paper">'+tex('通關條件',counts[d]+' 題答對 '+limits[d]+' 題')+tex('時間','不限時')+(done?'<p>今天已取得寶箱，仍可繼續練習。</p>':tex('寶箱',boxes[d])+tex('寵物經驗','+'+xp[d]+' XP')+tex('食材及裝飾',(d+1)+' 份食材、1 件裝飾'))+'</div>'+(done?'':'<p class="sub">每個課題每日一箱。首次過關決定獎勵，切換難度也不會再派箱。</p><details><summary>查看抽取機率</summary>普通、稀有、史詩各佔 '+['80%、18%、2%','60%、32%、8%','40%、42%、18%'][d]+'。食材和裝飾分開抽取，裝飾優先給未擁有的款式。</details>')+button('start',done?'再練一次':'開始冒險','btn gold wide'))
+ let done=claimed(t)||!!offlineCopy,d=tier
+ modal('<h2>'+isles[t]+'</h2><p>'+subjects[t]+'</p><div class="tabs">'+tiers.map((v,i)=>button('tier:'+i,v,'tab '+(tier===i?'on':''))).join('')+'</div><div class="paper">'+tex('通關條件',counts[d]+' 題答對 '+limits[d]+' 題')+tex('時間','不限時')+(done?'<p>本次為練習，不會另發寶箱。</p>':tex('寶箱',boxes[d])+tex('寵物經驗','+'+xp[d]+' XP')+tex('食材及裝飾',(d+1)+' 份食材、1 件裝飾'))+'</div>'+(done?'':'<p class="sub">每個課題每日一箱。首次過關決定獎勵，切換難度也不會再派箱。</p><details><summary>查看抽取機率</summary>普通、稀有、史詩各佔 '+['80%、18%、2%','60%、32%、8%','40%、42%、18%'][d]+'。食材和裝飾分開抽取，裝飾優先給未擁有的款式。</details>')+button('start',done?'再練一次':'開始冒險','btn gold wide'))
 }
 function battle(){
  shut();screen='battle'
  let r=s.active||s.runs[0],q=review||r.qs[r.i],ok=review&&q.answer===q.correct,
  j=review?r.i:r.i+1,st=stage(s.xp)
  const msg=review?(ok?['答對了！','好厲害！','做得好！','真細心！','漂亮！','繼續加油！','太棒了！']:['再想一想','一起看看','差一點！','不要放棄','慢慢來','下次再試','繼續努力'])[j%7]:''
- const detail=review?'<div class="note"><b>'+(ok?'答對了！':'正確答案是 '+q.correct+'。')+'</b> '+q.why+'</div>'+button('next',s.active?'下一題':'查看結果','btn gold wide'):q.help?'<div class="note">'+q.hint+'</div>':button('hint','給我提示','ghost')
- app.innerHTML='<div class="screen">'+bar('暫停')+'<div class="center"><section class="panel quest"><div class="row" style="margin:0 3px 10px"><span>'+isles[r.t]+' · '+tiers[r.d]+(r.practice?'練習':'')+'</span><span class="badge">第 '+j+' / '+counts[r.d]+' 題</span></div><div class="fight" style="background-image:url('+art['higgs-arena'+r.t]+')"><img alt="'+pets[s.pet]+'" src="'+art[['dragon','fox','rabbit'][s.pet]]+'"><img alt="守關者" src="'+art[['slime','golem','aurora'][r.t]]+'">'+(msg?'<div class="fx">'+msg+'</div>':'')+'</div><div class="row tiny"><span>答對 '+r.score+' 題</span><span>距通關還差 '+Math.max(0,limits[r.d]-r.score)+' 題</span></div><h2 class="question">'+q.q+'</h2><div class="answers">'+q.choices.map((v,i)=>'<button class="answer '+(review?(v===q.correct?'good':v===q.answer?'bad':''):'')+'" data-act="answer:'+v+'" '+(review?'disabled':'')+'><i>'+'ABCD'[i]+'</i>'+v+'</button>').join('')+'</div>'+detail+'</section></div></div>'
+ const extra=!review&&r.i>=2&&r.qs.slice(r.i-2,r.i).every(a=>a.answer!==a.correct)?'<p class="sub">一起想一想。可先用下面的提示，把數字逐個列出來。</p>':''
+ const detail=review?'<div class="note"><b>'+(ok?'答對了！':'正確答案是 '+q.correct+'。')+'</b> '+q.why+'</div>'+button('next',s.active?'下一題':'查看結果','btn gold wide'):q.help?'<div class="note">'+q.hint+'</div>':extra+button('hint','給我提示','ghost')
+ app.innerHTML='<div class="screen">'+bar('暫停')+'<div class="center"><section class="panel quest"><div class="row" style="margin:0 3px 10px"><span>'+isles[r.t]+' · '+tiers[r.d]+(r.practice?'練習':'')+'</span><span class="badge">第 '+j+' / '+counts[r.d]+' 題</span></div><div class="fight '+(review?(ok?'cast':'think'):'')+'" style="background-image:url('+art['higgs-arena'+r.t]+')"><img alt="'+pets[s.pet]+'" src="'+art[['dragon','fox','rabbit'][s.pet]]+'"><img alt="守關者" src="'+art[['slime','golem','aurora'][r.t]]+'">'+(ok?'<span class="spell">'+icon('star')+'</span>':'')+(msg?'<div class="fx">'+msg+'</div>':'')+'</div><div class="row tiny"><span>答對 '+r.score+' 題</span><span>距通關還差 '+Math.max(0,limits[r.d]-r.score)+' 題</span></div><h2 class="question">'+q.q+'</h2><div class="answers">'+q.choices.map((v,i)=>'<button class="answer '+(review?(v===q.correct?'good':v===q.answer?'bad':''):'')+'" data-act="answer:'+v+'" '+(review?'disabled':'')+'><i>'+'ABCD'[i]+'</i>'+v+'</button>').join('')+'</div>'+detail+'</section></div></div>'
 }
 function result(){
  review=null;let r=s.runs[0];screen='result'
@@ -138,19 +140,22 @@ function wardrobe(){
 function help(){
  modal('<h2>冒險指南</h2><div class="record"><p>① 選一位夥伴，牠會一直陪你成長。</p><p>② 點選地圖上的森林、礦洞或城堡。完成所有題目並達標，便能取得寶箱。</p><p>③ 每個課題每天只有一箱，香港時間零時更新。重玩可以繼續練習。</p><p>④ 用食材餵夥伴，摸摸牠的頭或腳，還可以在衣櫃試穿裝飾。</p><p>⑤ 累積 360 XP 進入少年期，1,800 XP 進入成熟期。不登入也不會扣分。</p></div>'+button('close','知道了','btn gold')+button('privacy','私隱說明','link'))
 }
+function offlinePrompt(){modal('<h2>網絡暫時中斷</h2><p>已同步的進度會保留。現在可以進行離線練習，練習不會發放寶箱、寫入學習冊或改變原有冒險。</p>'+button('offline','開始離線練習','btn gold')+button('close','取消','link'))}
 function settings(){
  modal('<h2>帳戶及設定</h2><p>'+(guest?'訪客進度只儲存在本機，不會轉移到正式帳戶。':'個人帳戶 · 進度儲存在雲端')+'</p><div class="list">'+button('sync','重新同步進度','ghost')+button('motion',document.body.classList.contains('quiet')?'恢復動態':'減少動態','ghost')+button('help','玩法及成長說明','ghost')+button('privacy','私隱說明','ghost')+(guest?button('clear','清除本機試玩紀錄','ghost'):'')+'</div>'+button('logout',guest?'返回標題':'登出','btn gold'))
 }
-async function refresh(){if(guest)readGuest();else update(await cloud('read'))}
+async function refresh(){if(offlineCopy)return;if(guest)readGuest();else update(await cloud('read'))}
 async function act(k,v){
  let i=Number(v)
+ if(k==='offline'){offlineCopy=s;shut();s=structuredClone(s);s.active=null;showFood=false;return map()}
+ if(k==='resumeOnline'){if(!navigator.onLine)return tell('仍未連線，請稍後再試。');s=offlineCopy;offlineCopy=null;shut();enter();await refresh();return enter()}
  if(k==='close'){shut();return}
  if(k==='sound'){voice=!voice;sound();document.querySelectorAll('[data-act="sound"]').forEach(b=>b.outerHTML=soundBtn());return}
  if(k==='help')return help()
  if(k==='privacy')return modal('<h2>私隱說明</h2><div class="record"><p>本遊戲用帳號識別你的夥伴，保存學習紀錄、作答時間、寶物及進度。請勿使用真名或填寫學號。自設帳號毋須電郵。</p><p>正式帳戶資料由 Supabase 處理，供本人學習、帳戶復原及營運支援。最近紀錄可在學習冊查看。沒有公開排名或聊天。</p><p>如要查閱、更正或刪除帳戶資料，請向提供遊戲的老師或營運者提出。用共用裝置時，完成後請登出。訪客可在設定清除本機紀錄。</p></div>'+button('close','知道了'))
  if(['register','login','recover'].includes(k))return auth(k)
  if(k==='userMode'||k==='mailMode'){byMail=k==='mailMode';return auth(authMode)}
- if(k==='guest'){guest=true;readGuest();enter();return tell('訪客試玩 · 進度只留在此瀏覽器')}
+ if(k==='guest'){session=null;sessionStorage.removeItem(key);guest=true;readGuest();enter();return tell('訪客試玩 · 進度只留在此瀏覽器')}
  if(k==='continue'){enter();return}
  if(k==='logout'){if(session){if(session.emailToken)fetch(base+'/auth/v1/logout',{method:'POST',headers:{apikey,Authorization:'Bearer '+session.emailToken}}).catch(()=>{});else cloud('logout').catch(()=>{})}return exit()}
  if(k==='clear')return modal('<h2>清除試玩進度？</h2><p>本機訪客的所有紀錄都會消失，無法復原。</p>'+button('erase','確定清除')+button('close','取消','link'))
@@ -161,9 +166,9 @@ async function act(k,v){
  if(k==='pick'||k==='phase'){if(k==='pick')which=i;else phase=i;choose();$('.choice.on').classList.add('pat');return}
  if(k==='confirm')return modal('<h2>領養'+pets[which]+'？</h2><div class="fitting">'+pet(which)+'</div><p>確定後，只能陪伴這一隻夥伴，不能更換。</p>'+button('adopt','確認領養','btn gold wide')+button('close','再想一想','link'))
  if(k==='adopt'){await change('adopt',{pet:which});shut();home();sound([523,659,784]);return}
- if(k==='home'){showFood=false;shut();home();return}
- if(k==='pat'){let b=$('.buddy'),st=s.bond>=100?3:s.bond>=40?2:s.bond>=10?1:0;animate(selected==='feet'?'jump':'pat',selected==='feet'?'一起跳起來！':['好舒服啊！','來碰掌吧！','歡迎回家！','一起擺姿勢！'][st]);selected=null;return}
- if(k==='map'){await refresh();return map()}
+ if(offlineCopy&&['home','book','settings'].includes(k))return modal('<h2>離線練習</h2><p>請重新連線，以返回雲端進度。</p>'+button('resumeOnline','返回原有進度')+button('close','繼續練習','link'));if(k==='home'){showFood=false;shut();home();return}
+ if(k==='pat'){if($('.buddy.eat'))return;let b=$('.buddy'),st=s.bond>=100?3:s.bond>=40?2:s.bond>=10?1:0;animate(selected==='feet'?'jump':['pat','wavehi','greet','pose'][st],selected==='feet'?'一起跳起來！':['好舒服啊！','來碰掌吧！','歡迎回家！','一起擺姿勢！'][st]);selected=null;return}
+ if(k==='map'){if(!navigator.onLine&&!guest&&!offlineCopy)return offlinePrompt();await refresh();return map()}
  if(k==='list')return modal('<h2>選擇課題</h2><div class="list">'+subjects.map((n,j)=>button('isle:'+j,n+' · '+(claimed(j)?'已領':'可取一箱'),'ghost')).join('')+'</div>')
  if(k==='isle')return prepare(i)
  if(k==='tier'){tier=i;return prepare(topic)}
@@ -187,7 +192,7 @@ async function act(k,v){
 async function run(fn){
  if(busy)return;busy=true;document.body.setAttribute('aria-busy','true')
  try{await fn()}catch(e){
- let m=e.message
+ let m=e.message;if(!navigator.onLine&&s&&!guest&&!offlineCopy&&s.pet!==null)return offlinePrompt()
  if(m==='AUTH')exit()
  if(m==='STALE'){try{await refresh();enter()}catch{}}
  let msg=errors[m]||(/^[\u4e00-\u9fff]/.test(m)?m:'未能連線或驗證失敗，請檢查網絡及資料再試。')
@@ -202,8 +207,9 @@ document.addEventListener('click',e=>{
  if(k==='pat'&&e.detail){let r=el.getBoundingClientRect();selected=e.clientY>r.top+r.height*.73?'feet':'head'}
  run(()=>act(k,v))
 })
-document.addEventListener('pointerdown',e=>{lastTouch=Date.now();let el=e.target.closest('[data-act^="eat:"]');if(!el||el.disabled)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,k:el.dataset.act.split(':')[1],el};el.setPointerCapture(e.pointerId)})
+document.addEventListener('pointerdown',e=>{lastTouch=Date.now();reminder=false;let el=e.target.closest('[data-act^="eat:"]');if(!el||el.disabled)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,k:el.dataset.act.split(':')[1],el};el.setPointerCapture(e.pointerId)})
 document.addEventListener('keydown',()=>lastTouch=Date.now())
+document.addEventListener('pointerout',e=>{if(!e.relatedTarget){let b=$('.buddy');if(b){for(const x of ['--x','--y','--r'])b.style.removeProperty(x)}}})
 document.addEventListener('pointermove',e=>{
  let b=$('.buddy');if(!b)return
  let r=b.getBoundingClientRect(),x=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1)),y=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1))
@@ -215,7 +221,7 @@ document.addEventListener('pointermove',e=>{
 })
 function endDrag(e){let a=drag;drag=null;if(!a?.node)return;a.node.remove();suppress=Date.now()+350;let r=$('.buddy .mouth')?.getBoundingClientRect();if(e.type==='pointerup'&&r&&Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<Math.max(50,r.width*1.6))run(()=>act('eat',a.k));else tell('可把食材拖到嘴巴，或直接點選。')}
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag)
-setInterval(()=>{if(!s)return;if(!guest&&Date.now()-lastTouch>1200000){exit();tell('閒置時間已達 20 分鐘，請重新登入。');return}if(today!==day()&&!busy&&!pop.open&&['home','map'].includes(screen))run(async()=>{await refresh();screen==='map'?map():home()})},15000)
+setInterval(()=>{if(!s||busy)return;if(!guest&&Date.now()-lastTouch>1080000&&!reminder){reminder=true;tell('兩分鐘後將自動登出。請點一下畫面繼續。')}if(!guest&&Date.now()-lastTouch>1200000){exit();tell('閒置時間已達 20 分鐘，請重新登入。');return}if(today!==day()&&!busy&&!pop.open&&['home','map'].includes(screen))run(async()=>{await refresh();screen==='map'?map():home()})},15000)
 window.addEventListener('storage',e=>{if(guest&&e.key===demoKey&&!busy){readGuest();enter()}})
 async function boot(){
  const q=new URLSearchParams(location.hash.slice(1))
