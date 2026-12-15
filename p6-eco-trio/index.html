@@ -72,17 +72,17 @@ function next(){if(phase!='show'||performance.now()<ready)return;window.scrollTo
 phase='end';$('reset').hidden=true
 app.innerHTML=`<h1>比賽結果</h1><p>完成 25 題 ・ 得分相同可並列</p><div class="grid">${[...arr].sort((a,b)=>scores[b]-scores[a]).map(i=>card(i,`第 ${1+scores.filter(s=>s>scores[i]).length} 名${head(i)}${names[i]}<h2 class="total">${score(i)}</h2>答對 ${historyRows.filter(row=>row[i]?.pts).length} / 25`)).join('')}</div><p><button class="go" onclick="home()">再玩一次</button> <button onclick="csv()">匯出成績 CSV</button></p><h2>逐題重溫</h2>${bank.map((q,j)=>`<details><summary>${j+1}. ${q[0]}</summary><p>答案　${q[1]}<br>${q[5]}</p>${arr.map(i=>names[i]+'　'+(q[historyRows[j][i]?.v]||'逾時')).join('<br>')}</details>`).join('')}`}
 function csv(){let rows=[['題號','課題','題目','答案','角色','選擇','用時（秒）','得分','總分']];historyRows.forEach((row,j)=>row.forEach((p,i)=>rows.push([j+1,topic(j),bank[j][0],bank[j][1],names[i],bank[j][p?.v]||'逾時',p?p.t.toFixed(3):limit,p?.pts||0,scores[i]])));let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}));a.download='生態三人賽.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-function showTest(){
+function showTest(pressed=false){
  if(phase!=='home')return
  const active=new Set(held.values())
  arr.forEach(i=>{const pad=$('pad'+i);pad.classList.toggle('down',active.has(i));pad.textContent=active.has(i)?'✓ 已按住':'按住測試'})
- if(active.size)$('test').textContent=active.size===3?'✓ 測試成功！三組可同時作答。':'同時收到 '+active.size+' / 3 組，請三人一起按住。'
+ if(pressed&&active.size)$('test').textContent=active.size===3?'✓ 測試成功！三組可同時作答。':'同時收到 '+active.size+' / 3 組，請三人一起按住。'
 }
 function release(id){if(held.delete(id))showTest()}
 function press(target,id,stamp){
  const b=target.closest('.ans,.pad');if(!b)return
  const i=+b.dataset.i
- if(phase==='home'&&b.classList.contains('pad')){held.set(id,i);showTest()}
+ if(phase==='home'&&b.classList.contains('pad')){held.set(id,i);showTest(true)}
  else if(phase==='play'&&b.dataset.j!==undefined)pick(i,+b.dataset.j,stamp)
 }
 app.onpointerdown=e=>{
@@ -105,7 +105,7 @@ document.onkeyup=e=>release(e.code)
 document.onkeydown=e=>{
  if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||$('ask').open||!/^Key[A-Z]$/.test(e.code))return
  keys.forEach((k,i)=>{const j=k.indexOf(e.code.slice(3));if(j<0)return
- if(phase==='home'){held.set(e.code,i);showTest()}else pick(i,j,e.timeStamp)})
+ if(phase==='home'){held.set(e.code,i);showTest(true)}else pick(i,j,e.timeStamp)})
 }
 $('reset').onclick=()=>$('ask').showModal();$('full').hidden=!document.fullscreenEnabled;$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();document.onfullscreenchange=()=>$('full').textContent=document.fullscreenElement?'退出全螢幕':'全螢幕';home()
 </script></html>
