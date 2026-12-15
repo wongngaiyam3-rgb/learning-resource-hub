@@ -4,9 +4,9 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const opts=a=>a.map(x=>'<option>'+esc(x)+'</option>').join('')
 const classes=['4A','4B','4C'],topics=[0,1,2],pct=(a,b)=>b?Math.round(a/b*100)+'%':'—'
 const date=ms=>new Date(ms+28800000).toISOString().slice(0,10),time=ms=>new Date(ms+28800000).toISOString().slice(5,16).replace('T',' ')
-const tags=['未開始','進行中','未過關','已過關','未登記'],tag=i=>'<span class="tag '+(['','active','fail','pass',''][i])+'">'+tags[i]+'</span>'
+const tags=['未開始','進行中','未過關','已過關','未開通'],tag=i=>'<span class="tag '+(['','active','fail','pass',''][i])+'">'+tags[i]+'</span>'
 let data=[],rows=[],token=sessionStorage.getItem(key),idle,loading=false,demo=false
-const err={AUTH:'登入已過期，請重新登入。',INVITE:'啟用碼不正確或已使用。',DENIED:'此帳戶沒有教師權限。',TAKEN:'請選用另一個未登記的帳戶。',LIMIT:'嘗試次數過多，請稍後再試。',FORMAT:'請檢查帳戶和密碼格式。',LOGIN:'請檢查帳戶、密碼或復原碼。'}
+const err={CLASS:'請選擇有效班別及學號。',CONFLICT:'此學號有重複紀錄，請先為其中一個舊帳戶編配正確的學號。',OCCUPIED:'所選學號已有學生紀錄，請重新核對。',MISSING:'找不到此學生紀錄。',ROSTER:'名冊已更新，請關閉視窗並更新紀錄。',AUTH:'登入已過期，請重新登入。',INVITE:'啟用碼不正確或已使用。',DENIED:'此帳戶沒有教師權限。',TAKEN:'請選用另一個未登記的帳戶。',LIMIT:'嘗試次數過多，請稍後再試。',FORMAT:'請檢查帳戶和密碼格式。',LOGIN:'請檢查帳戶、密碼或復原碼。'}
 async function api(action,fields={}){
  const res=await fetch('https://nltqzuhubqhwtfxwuupr.supabase.co'+'/functions/v1/star-pals',{method:'POST',headers:{apikey:'sb_publishable_lnFCcbPSjbJg_z6QG-KZUw__n6rnwll','Content-Type':'application/json'},body:JSON.stringify({action,token,...fields}),signal:AbortSignal.timeout(20000)})
  const x=await res.json()
@@ -48,6 +48,7 @@ function gate(mode='login'){
  }catch(ex){form.querySelector('#err').textContent=err[ex.message]||'暫時無法連線，請稍後再試。';btn.disabled=false}
  }
 }
+dialog.oncancel=e=>{if($('#dismiss')?.disabled)e.preventDefault()}
 function logout(){
  if(token)api('logout').catch(()=>{})
  demo=false;token=null;sessionStorage.removeItem(key);clearTimeout(idle);data=[];rows=[];dialog.close();dialog.innerHTML='';$('#tools').innerHTML='';$('#message').textContent='';gate()
@@ -57,7 +58,7 @@ for(const e of ['keydown','pointerdown','wheel'])document.addEventListener(e,tou
 function init(){
  touch();$('#message').textContent=''
  $('#tools').innerHTML='<button id="out">登出</button>';$('#out').onclick=logout
- root.innerHTML='<div class="row"><h1>班級學習概覽</h1><section><small id="update"></small><button id="reload">更新紀錄</button><button class="primary" id="csv" disabled>匯出 CSV</button></section></div><article class="filters"><label>班別<select id="room">'+opts(['全部班別',...classes,'未編班'])+'</select></label><label>日期<select id="period">'+opts(['今天','近 7 天','近 30 天','全部日期','自訂日期'])+'</select></label><label>由<input type="date" id="from"></label><label>至<input type="date" id="to"></label><label>課題<select id="topic">'+opts(['全部課題',...subjects])+'</select></label><label>難度<select id="level">'+opts(['全部難度',...tiers])+'</select></label><label>模式<select id="mode">'+opts(['所有回合','正式挑戰','練習'])+'</select></label></article><div id="metrics"></div><article><h2>學生進度</h2><section class="filters"><label>搜尋學生<input type="search" id="find" placeholder="帳戶或學號"></label><label>跟進項目<select id="status">'+opts(['全部學生','未完成所有課題','答對率低於 60%','有使用提示','重複學號',...tags])+'</select></label><label>排序<select id="sort">'+opts(['班別及學號','答對率由低至高','錯題最多','最近作答'])+'</select></label><small id="size"></small></section><p class="note">點選學號查看逐題紀錄。學號由學生自報，重複時請核對帳戶。名冊預設每班 25 人。</p><div id="list" class="scroll"></div></article><p class="note">香港時間。答對率只計已交卷回合，重試會分開計算。進行中顯示最近作答或開始時間所在日期，離開並放棄的回合不會保存。訪客試玩不計入。</p>'
+ root.innerHTML='<div class="row"><h1>班級學習概覽</h1><section><small id="update"></small><button id="reload">更新紀錄</button><button class="primary" id="csv" disabled>匯出 CSV</button></section></div><article class="filters"><label>班別<select id="room">'+opts(['全部班別',...classes,'未編班'])+'</select></label><label>日期<select id="period">'+opts(['今天','近 7 天','近 30 天','全部日期','自訂日期'])+'</select></label><label>由<input type="date" id="from"></label><label>至<input type="date" id="to"></label><label>課題<select id="topic">'+opts(['全部課題',...subjects])+'</select></label><label>難度<select id="level">'+opts(['全部難度',...tiers])+'</select></label><label>模式<select id="mode">'+opts(['所有回合','正式挑戰','練習'])+'</select></label></article><div id="metrics"></div><article><h2>學生進度</h2><section class="filters"><label>搜尋學生<input type="search" id="find" placeholder="帳戶或學號"></label><label>跟進項目<select id="status">'+opts(['全部學生','未完成所有課題','答對率低於 60%','有使用提示','重複學號',...tags])+'</select></label><label>排序<select id="sort">'+opts(['班別及學號','答對率由低至高','錯題最多','最近作答'])+'</select></label><small id="size"></small></section><p class="note">點選學號查看逐題紀錄、開通登入或重設密碼。名冊預設每班 25 人。</p><div id="list" class="scroll"></div></article><p class="note">香港時間。答對率只計已交卷回合，重試會分開計算。進行中顯示最近作答或開始時間所在日期，離開並放棄的回合不會保存。訪客試玩不計入。</p>'
  if(demo){$('#out').textContent='離開示範';$('#reload').hidden=true}
  $('#reload').onclick=refresh;$('#csv').onclick=csv
  $('#period').onchange=period
@@ -104,7 +105,7 @@ function render(){
  return {...u,runs,a,states,last,done:states.every(x=>x===3),duplicate:u.seat&&list.filter(v=>v.room===u.room&&v.seat===u.seat).length>1,...stats(runs)}
  })
  const pupils=people.filter(u=>u.name),all=pupils.flatMap(u=>u.runs),total=stats(all),done=pupils.filter(u=>u.done).length
- $('#metrics').innerHTML='<div class="stats">'+card('已登記帳戶',pupils.length,'未登記座號 '+(list.length-pupils.length))+card('全部所選課題已過關',done+' / '+pupils.length,'未開始 '+pupils.filter(u=>!u.runs.length&&!u.a).length+' 人')+card('全班答對率',total.rate,'答對 '+total.ok+' / '+total.n+' 題')+card('已交卷回合',all.length,'過關 '+total.pass+' 次 · 提示 '+total.help+' 題')+'</div><div class="topics">'+ts.map((t,i)=>{
+ $('#metrics').innerHTML='<div class="stats">'+card('已開通學生',pupils.length,'未開通座號 '+(list.length-pupils.length))+card('全部所選課題已過關',done+' / '+pupils.length,'未開始 '+pupils.filter(u=>!u.runs.length&&!u.a).length+' 人')+card('全班答對率',total.rate,'答對 '+total.ok+' / '+total.n+' 題')+card('已交卷回合',all.length,'過關 '+total.pass+' 次 · 提示 '+total.help+' 題')+'</div><div class="topics">'+ts.map((t,i)=>{
  const rr=all.filter(r=>r.t===t),s=stats(rr),num=pupils.filter(u=>u.states[i]===3).length
  return '<div class="box"><strong>'+subjects[t]+'</strong>　'+num+' 人過關'+progress(num,pupils.length)+'答對率 '+s.rate+' · '+s.wrong+' 題答錯<br><small>已交卷未過關 '+pupils.filter(u=>u.states[i]===2).length+' 人 · 進行中 '+pupils.filter(u=>u.a?.t===t).length+' 人</small></div>'
  }).join('')+'</div>'+trend(all)
@@ -113,7 +114,7 @@ function render(){
  const sort=idx('sort')
  rows.sort((a,b)=>(sort===1?((a.n?a.ok/a.n:2)-(b.n?b.ok/b.n:2)):sort===2?b.wrong-a.wrong:sort===3?b.last-a.last:0)||(a.room||'Z').localeCompare(b.room||'Z')||a.seat-b.seat)
  $('#size').textContent='顯示 '+rows.length+' 列';$('#csv').disabled=!rows.length
- $('#list').innerHTML=lo&&hi&&lo>hi?'開始日期不能遲於結束日期。':!rows.length?'沒有符合條件的學生。':table(['學生',...ts.map(t=>subjects[t]),'過關／交卷','答對／總題','答對率','提示題數','平均每題','最近作答或開始'],rows.map((u,i)=>'<tr><td>'+(u.name?'<button class="plain" data-id="'+i+'">'+(u.room?u.room+' · '+u.seat+' 號':'未編班')+' ›</button><br><small>'+esc(u.name)+'</small>'+(u.duplicate?' <span class="tag fail">重複</span>':''):u.room+' · '+u.seat+' 號')+'</td>'+u.states.map((v,j)=>'<td>'+tag(v)+(u.a?.t===ts[j]?'<br><small>作答中 '+u.a.i+'/'+counts[u.a.d]+'</small>':'')+'</td>').join('')+(u.name?'<td>'+u.pass+' / '+u.runs.length+'</td><td>'+u.ok+' / '+u.n+'</td><td><b class="tag '+(u.n?u.ok/u.n<.6?'fail':'pass':'')+'">'+u.rate+'</b></td><td>'+u.help+'</td><td>'+u.avg+'</td><td>'+(u.last?time(u.last):'—')+'</td>':'<td colspan="6">—</td>')+'</tr>').join(''))
+ $('#list').innerHTML=lo&&hi&&lo>hi?'開始日期不能遲於結束日期。':!rows.length?'沒有符合條件的學生。':table(['學生',...ts.map(t=>subjects[t]),'過關／交卷','答對／總題','答對率','提示題數','平均每題','最近作答或開始'],rows.map((u,i)=>'<tr><td>'+(u.name?'<button class="plain" data-id="'+i+'">'+(u.room?u.room+' · '+u.seat+' 號':'未編班')+' ›</button>'+(u.name.startsWith('seat_')?'':'<br><small>'+esc(u.name)+'</small>')+(u.duplicate?' <span class="tag fail">重複</span>':''):(!demo?'<button class="plain" data-id="'+i+'">'+u.room+' · '+u.seat+' 號 ›</button>':u.room+' · '+u.seat+' 號'))+'</td>'+u.states.map((v,j)=>'<td>'+tag(v)+(u.a?.t===ts[j]?'<br><small>作答中 '+u.a.i+'/'+counts[u.a.d]+'</small>':'')+'</td>').join('')+(u.name?'<td>'+u.pass+' / '+u.runs.length+'</td><td>'+u.ok+' / '+u.n+'</td><td><b class="tag '+(u.n?u.ok/u.n<.6?'fail':'pass':'')+'">'+u.rate+'</b></td><td>'+u.help+'</td><td>'+u.avg+'</td><td>'+(u.last?time(u.last):'—')+'</td>':'<td colspan="6">—</td>')+'</tr>').join(''))
  $('#list').onclick=e=>{let b=e.target.closest('[data-id]');if(b)detail(rows[b.dataset.id])}
 }
 function trend(runs){
@@ -122,10 +123,11 @@ function trend(runs){
  return '<article><h2>每日答對率 <small>最近 '+dates.length+' 個有交卷的日子</small></h2><div class="chart">'+dates.map(d=>{const s=stats(runs.filter(r=>r.date===d));return '<div>'+s.rate+'<i style="height:'+Math.round(85*s.ok/s.n)+'px"></i>'+d.slice(5)+'<br>'+s.n+' 題</div>'}).join('')+'</div></article>'
 }
 function detail(u){
- dialog.innerHTML='<div class="row sticky"><h2>'+(u.room?u.room+' · '+u.seat+' 號':'未編班')+'　'+esc(u.name)+'</h2><button id="dismiss">關閉</button></div><p>已交卷 '+u.runs.length+' 回合　過關 '+u.pass+' 次　答對 '+u.ok+'/'+u.n+'　提示 '+u.help+' 題</p>'+(u.a?'<p class="warn">進行中 · '+subjects[u.a.t]+' · '+tiers[u.a.d]+'　已答 '+u.a.i+'/'+counts[u.a.d]+'，答對 '+u.a.score+' 題</p>':'')+
+ dialog.innerHTML='<div class="row sticky"><h2>'+(u.room?u.room+' · '+u.seat+' 號':'未編班')+(u.name&&!u.name.startsWith('seat_')?'　'+esc(u.name):'')+'</h2><button id="dismiss">關閉</button></div><div id="seatControl"></div><p>已交卷 '+u.runs.length+' 回合　過關 '+u.pass+' 次　答對 '+u.ok+'/'+u.n+'　提示 '+u.help+' 題</p>'+(u.a?'<p class="warn">進行中 · '+subjects[u.a.t]+' · '+tiers[u.a.d]+'　已答 '+u.a.i+'/'+counts[u.a.d]+'，答對 '+u.a.score+' 題</p>':'')+
  [0,1].map(i=>{let qs=u.runs.flatMap(r=>r.qs).filter(q=>q[0]===i),s=stats([{qs}]);if(!s.n)return ''
  return '<div class="line">'+subjects[i]+'　'+s.rate+'　答錯 '+s.wrong+' 題　提示 '+s.help+' 題'+progress(s.ok,s.n)+(s.wrong?'<small>建議練習：'+(i?'依次列出兩數的倍數，圈出第一個相同的數。':'列出兩數的因數，圈出共同的，再選最大的一個。')+'</small>':'')+'</div>'}).join('')+trend(u.runs)+'<div class="row"><h2>逐題紀錄</h2><label style="display:block"><input id="wrong" type="checkbox"> 只看錯題</label></div><p class="note">時間包括閱讀、動畫及中途停留，每題最多記錄一小時。</p><div id="history"></div>'
  $('#dismiss').onclick=()=>dialog.close()
+ if(!demo)seatControls(u)
  const history=()=>{
  const wrong=$('#wrong').checked
  $('#history').innerHTML=u.runs.map((r,i)=>{
@@ -135,8 +137,57 @@ function detail(u){
  }
  $('#wrong').onchange=history;history();dialog.showModal();dialog.scrollTop=0
 }
+function seatControls(student){
+ const panel=$('#seatControl')
+ const fields={room:student.room,seat:student.seat,name:student.name||''}
+ const issueLabel=student.name?'重設密碼':'開通學生登入'
+ if(student.room&&!student.duplicate){
+  panel.innerHTML='<button id="issue">'+issueLabel+'</button>'
+  $('#issue').onclick=()=>{
+   panel.innerHTML='<p class="warn">'+student.room+' · '+student.seat+' 號將收到一組由你轉交的臨時密碼，有效期為 7 日。'+
+     (student.name?'確認後，舊密碼及登入狀態會失效。學習進度會保留。':'首次登入時，學生須設定新密碼。')+'</p>'+
+     '<div class="row"><button id="issueConfirm" class="primary">確認'+issueLabel+'</button><button id="issueCancel">取消</button></div><div class="warn" id="seatError" hidden role="alert"></div>'
+   $('#issueCancel').onclick=()=>seatControls(student)
+   $('#issueConfirm').onclick=async()=>{
+    const confirm=$('#issueConfirm'),error=$('#seatError')
+    confirm.disabled=true
+    $('#issueCancel').disabled=true
+    $('#dismiss').disabled=true
+    try{
+     const {temporary}=await api('seatReset',fields)
+     if(!temporary)throw Error('SERVER')
+     panel.innerHTML='<p><strong>'+student.room+' · '+student.seat+' 號的臨時密碼</strong></p>'+
+      '<p><code id="temporary">'+esc(temporary)+'</code></p><p class="note">請私下交給該學生。臨時密碼只會顯示一次，7 日內有效。學生登入後須重新設定密碼。</p><button id="copyTemp">複製臨時密碼</button>'
+     $('#copyTemp').onclick=async()=>{
+      try{await navigator.clipboard.writeText(temporary);$('#copyTemp').textContent='已複製'}
+      catch{const range=document.createRange();range.selectNodeContents($('#temporary'));window.getSelection().removeAllRanges();window.getSelection().addRange(range)}
+     }
+     await refresh()
+    }catch(e){error.hidden=false;error.textContent=err[e.message]||'未能發出臨時密碼，請稍後再試。';confirm.disabled=false;$('#issueCancel').disabled=false}
+    finally{if($('#dismiss'))$('#dismiss').disabled=false}
+   }
+  }
+ }
+ if(student.name&&(!student.room||student.duplicate)){
+  panel.innerHTML='<p class="note">'+(student.duplicate?'這個學號有多個舊帳戶。請核對後編配正確且未開通的學號。':'先將舊紀錄編配到正確班別及學號，學生即可用原有密碼登入。')+'</p>'+
+   '<form id="assign"><div class="filters"><label>新班別<select name="room" required><option value="">選擇班別</option>'+opts(classes)+'</select></label>'+
+   '<label>新學號<select name="seat" required><option value="">選擇學號</option>'+opts(Array.from({length:25},(_,i)=>i+1))+'</select></label>'+
+   '<button class="primary">編配班別及學號</button></div><div id="seatError" role="alert"></div></form>'
+  $('#assign').onsubmit=async e=>{
+   e.preventDefault()
+   const form=e.target, btn=form.querySelector('button'), target=Object.fromEntries(new FormData(form))
+   btn.disabled=true
+   try{
+    await api('seatAssign',{name:student.name,...target})
+    dialog.close()
+    await refresh()
+    $('#message').textContent='已編配到 '+target.room+' · '+target.seat+' 號。'
+   }catch(e){form.querySelector('#seatError').textContent=err[e.message]||'未能編配學號，請稍後再試。';btn.disabled=false}
+  }
+ }
+}
 function csv(){
- const lines=[['班別','學號','帳戶',...ts.map(t=>subjects[t]),'過關次數','交卷次數','答對','總題數','答對率','提示題數','平均每題','最近作答或開始','重複學號'],...rows.map(u=>[u.room,u.seat,u.name,...u.states.map(v=>tags[v]),u.pass,u.runs.length,u.ok,u.n,u.rate,u.help,u.avg,u.last?date(u.last)+' '+time(u.last).slice(-5):'',u.duplicate?'是':''])]
+ const lines=[['班別','學號','舊帳戶',...ts.map(t=>subjects[t]),'過關次數','交卷次數','答對','總題數','答對率','提示題數','平均每題','最近作答或開始','重複學號'],...rows.map(u=>[u.room,u.seat,u.name?.startsWith('seat_')?'':u.name,...u.states.map(v=>tags[v]),u.pass,u.runs.length,u.ok,u.n,u.rate,u.help,u.avg,u.last?date(u.last)+' '+time(u.last).slice(-5):'',u.duplicate?'是':''])]
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(row=>row.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='數學冒險_'+$('#room').value+'_'+day()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 $('nav a').onclick=()=>{if(token)logout()}

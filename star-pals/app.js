@@ -29,7 +29,7 @@ function title(){
  screen='title';s=null
  app.innerHTML='<div class="hero">'+bar()+'<div class="starfield" aria-hidden="true">'+Array.from({length:19},(_,i)=>'<i style="top:'+((i*53)%61+10)+'%;left:'+((i*71)%95+2)+'%;animation-delay:-'+i*.33+'s;font-size:'+(12+i%3*7)+'px">✦</i>').join('')+'</div><div class="logo"><b class="spark left">✦</b><h1>浮空島<span>數學</span>冒險</h1><b class="spark">✦</b><div class="ribbon"><i>✦</i> 星空夥伴 <i>✦</i></div></div><img class="trio" src="trio.webp" alt="晨曦小狐、雲朵小飛龍和月芽探險兔"><div class="col start">'+button('register',icon('compass')+'開始冒險<b>›</b>','btn gold big')+button('guest',icon('play')+(localStorage.getItem(demoKey)?'繼續試玩':'訪客試玩'),'pill')+'</div></div>'
 }
-const errors={FORMAT:'帳號需以英文字母開頭，密碼最少 12 個字元，最多 72 位元組。',LIMIT:'嘗試次數太多，請於 10 分鐘後再試。',TAKEN:'無法使用這個帳號，請更改或登入。',LOGIN:'未能核對資料，請檢查帳號、密碼或復原碼。',STALE:'另一台裝置已更新進度。已同步，請確認後再操作。',AUTH:'登入已過期，請重新登入。',SERVER:'暫時未能連接，請稍後再試。'}
+const errors={CLASS:'請選擇有效班別和學號。',FORMAT:'密碼最少 12 個字元，最多 72 位元組。',MISSING:'這個學號尚未開通。請向老師索取臨時密碼。',EXPIRED:'臨時密碼已過期，請老師重新發出。',CONFLICT:'這個學號有重複的舊紀錄，請老師核對。',ROSTER:'班別或學號已更新，請重新登入。',NEWPASS:'請設定有別於臨時密碼的新密碼，最少 12 個字元，最多 72 位元組。',LIMIT:'嘗試次數太多，請於 10 分鐘後再試。',TAKEN:'無法使用這個帳號，請更改或登入。',LOGIN:'未能登入，請檢查班別、學號和密碼。',STALE:'另一台裝置已更新進度。已同步，請確認後再操作。',AUTH:'登入已過期，請重新登入。',SERVER:'暫時未能連接，請稍後再試。'}
 async function request(url,body,extra={}){
  let c=new AbortController(),timeout=setTimeout(()=>c.abort(),14000)
  try{const res=await fetch(base+url,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',apikey,...extra},body:JSON.stringify(body)});let x=await res.json();if(!res.ok)throw Error(x.msg||x.message||'SERVER');return x}finally{clearTimeout(timeout)}
@@ -50,21 +50,45 @@ async function change(type,props={}){
  else update(await cloud('play',{rev:s.rev,op:crypto.randomUUID(),cmd}))
 }
 function exit(){offlineCopy=null;shut();guest=false;sessionStorage.removeItem(key);session=null;showFood=false;review=null;title()}
-const roomFields=()=>'<div class="classPick"><label>班別<select required name="room"><option value="">選擇班別</option>'+['4A','4B','4C'].map(c=>'<option '+(profile?.room===c?'selected':'')+'>'+c+'</option>').join('')+'</select></label><label>學號<select required name="seat"><option value="">選擇學號</option>'+Array.from({length:25},(_,i)=>'<option '+(profile?.seat===i+1?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></label></div><small>老師可按班別和學號查閱你的作答及進度。請填自己的資料。</small>'
-function auth(mode){
+const classOptions=['4A','4B','4C']
+const seatOptions=Array.from({length:25},(_,i)=>String(i+1))
+let lastSeat={}
+function seatSelect(label,name,values){
+ const options=values.map(value=>'<option '+(lastSeat[name]===value?'selected':'')+'>'+value+'</option>').join('')
+ return '<label>'+label+'<select required name="'+name+'"><option value="">選擇'+label+'</option>'+options+'</select></label>'
+}
+function auth(mode='seatLogin'){
  authMode=mode
- const reg=mode==='register',rec=mode==='recover',edit=mode==='enrol',text=reg?'登記帳戶':rec?'重設密碼':edit?'更新班別及學號':'登入'
- modal('<h2>'+text+'</h2><form id="auth">'+(reg||edit?roomFields():'')+(edit?'':'<label>冒險帳戶<input name="name" minlength="4" maxlength="20" required pattern="[a-zA-Z][a-zA-Z0-9_]{3,19}" autocomplete="username" autocapitalize="none" placeholder="英文字母開頭，4–20 個英數字或底線"></label>'+(rec?'<label>復原碼<input name="code" required autocomplete="off"></label>':'')+'<label>'+(rec?'新':'')+'密碼<input name="pass" required type="password" minlength="12" autocomplete="'+(mode==='login'?'current-password':'new-password')+'" placeholder="最少 12 個字元"></label><p class="pwHint">請勿使用常用密碼，或重用學校及其他網站的密碼。</p>')+(reg?'<small>請勿用真名。登記後請保存復原碼。</small><label><input type="checkbox" required> 我已獲家長或老師同意使用。</label>':'')+'<div id="err" class="error" role="alert"></div><button class="btn gold wide">'+text+'</button></form>'+(edit?'':button(reg||rec?'login':'register',reg||rec?'返回登入':'登記新帳戶','link')+(mode==='login'?button('recover','忘記密碼','link'):'')+button('privacy','私隱說明','link')))
+ if(mode==='recover'){
+  modal('<h2>忘記密碼</h2><p>請告訴老師你的班別及學號。老師會給你臨時密碼。用臨時密碼登入後，便可設定新密碼。</p>'+button('login','返回登入'))
+  return
+ }
+ const change=mode==='seatChange'
+ const title=change?'設定新密碼':'學生登入'
+ const fields='<div class="classPick">'+seatSelect('班別','room',classOptions)+seatSelect('學號','seat',seatOptions)+'</div>'
+ modal('<h2>'+title+'</h2><p class="sub">'+(change?'請再次輸入老師給你的臨時密碼，然後設定只有你知道的新密碼。':'第一次登入請使用老師給你的臨時密碼。')+'</p><form id="auth">'+fields+
+  '<label>'+(change?'臨時密碼':'密碼')+'<input name="pass" required type="password" minlength="12" autocomplete="current-password"></label>'+
+  (change?'<label>新密碼<input name="newPass" required type="password" minlength="12" autocomplete="new-password" placeholder="最少 12 個字元"></label>':'')+
+  '<p class="pwHint">請勿使用常用密碼，或重用學校及其他網站的密碼。</p><div id="err" class="error" role="alert"></div><button class="btn gold wide">'+title+'</button></form>'+
+  button(change?'login':'recover',change?'返回登入':'忘記密碼','link')+button('privacy','私隱說明','link'))
 }
 async function submit(form){
  const data=Object.fromEntries(new FormData(form))
+ lastSeat={room:data.room,seat:data.seat}
  const r=await cloud(authMode,data)
- if(authMode==='enrol'){profile=r.profile;shut();return tell('已更新班別及學號')}
- if(r.staff){sessionStorage.setItem('teacher110',r.ticket);if(r.code){modal('<h2>請保存新的教師復原碼</h2><code>'+escaped(r.code)+'</code><p><a href="./teacher.html">進入教師分析室</a></p>',false,true)}else location.replace('./teacher.html');return}
+ if(r.changeRequired){
+  auth('seatChange')
+  $('#auth input[name="pass"]').value=data.pass
+  $('#auth input[name="newPass"]').focus()
+  return
+ }
+ if(r.changed){
+  auth()
+  tell('新密碼已設定，請用新密碼登入。')
+  return
+ }
  session={token:r.ticket};sessionStorage.setItem(key,JSON.stringify(session))
  guest=false;update(r);enter()
- if(!r.profile&&!r.code)auth('enrol')
- if(r.code)modal('<h2>保存你的復原碼</h2><p>忘記密碼時，請用帳號和以下復原碼重設。請交給家長保管，勿告訴其他人。</p><div class="paper token">'+escaped(r.code)+'</div>'+button('continue','我已保存','btn gold'),false,true)
 }
 function enter(){shut();lastTouch=Date.now();which=0;phase=0;showFood=false;review=null;if(s.pet===null)return choose()
  home();let box=s.runs.find(x=>x.reward&&!x.reward.seen)
@@ -161,7 +185,7 @@ function help(){
 }
 function offlinePrompt(){modal('<h2>網絡暫時中斷</h2><p>已同步的進度會保留。現在可以進行離線練習，練習不會發放寶箱、寫入學習冊或改變原有冒險。</p>'+button('offline','開始離線練習','btn gold')+button('close','取消','link'))}
 function settings(){
- modal('<h2>帳戶及設定</h2><p>'+(guest?'訪客進度只儲存在本機，不會轉移到正式帳戶。':'個人帳戶 · 進度儲存在雲端')+'</p><div class="list">'+(guest?'':button('enrol',profile?profile.room+' · '+profile.seat+' 號　更改班別及學號':'補填班別及學號','ghost'))+button('sync','重新同步進度','ghost')+button('motion',document.body.classList.contains('quiet')?'恢復動態':'減少動態','ghost')+button('help','玩法及成長說明','ghost')+button('privacy','私隱說明','ghost')+(guest?button('clear','清除本機試玩紀錄','ghost'):'')+'</div>'+button('logout',guest?'返回標題':'登出','btn gold'))
+ modal('<h2>帳戶及設定</h2><p>'+(guest?'訪客進度只儲存在本機，不會轉移到正式帳戶。':'個人帳戶 · 進度儲存在雲端')+'</p><div class="list">'+(guest?'':(profile?'<p class="sub">'+profile.room+' · '+profile.seat+' 號</p>':'<p class="sub">請老師為你的舊紀錄編配班別及學號。</p>'))+button('sync','重新同步進度','ghost')+button('motion',document.body.classList.contains('quiet')?'恢復動態':'減少動態','ghost')+button('help','玩法及成長說明','ghost')+button('privacy','私隱說明','ghost')+(guest?button('clear','清除本機試玩紀錄','ghost'):'')+'</div>'+button('logout',guest?'返回標題':'登出','btn gold'))
 }
 async function refresh(){if(offlineCopy)return;if(guest)readGuest();else update(await cloud('read'))}
 async function act(k,v,point){
@@ -182,9 +206,9 @@ async function act(k,v,point){
  if(k==='close'){shut();return}
  if(k==='sound'){voice=!voice;sound();document.querySelectorAll('[data-act="sound"]').forEach(b=>b.outerHTML=soundBtn());return}
  if(k==='help')return help()
- if(k==='privacy')return modal('<h2>私隱說明</h2><div class="record"><p>本遊戲用帳號識別你的夥伴，保存學習紀錄、作答時間、寶物及進度。請勿使用真名。老師可按班別和學號查看詳細作答紀錄。</p><p>正式帳戶資料由 Supabase 處理，供本人學習、帳戶復原及營運支援。最近紀錄可在學習冊查看。沒有公開排名或聊天。</p><p>如要查閱、更正或刪除帳戶資料，請向提供遊戲的老師或營運者提出。用共用裝置時，完成後請登出。訪客可在設定清除本機紀錄。</p></div>'+button('close','知道了'))
- if(['register','login','recover'].includes(k))return auth(k)
- if(k==='enrol')return auth('enrol')
+ if(k==='privacy')return modal('<h2>私隱說明</h2><div class="record"><p>本遊戲用班別及學號識別你的夥伴，保存學習紀錄、作答時間、寶物及進度。老師可查看詳細作答紀錄及協助重設密碼。</p><p>正式帳戶資料由 Supabase 處理，供本人學習、帳戶復原及營運支援。最近紀錄可在學習冊查看。沒有公開排名或聊天。</p><p>如要查閱、更正或刪除帳戶資料，請向提供遊戲的老師或營運者提出。用共用裝置時，完成後請登出。訪客可在設定清除本機紀錄。</p></div>'+button('close','知道了'))
+ if(k==='recover')return auth('recover')
+ if(k==='register'||k==='login')return auth()
  if(k==='guest'){session=null;sessionStorage.removeItem(key);guest=true;readGuest();enter();return tell('訪客試玩 · 進度只留在此瀏覽器')}
  if(k==='continue'){enter();return}
  if(k==='logout'){if(session)cloud('logout').catch(()=>{});profile=null;return exit()}
