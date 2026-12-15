@@ -3,6 +3,12 @@
 *{box-sizing:border-box}body{margin:0;background:#f6f6e9;color:#123e38;font:600 clamp(15px,1.45vw,21px)/1.45 system-ui,"Microsoft JhengHei",sans-serif;text-align:center}main{max-width:1240px;margin:auto;padding:0 3vw 24px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:68px;font-size:.86em}header b{font-size:1.28em;letter-spacing:1px}button,select{font:inherit;color:inherit;border:0;border-radius:14px;background:white;padding:10px 17px;cursor:pointer;touch-action:manipulation}button{box-shadow:0 3px 0 #143e3826;font-weight:800}button:active{transform:translateY(2px);box-shadow:none}button:hover{filter:brightness(.96)}header button{padding:7px 13px;font-size:14px;border:1px solid #ccdacf}.scene{position:relative;background:#bfece3;border-radius:28px;overflow:hidden;isolation:isolate;padding:clamp(30px,6vh,68px) 5% 90px}.scene svg{position:absolute;bottom:0;left:0;width:100%;height:100%;z-index:-1}h1{font-size:clamp(38px,5vw,74px);margin:6px 0;letter-spacing:.06em;line-height:1.28;color:#103f35;text-shadow:0 3px #fff9df}small{font-size:.8em}em{font-style:normal;display:inline-block;border-radius:30px;background:#fffce5;padding:5px 16px;font-size:.8em;letter-spacing:2px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vw}.home{position:relative;margin:-46px 3% 24px}.card{background:var(--p);border:2px solid var(--c);border-radius:22px;padding:14px;color:var(--c);min-width:0}.card svg{width:clamp(56px,7vw,98px);display:block;margin:0 auto 5px}.card b{font-size:1.14em}kbd{display:inline-block;font:800 16px system-ui;padding:4px 8px;margin:4px 2px 0;min-width:30px;background:white;border:1px solid #143e3820;border-bottom-width:3px;border-radius:8px}footer{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}.go{background:#10584b;color:white;min-width:200px;padding:14px 36px;box-shadow:0 4px #083c34;font-size:1.13em}.note{color:#48655d;font-size:.85em;margin:16px 0}nav{font-size:.95em}#bar{display:flex;flex:1;gap:3px}i{height:11px;background:#d7e1d6;flex:1;border-radius:3px}.done{background:#188369}.now{background:#efa836}#time{background:#153f39;color:white;border-radius:16px;padding:6px 13px;font-variant-numeric:tabular-nums;min-width:106px}.quiz{background:white;border-radius:20px;position:relative;overflow:hidden;padding:16px 2%;margin:14px 0}.quiz em{background:#dff3dc}h2{margin:6px 0;font-size:clamp(21px,2.35vw,34px)}#line{height:6px;background:#22a881;position:absolute;bottom:0;left:0;width:100%;transform-origin:left}.row svg{width:46px;margin:0}.row span{display:flex;align-items:center;gap:6px}.ans{display:flex;align-items:center;width:100%;gap:10px;margin-top:9px;text-align:left;min-height:clamp(48px,7.4vh,78px);padding:6px 10px;color:#183f39;touch-action:none}.ans kbd{margin:0;color:white;background:var(--c);text-align:center}.status{margin-top:10px;font-size:.88em}.ans:focus:not(:focus-visible){outline:none}.locked{opacity:.55}.ans.good{background:#11654b;color:white}.ans.bad{background:#ffd1c8;color:#912919}.feedback{margin:18px auto;display:flex;align-items:center;justify-content:center;gap:20px;text-align:left}.feedback b{color:#09654c}details{background:white;text-align:left;margin:8px auto;padding:12px;border-radius:12px;font-size:.9em}summary{cursor:pointer}dialog{border:0;border-radius:22px;color:inherit;max-width:460px;width:92%}dialog::backdrop{background:#062e29aa}button:focus-visible{outline:4px solid #d28c10}
 @media(max-width:800px),(max-height:690px){header{height:50px}.card{padding:8px;border-radius:14px}.row svg{width:30px}.quiz{margin:8px 0;padding:10px}.ans{margin-top:6px;gap:5px;padding:5px}.feedback{margin:10px 0}.home{margin:-36px 1% 18px}.scene{padding:24px 3% 68px}.go{padding:10px 20px;min-width:130px}}
 @media(max-width:630px){main{padding:0 2vw 16px}.grid{gap:4px}.row{flex-direction:column;gap:0}.ans{font-size:14px;flex-direction:column;text-align:center;min-height:83px;justify-content:center}.card{padding:5px}.card kbd{font-size:12px;min-width:18px;padding:2px 4px;margin:1px}.feedback{flex-direction:column;gap:8px}header b{font-size:15px}.scene{font-size:13px}footer{gap:10px}.home{margin-inline:0}#bar{gap:1px}#time{min-width:80px;padding:5px}.status{font-size:12px}}
+.row b,.card .total{font:900 clamp(30px,3.4vw,49px)/1.18 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.035em;white-space:nowrap;background:var(--c);color:white;border-radius:14px;padding:4px .32em;min-width:49%;text-align:center}
+.row{gap:4px}.row span{white-space:nowrap}.row b small,.total small{font-size:.52em;letter-spacing:0}.ans,.ans *,.pad,.pad *{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pad{display:block;width:100%;color:var(--c);margin-top:8px;padding:8px 0;font-size:.9em}.pad.down{background:var(--c);color:white}
+@media(max-width:960px){.row b,.card .total{font-size:3.25vw}.row svg{width:30px}}
+@media(max-width:730px){.row{flex-direction:column}.row b,.card .total{width:100%;font-size:clamp(18px,5.4vw,34px);padding:4px 0}}
+@media(max-width:365px){.row b small,.total small{font-size:10px}}
 </style>
 <main><header><b>🌱 小六科學　/　生態三人賽</b><div><button id="reset" hidden>重新開始</button> <button id="full">全螢幕</button></div></header><section id="app"></section></main>
 <dialog id="ask"><h2>要重新開始嗎？</h2><p>本局分數和進度會清除。</p><button onclick="ask.close()">取消</button> <button class="go" onclick="ask.close();home()">重新開始</button></dialog>
@@ -37,32 +43,69 @@ const head=i=>`<svg viewBox="0 0 100 84"><g fill="${['#ed793d','#66c281','#ab765
 const scene=`<svg viewBox="0 0 1100 300" preserveAspectRatio="none"><circle cx="870" cy="100" r="56" fill="#fff4ab"/><path fill="#fffefa" d="M60 69q12-23 39-17a32 32 0 0 1 61-5q30-8 44 22ZM908 120q15-25 49-20a30 30 0 0 1 55-7q28-4 42 27Z"/><path fill="#7cc6ae" d="M0 180L210 95 510 269 780 148 900 200 1100 90V300H0"/><path fill="#409580" d="M0 110Q300 270 600 239T1100 144V300H0"/><path fill="#acd978" d="M0 196Q270 173 570 260Q890 163 1100 193V300H0"/><path fill="#fff4c7" d="M610 240Q460 251 690 300H420Q380 245 610 240"/><g fill="#185f51">${[0,60,116,170,950,1010,1080].map((x,i)=>`<path transform="translate(${x} 266) scale(${[1.4,1,.65,.38,.62,1.3,1][i]})" d="M-6 0V-28H-54L-25-76H-42L-18-115H-30L0-172 30-115H18L42-76H25L54-28H6V0Z"/>`).join('')}</g><path fill="none" stroke="#236859" stroke-width="4" d="M221 70q12-2 17 9 5-11 17-9m10-23q9-1 13 7 4-8 13-7"/></svg>`
 let n,limit=20,phase,start,order,picks,historyRows,scores,raf,ready
 const card=(i,s)=>`<div class="card" style="--c:${colors[i]};--p:${bg[i]}">${s}</div>`,topic=j=>topics[j<9?0:j<17?1:2],$=id=>document.getElementById(id)
+const score=i=>scores[i]+'<small> 分</small>'
+const held=new Map()
 function home(){
+held.clear()
 cancelAnimationFrame(raf);phase='home';$('reset').hidden=true
-app.innerHTML=`<div class="scene">${scene}<em>小六科學 ・ 25 題</em><h1>生態三人賽</h1>生物的分類　·　植物與環境　·　動物與環境</div><div class="grid home">${arr.map(i=>card(i,head(i)+'<b>'+names[i]+'</b><div>'+[...keys[i]].map(k=>'<kbd>'+k+'</kbd>').join('')+'</div>')).join('')}</div><footer><label>每題 <select id="limit">${[10,15,20,30,45].map(t=>`<option ${t==limit?'selected':''} value="${t}">${t} 秒</option>`).join('')}</select></label><button class="go" onclick="begin()">開始比賽　▶</button></footer><div class="note">三人各選一區，輕觸答案或按對應鍵。答對得 500 分，越快答對可額外獲得最多 500 分。<br>答錯或逾時得 0 分。全部交卷或時間到，便會揭曉答案。</div>`
+app.innerHTML=`<div class="scene">${scene}<em>小六科學 ・ 25 題</em><h1>生態三人賽</h1>生物的分類　·　植物與環境　·　動物與環境</div><div class="grid home">${arr.map(i=>card(i,head(i)+'<b>'+names[i]+'</b><div>'+[...keys[i]].map(k=>'<kbd>'+k+'</kbd>').join('')+'</div><button class="pad" data-i="'+i+'" id="pad'+i+'">按住測試</button>')).join('')}</div><div id="test" role="status" class="note">可先三人一起按住測試區或各自的按鍵，檢查裝置能否同時接收。</div><footer><label>每題 <select id="limit">${[10,15,20,30,45].map(t=>`<option ${t==limit?'selected':''} value="${t}">${t} 秒</option>`).join('')}</select></label><button class="go" onclick="begin()">開始比賽　▶</button></footer><div class="note">三人各選一區，輕觸答案或按對應鍵。答對得 500 分，越快答對可額外獲得最多 500 分。<br>答錯或逾時得 0 分。全部交卷或時間到，便會揭曉答案。</div>`
 }
-function begin(){limit=+$('limit').value;n=0;scores=[0,0,0];historyRows=[];$('reset').hidden=false;round()}
+function begin(){held.clear();limit=+$('limit').value;n=0;scores=[0,0,0];historyRows=[];$('reset').hidden=false;round()}
 function round(){
 phase='play';picks=[null,null,null];order=[1,2,3,4]
 for(let j=3;j>0;j--){let r=Math.floor(Math.random()*(j+1));[order[r],order[j]]=[order[j],order[r]]}
-app.innerHTML=`<nav>第 ${n+1} / 25 題<div id="bar">${bank.map((_,j)=>'<i class="'+(j<n?'done':j===n?'now':'')+'"></i>').join('')}</div><div id="time"></div></nav><div class="quiz"><em>${topic(n)}</em><h2>${bank[n][0]}</h2><div id="line"></div></div><div class="grid">${arr.map(i=>card(i,`<div class="row"><span>${head(i)}${names[i]}</span><b id="s${i}">${scores[i]} 分</b></div><div id="a${i}">${order.map((v,j)=>`<button class="ans" data-i="${i}" data-j="${j}"><kbd>${keys[i][j]}</kbd>${bank[n][v]}</button>`).join('')}</div><div class="status" id="p${i}">選擇你的答案</div>`)).join('')}</div><div id="feedback" class="feedback"></div>`
+app.innerHTML=`<nav>第 ${n+1} / 25 題<div id="bar">${bank.map((_,j)=>'<i class="'+(j<n?'done':j===n?'now':'')+'"></i>').join('')}</div><div id="time"></div></nav><div class="quiz"><em>${topic(n)}</em><h2>${bank[n][0]}</h2><div id="line"></div></div><div class="grid">${arr.map(i=>card(i,`<div class="row"><span>${head(i)}${names[i]}</span><b id="s${i}">${score(i)}</b></div><div id="a${i}">${order.map((v,j)=>`<button class="ans" data-i="${i}" data-j="${j}"><kbd>${keys[i][j]}</kbd>${bank[n][v]}</button>`).join('')}</div><div class="status" id="p${i}">選擇你的答案</div>`)).join('')}</div><div id="feedback" class="feedback"></div>`
 start=performance.now();tick()
 }
 function tick(){if(phase!='play')return;let left=Math.max(0,limit-(performance.now()-start)/1000);$('time').textContent=(Math.ceil(left*10)/10).toFixed(1)+' 秒';$('line').style.transform='scaleX('+left/limit+')';if(left<=5)$('time').style.background='#ae4125';if(!left)finish();else raf=requestAnimationFrame(tick)}
-function pick(i,j){if(phase!='play'||picks[i]||$('ask').open)return
-let t=(performance.now()-start)/1000;if(t>=limit){$("time").textContent="0.0 秒";$("line").style.transform="scaleX(0)";return finish()}
+function pick(i,j,stamp){if(phase!='play'||picks[i]||$('ask').open)return
+const now=performance.now()
+if(stamp>0&&stamp<start&&stamp<=now)return
+let t=((stamp>=start&&stamp<=now?stamp:now)-start)/1000;if(t>=limit){$("time").textContent="0.0 秒";$("line").style.transform="scaleX(0)";return finish()}
 picks[i]={v:order[j],t,pts:order[j]==1?500+Math.round(500*(1-t/limit)):0}
 $('a'+i).classList.add('locked');$('p'+i).textContent='✓ 已交卷';if(picks.every(Boolean))finish()}
 function finish(){if(phase!='play')return;phase='show';cancelAnimationFrame(raf);ready=performance.now()+450
 historyRows.push(picks)
-arr.forEach(i=>{let p=picks[i];scores[i]+=p?.pts||0;$('s'+i).textContent=scores[i]+' 分';$('p'+i).textContent=p?(p.pts?'答對 +'+p.pts:'答錯 +0')+' · '+p.t.toFixed(2)+' 秒':'逾時 +0';let box=$('a'+i);box.classList.remove('locked');[...box.children].forEach((b,j)=>{b.disabled=true;if(order[j]==1)b.classList.add('good');else if(order[j]==p?.v)b.classList.add('bad')})})
+arr.forEach(i=>{let p=picks[i];scores[i]+=p?.pts||0;$('s'+i).innerHTML=score(i);$('p'+i).textContent=p?(p.pts?'答對 +'+p.pts:'答錯 +0')+' · '+p.t.toFixed(2)+' 秒':'逾時 +0';let box=$('a'+i);box.classList.remove('locked');[...box.children].forEach((b,j)=>{b.disabled=true;if(order[j]==1)b.classList.add('good');else if(order[j]==p?.v)b.classList.add('bad')})})
 $('feedback').innerHTML=`<div><b>正確答案　${bank[n][1]}</b><br>${bank[n][5]}</div><button class="go" style="flex-shrink:0" onclick="next()">${n==24?'查看排名':'下一題'}　→</button>`;setTimeout(()=>{if(phase=='show')$('feedback').scrollIntoView({block:'nearest'})},50)}
 function next(){if(phase!='show'||performance.now()<ready)return;window.scrollTo(0,0);if(++n<25)return round()
 phase='end';$('reset').hidden=true
-app.innerHTML=`<h1>比賽結果</h1><p>完成 25 題 ・ 得分相同可並列</p><div class="grid">${[...arr].sort((a,b)=>scores[b]-scores[a]).map(i=>card(i,`第 ${1+scores.filter(s=>s>scores[i]).length} 名${head(i)}${names[i]}<h2>${scores[i]} 分</h2>答對 ${historyRows.filter(row=>row[i]?.pts).length} / 25`)).join('')}</div><p><button class="go" onclick="home()">再玩一次</button> <button onclick="csv()">匯出成績 CSV</button></p><h2>逐題重溫</h2>${bank.map((q,j)=>`<details><summary>${j+1}. ${q[0]}</summary><p>答案　${q[1]}<br>${q[5]}</p>${arr.map(i=>names[i]+'　'+(q[historyRows[j][i]?.v]||'逾時')).join('<br>')}</details>`).join('')}`}
+app.innerHTML=`<h1>比賽結果</h1><p>完成 25 題 ・ 得分相同可並列</p><div class="grid">${[...arr].sort((a,b)=>scores[b]-scores[a]).map(i=>card(i,`第 ${1+scores.filter(s=>s>scores[i]).length} 名${head(i)}${names[i]}<h2 class="total">${score(i)}</h2>答對 ${historyRows.filter(row=>row[i]?.pts).length} / 25`)).join('')}</div><p><button class="go" onclick="home()">再玩一次</button> <button onclick="csv()">匯出成績 CSV</button></p><h2>逐題重溫</h2>${bank.map((q,j)=>`<details><summary>${j+1}. ${q[0]}</summary><p>答案　${q[1]}<br>${q[5]}</p>${arr.map(i=>names[i]+'　'+(q[historyRows[j][i]?.v]||'逾時')).join('<br>')}</details>`).join('')}`}
 function csv(){let rows=[['題號','課題','題目','答案','角色','選擇','用時（秒）','得分','總分']];historyRows.forEach((row,j)=>row.forEach((p,i)=>rows.push([j+1,topic(j),bank[j][0],bank[j][1],names[i],bank[j][p?.v]||'逾時',p?p.t.toFixed(3):limit,p?.pts||0,scores[i]])));let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}));a.download='生態三人賽.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-function tap(e){let b=e.target.closest('.ans');if(b)pick(+b.dataset.i,+b.dataset.j)}
-app.onpointerdown=e=>{if(e.button===0)tap(e)};app.onclick=e=>{if(!e.detail)tap(e)}
-document.onkeydown=e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||$('ask').open||phase!='play')return;keys.forEach((k,i)=>{let j=k.indexOf(e.code.replace(/^Key/,''));if(j>=0&&e.code.startsWith("Key"))pick(i,j)})}
+function showTest(){
+ if(phase!=='home')return
+ const active=new Set(held.values())
+ arr.forEach(i=>{const pad=$('pad'+i);pad.classList.toggle('down',active.has(i));pad.textContent=active.has(i)?'✓ 已按住':'按住測試'})
+ if(active.size)$('test').textContent=active.size===3?'✓ 測試成功！三組可同時作答。':'同時收到 '+active.size+' / 3 組，請三人一起按住。'
+}
+function release(id){if(held.delete(id))showTest()}
+function press(target,id,stamp){
+ const b=target.closest('.ans,.pad');if(!b)return
+ const i=+b.dataset.i
+ if(phase==='home'&&b.classList.contains('pad')){held.set(id,i);showTest()}
+ else if(phase==='play'&&b.dataset.j!==undefined)pick(i,+b.dataset.j,stamp)
+}
+app.onpointerdown=e=>{
+ if(e.pointerType!=='touch'&&e.button!==0)return
+ if(!e.target.closest('.ans,.pad'))return
+ e.preventDefault()
+ press(e.target,'p'+e.pointerId,e.timeStamp)
+}
+window.onpointerup=window.onpointercancel=e=>release('p'+e.pointerId)
+app.addEventListener('touchstart',e=>{
+ if(!e.target.closest('.pad,.ans'))return
+ if(e.cancelable)e.preventDefault()
+ for(const t of e.changedTouches)if(phase==='play'||!window.PointerEvent)press(t.target,'t'+t.identifier,e.timeStamp)
+},{passive:false})
+window.ontouchend=window.ontouchcancel=e=>{for(const t of e.changedTouches)release('t'+t.identifier)}
+app.oncontextmenu=e=>{if(e.target.closest('.ans,.pad'))e.preventDefault()}
+app.onclick=e=>{if(!e.detail||!window.PointerEvent)if(e.target.closest('.ans'))press(e.target,'click',e.timeStamp)}
+window.onblur=()=>{held.clear();showTest()}
+document.onkeyup=e=>release(e.code)
+document.onkeydown=e=>{
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||$('ask').open||!/^Key[A-Z]$/.test(e.code))return
+ keys.forEach((k,i)=>{const j=k.indexOf(e.code.slice(3));if(j<0)return
+ if(phase==='home'){held.set(e.code,i);showTest()}else pick(i,j,e.timeStamp)})
+}
 $('reset').onclick=()=>$('ask').showModal();$('full').hidden=!document.fullscreenEnabled;$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();document.onfullscreenchange=()=>$('full').textContent=document.fullscreenElement?'退出全螢幕':'全螢幕';home()
 </script></html>
