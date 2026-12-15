@@ -1,27 +1,23 @@
 import {day,subjects,tiers,counts,limits} from './core.js?v=106'
-const $=s=>document.querySelector(s),root=$('#root'),dialog=$('dialog'),key='teacher112',deviceKey='star_pals_teacher_device'
+const $=s=>document.querySelector(s),root=$('#root'),dialog=$('dialog'),key='teacher112'
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const opts=a=>a.map(x=>'<option>'+esc(x)+'</option>').join('')
 const classes=['4A','4B','4C'],topics=[0,1,2],pct=(a,b)=>b?Math.round(a/b*100)+'%':'—'
 const date=ms=>new Date(ms+28800000).toISOString().slice(0,10),time=ms=>new Date(ms+28800000).toISOString().slice(5,16).replace('T',' ')
 const tags=['未開始','進行中','未過關','已過關','未開通'],tag=i=>'<span class="tag '+(['','active','fail','pass',''][i])+'">'+tags[i]+'</span>'
 let data=[],rows=[],token=sessionStorage.getItem(key),idle,loading=false,demo=false
-const err={DEVICE:'請先用教師啟用碼啟用此瀏覽器。',CLASS:'請選擇有效班別及學號。',CONFLICT:'此學號有重複紀錄，請先為其中一個舊帳戶編配正確的學號。',OCCUPIED:'所選學號已有學生紀錄，請重新核對。',MISSING:'找不到此學生紀錄。',ROSTER:'名冊已更新，請關閉視窗並更新紀錄。',AUTH:'登入已過期，請重新登入。',INVITE:'啟用碼不正確或已使用。',DENIED:'此帳戶沒有教師權限。',TAKEN:'請選用另一個未登記的帳戶。',LIMIT:'嘗試次數過多，請稍後再試。',FORMAT:'請檢查帳戶和密碼格式。',LOGIN:'教師密碼不正確。'}
+const err={CLASS:'請選擇有效班別及學號。',CONFLICT:'此學號有重複紀錄，請先為其中一個舊帳戶編配正確的學號。',OCCUPIED:'所選學號已有學生紀錄，請重新核對。',MISSING:'找不到此學生紀錄。',ROSTER:'名冊已更新，請關閉視窗並更新紀錄。',AUTH:'登入已過期，請重新登入。',DENIED:'此帳戶沒有教師權限。',LIMIT:'嘗試次數過多，請稍後再試。',LOGIN:'教師密碼不正確。'}
 async function api(action,fields={}){
  const res=await fetch('https://nltqzuhubqhwtfxwuupr.supabase.co'+'/functions/v1/star-pals',{method:'POST',headers:{apikey:'sb_publishable_lnFCcbPSjbJg_z6QG-KZUw__n6rnwll','Content-Type':'application/json'},body:JSON.stringify({action,token,...fields}),signal:AbortSignal.timeout(20000)})
  const x=await res.json()
  if(!res.ok||x.error)throw Error(x.error||'SERVER')
  return x
 }
-function gate(mode='login'){
- const first=mode==='activate',title=first?'啟用教師裝置':'教師登入'
- root.innerHTML='<article id="gate"><img src="trio.webp" alt=""><h1>'+title+'</h1>'+
-  (first?'<p class="note">每個瀏覽器首次使用時，請輸入教師啟用碼及密碼。</p>':'')+
-  '<form>'+(first?'<label>教師啟用碼<input required name="invite" type="password" autocomplete="off"></label>':'')+
-  '<label>教師密碼<input required name="pass" type="password" autocomplete="current-password"></label>'+
-  '<div id="err" role="alert"></div><button class="primary">'+title+'</button></form>'+
-  '<div class="row">'+(first?'<button class="plain" id="back">返回登入</button>':'<button class="plain" id="first">啟用此瀏覽器</button>')+'</div></article>'
- if(mode==='login'){
+localStorage.removeItem('star_pals_teacher_device')
+function gate(){
+ root.innerHTML='<article id="gate"><img src="trio.webp" alt=""><h1>教師登入</h1>'+
+  '<form><label>教師密碼<input required name="pass" type="password" autocomplete="current-password"></label>'+
+  '<div id="err" role="alert"></div><button class="primary">登入</button></form></article>'
  $('#gate').insertAdjacentHTML('beforeend','<button id="demo" style="width:100%;margin-top:10px">預覽分析室 · 模擬資料</button>')
  $('#demo').onclick=()=>{
  demo=true
@@ -40,17 +36,13 @@ function gate(mode='login'){
  }))
  init()
  }
- }
- if(first)$('#back').onclick=()=>gate()
- else $('#first').onclick=()=>gate('activate')
  $('form').onsubmit=async e=>{
   e.preventDefault()
   const form=e.target,btn=form.querySelector('button'),fields=Object.fromEntries(new FormData(form))
   btn.disabled=true
   try{
-   const x=await api('teacherUnlock',{...fields,device:localStorage.getItem(deviceKey)})
+   const x=await api('teacherUnlock',{pass:fields.pass})
    if(!x.staff||!x.ticket)throw Error('DENIED')
-   if(x.device)localStorage.setItem(deviceKey,x.device)
    token=x.ticket
    sessionStorage.setItem(key,token)
    init()
