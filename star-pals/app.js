@@ -29,7 +29,7 @@ function title(){
  screen='title';s=null
  app.innerHTML='<div class="hero">'+bar()+'<div class="starfield" aria-hidden="true">'+Array.from({length:19},(_,i)=>'<i style="top:'+((i*53)%61+10)+'%;left:'+((i*71)%95+2)+'%;animation-delay:-'+i*.33+'s;font-size:'+(12+i%3*7)+'px">✦</i>').join('')+'</div><div class="logo"><b class="spark left">✦</b><h1>浮空島<span>數學</span>冒險</h1><b class="spark">✦</b><div class="ribbon"><i>✦</i> 星空夥伴 <i>✦</i></div></div><img class="trio" src="trio.webp" alt="晨曦小狐、雲朵小飛龍和月芽探險兔"><div class="col start">'+button('register',icon('compass')+'開始冒險<b>›</b>','btn gold big')+button('guest',icon('play')+(localStorage.getItem(demoKey)?'繼續試玩':'訪客試玩'),'pill')+'</div></div>'
 }
-const errors={CLASS:'請選擇有效班別和學號。',FORMAT:'密碼最少 12 個字元，最多 72 位元組。',MISSING:'這個學號尚未開通。請向老師索取臨時密碼。',EXPIRED:'臨時密碼已過期，請老師重新發出。',CONFLICT:'這個學號有重複的舊紀錄，請老師核對。',ROSTER:'班別或學號已更新，請重新登入。',NEWPASS:'請設定有別於臨時密碼的新密碼，最少 12 個字元，最多 72 位元組。',LIMIT:'嘗試次數太多，請於 10 分鐘後再試。',TAKEN:'無法使用這個帳號，請更改或登入。',LOGIN:'未能登入，請檢查班別、學號和密碼。',STALE:'另一台裝置已更新進度。已同步，請確認後再操作。',AUTH:'登入已過期，請重新登入。',SERVER:'暫時未能連接，請稍後再試。'}
+const errors={CLASS:'請選擇有效班別和學號。',FORMAT:'密碼最少 12 個字元，最多 72 位元組。',MISSING:'這個學號尚未設定密碼。請按「首次登入 · 設定密碼」。',OCCUPIED:'這個學號已有密碼。請返回登入或請老師協助。',EXPIRED:'重設連結已過期或已使用，請老師重新發出。',CONFLICT:'這個學號有重複的舊紀錄，請老師核對。',ROSTER:'班別或學號已更新，請重新登入。',NEWPASS:'請設定有別於臨時密碼的新密碼，最少 12 個字元，最多 72 位元組。',LIMIT:'嘗試次數太多，請於 10 分鐘後再試。',TAKEN:'無法使用這個帳號，請更改或登入。',LOGIN:'未能登入，請檢查班別、學號和密碼。',STALE:'另一台裝置已更新進度。已同步，請確認後再操作。',AUTH:'登入已過期，請重新登入。',SERVER:'暫時未能連接，請稍後再試。'}
 async function request(url,body,extra={}){
  let c=new AbortController(),timeout=setTimeout(()=>c.abort(),14000)
  try{const res=await fetch(base+url,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',apikey,...extra},body:JSON.stringify(body)});let x=await res.json();if(!res.ok)throw Error(x.msg||x.message||'SERVER');return x}finally{clearTimeout(timeout)}
@@ -57,37 +57,49 @@ function seatSelect(label,name,values){
  const options=values.map(value=>'<option '+(lastSeat[name]===value?'selected':'')+'>'+value+'</option>').join('')
  return '<label>'+label+'<select required name="'+name+'"><option value="">選擇'+label+'</option>'+options+'</select></label>'
 }
+let resetCode=null
 function auth(mode='seatLogin'){
  authMode=mode
  if(mode==='recover'){
-  modal('<h2>忘記密碼</h2><p>請告訴老師你的班別及學號。老師會給你臨時密碼。用臨時密碼登入後，便可設定新密碼。</p>'+button('login','返回登入'))
+  modal('<h2>忘記密碼</h2><p>請告訴老師你的班別及學號。老師會私下給你一條重設連結，讓你自己設定新密碼。</p>'+button('login','返回登入'))
   return
  }
- const change=mode==='seatChange'
- const title=change?'設定新密碼':'學生登入'
- const fields='<div class="classPick">'+seatSelect('班別','room',classOptions)+seatSelect('學號','seat',seatOptions)+'</div>'
- modal('<h2>'+title+'</h2><p class="sub">'+(change?'請再次輸入老師給你的臨時密碼，然後設定只有你知道的新密碼。':'第一次登入請使用老師給你的臨時密碼。')+'</p><form id="auth">'+fields+
-  '<label>'+(change?'臨時密碼':'密碼')+'<input name="pass" required type="password" minlength="12" autocomplete="current-password"></label>'+
-  (change?'<label>新密碼<input name="newPass" required type="password" minlength="12" autocomplete="new-password" placeholder="最少 12 個字元"></label>':'')+
-  '<p class="pwHint">請勿使用常用密碼，或重用學校及其他網站的密碼。</p><div id="err" class="error" role="alert"></div><button class="btn gold wide">'+title+'</button></form>'+
-  button(change?'login':'recover',change?'返回登入':'忘記密碼','link')+button('privacy','私隱說明','link'))
+ const create=mode==='seatCreate',reset=mode==='seatRedeem',change=mode==='seatChange'
+ const title=create?'首次登入 · 設定密碼':reset||change?'設定新密碼':'學生登入'
+ const fields=reset?'':'<div class="classPick">'+seatSelect('班別','room',classOptions)+seatSelect('學號','seat',seatOptions)+'</div>'
+ const pass=(name,label,autocomplete)=>'<label>'+label+'<input name="'+name+'" required type="password" minlength="12" autocomplete="'+autocomplete+'"></label>'
+ const info=create?'請選自己的班別及學號，並設定日後登入用的密碼。':reset?'請設定新密碼，最少 12 個字元。':change?'請輸入原有臨時密碼及新密碼。':''
+ modal('<h2>'+title+'</h2>'+(info?'<p class="sub">'+info+'</p>':'')+'<form id="auth">'+fields+
+  pass('pass',change?'臨時密碼':create||reset?'新密碼':'密碼',create||reset?'new-password':'current-password')+
+  (change?pass('newPass','新密碼','new-password'):'')+
+  (create||reset?pass('confirm','再次輸入新密碼','new-password'):'')+
+  '<p class="pwHint">請勿使用常用密碼，或重用學校及其他網站的密碼。</p>'+
+  (create?'<label><input type="checkbox" required> 我已獲家長或老師同意使用。</label>':'')+
+  '<div id="err" class="error" role="alert"></div><button class="btn gold wide">'+(create?'設定密碼並登入':title)+'</button></form>'+
+  (mode==='seatLogin'?button('firstSeat','首次登入 · 設定密碼','link')+button('recover','忘記密碼','link'):button('login','返回登入','link'))+
+  button('privacy','私隱說明','link'))
 }
 async function submit(form){
- const data=Object.fromEntries(new FormData(form))
- lastSeat={room:data.room,seat:data.seat}
- const r=await cloud(authMode,data)
+ const {confirm,...fields}=Object.fromEntries(new FormData(form))
+ if(fields.room)lastSeat={room:fields.room,seat:fields.seat}
+ if(confirm!==undefined&&confirm!==fields.pass)throw Error('兩次輸入的密碼不同，請重新輸入。')
+ if(authMode==='seatRedeem')fields.code=resetCode
+ const r=await cloud(authMode,fields)
  if(r.changeRequired){
   auth('seatChange')
-  $('#auth input[name="pass"]').value=data.pass
+  $('#auth input[name="pass"]').value=fields.pass
   $('#auth input[name="newPass"]').focus()
   return
  }
  if(r.changed){
+  resetCode=null
+  if(session)exit()
   auth()
   tell('新密碼已設定，請用新密碼登入。')
   return
  }
- session={token:r.ticket};sessionStorage.setItem(key,JSON.stringify(session))
+ session={token:r.ticket}
+ sessionStorage.setItem(key,JSON.stringify(session))
  guest=false;update(r);enter()
 }
 function enter(){shut();lastTouch=Date.now();which=0;phase=0;showFood=false;review=null;if(s.pet===null)return choose()
@@ -209,6 +221,7 @@ async function act(k,v,point){
  if(k==='privacy')return modal('<h2>私隱說明</h2><div class="record"><p>本遊戲用班別及學號識別你的夥伴，保存學習紀錄、作答時間、寶物及進度。老師可查看詳細作答紀錄及協助重設密碼。</p><p>正式帳戶資料由 Supabase 處理，供本人學習、帳戶復原及營運支援。最近紀錄可在學習冊查看。沒有公開排名或聊天。</p><p>如要查閱、更正或刪除帳戶資料，請向提供遊戲的老師或營運者提出。用共用裝置時，完成後請登出。訪客可在設定清除本機紀錄。</p></div>'+button('close','知道了'))
  if(k==='recover')return auth('recover')
  if(k==='register'||k==='login')return auth()
+ if(k==='firstSeat'){const form=$('#auth');if(form){lastSeat={room:form.elements.room.value,seat:form.elements.seat.value}}return auth('seatCreate')}
  if(k==='guest'){session=null;sessionStorage.removeItem(key);guest=true;readGuest();enter();return tell('訪客試玩 · 進度只留在此瀏覽器')}
  if(k==='continue'){enter();return}
  if(k==='logout'){if(session)cloud('logout').catch(()=>{});profile=null;return exit()}
@@ -289,7 +302,9 @@ document.addEventListener('pointerup',endDrag);document.addEventListener('pointe
 setInterval(()=>{if(!s||busy)return;if(!guest&&Date.now()-lastTouch>1080000&&!reminder){reminder=true;tell('兩分鐘後將自動登出。請點一下畫面繼續。')}if(!guest&&Date.now()-lastTouch>1200000){exit();tell('閒置時間已達 20 分鐘，請重新登入。');return}if(today!==day()&&!busy&&!pop.open&&['home','map'].includes(screen))run(async()=>{await refresh();screen==='map'?map():home()})},15000)
 window.addEventListener('storage',e=>{if(guest&&e.key===demoKey&&!busy){readGuest();enter()}})
 async function boot(){
- if(location.hash)history.replaceState(null,'',location.pathname)
+ const reset=new URLSearchParams(location.hash.slice(1)).get('reset')
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search)
+ if(reset&&/^[a-f0-9]{48}$/.test(reset)){resetCode=reset;auth('seatRedeem');return}
  if(!session?.token){session=null;sessionStorage.removeItem(key)}
  if(session){await refresh();enter()}
 }

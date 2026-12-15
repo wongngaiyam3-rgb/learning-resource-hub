@@ -1,12 +1,12 @@
 import {day,subjects,tiers,counts,limits} from './core.js?v=106'
-const $=s=>document.querySelector(s),root=$('#root'),dialog=$('dialog'),key='teacher110'
+const $=s=>document.querySelector(s),root=$('#root'),dialog=$('dialog'),key='teacher112',deviceKey='star_pals_teacher_device'
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const opts=a=>a.map(x=>'<option>'+esc(x)+'</option>').join('')
 const classes=['4A','4B','4C'],topics=[0,1,2],pct=(a,b)=>b?Math.round(a/b*100)+'%':'—'
 const date=ms=>new Date(ms+28800000).toISOString().slice(0,10),time=ms=>new Date(ms+28800000).toISOString().slice(5,16).replace('T',' ')
 const tags=['未開始','進行中','未過關','已過關','未開通'],tag=i=>'<span class="tag '+(['','active','fail','pass',''][i])+'">'+tags[i]+'</span>'
 let data=[],rows=[],token=sessionStorage.getItem(key),idle,loading=false,demo=false
-const err={CLASS:'請選擇有效班別及學號。',CONFLICT:'此學號有重複紀錄，請先為其中一個舊帳戶編配正確的學號。',OCCUPIED:'所選學號已有學生紀錄，請重新核對。',MISSING:'找不到此學生紀錄。',ROSTER:'名冊已更新，請關閉視窗並更新紀錄。',AUTH:'登入已過期，請重新登入。',INVITE:'啟用碼不正確或已使用。',DENIED:'此帳戶沒有教師權限。',TAKEN:'請選用另一個未登記的帳戶。',LIMIT:'嘗試次數過多，請稍後再試。',FORMAT:'請檢查帳戶和密碼格式。',LOGIN:'請檢查帳戶、密碼或復原碼。'}
+const err={DEVICE:'請先用教師啟用碼啟用此瀏覽器。',CLASS:'請選擇有效班別及學號。',CONFLICT:'此學號有重複紀錄，請先為其中一個舊帳戶編配正確的學號。',OCCUPIED:'所選學號已有學生紀錄，請重新核對。',MISSING:'找不到此學生紀錄。',ROSTER:'名冊已更新，請關閉視窗並更新紀錄。',AUTH:'登入已過期，請重新登入。',INVITE:'啟用碼不正確或已使用。',DENIED:'此帳戶沒有教師權限。',TAKEN:'請選用另一個未登記的帳戶。',LIMIT:'嘗試次數過多，請稍後再試。',FORMAT:'請檢查帳戶和密碼格式。',LOGIN:'教師密碼不正確。'}
 async function api(action,fields={}){
  const res=await fetch('https://nltqzuhubqhwtfxwuupr.supabase.co'+'/functions/v1/star-pals',{method:'POST',headers:{apikey:'sb_publishable_lnFCcbPSjbJg_z6QG-KZUw__n6rnwll','Content-Type':'application/json'},body:JSON.stringify({action,token,...fields}),signal:AbortSignal.timeout(20000)})
  const x=await res.json()
@@ -14,8 +14,13 @@ async function api(action,fields={}){
  return x
 }
 function gate(mode='login'){
- const first=mode==='activate',reset=mode==='recover',title=first?'首次啟用':reset?'重設密碼':'教師登入'
- root.innerHTML='<article id="gate"><img src="trio.webp" alt=""><h1>'+title+'</h1><p class="note">查看班別進度、個人表現與錯題。</p><form>'+(first?'<label>一次性啟用碼<input required name="invite" type="password" autocomplete="off"></label>':'')+'<label>教師帳戶<input required name="name" pattern="[a-zA-Z][a-zA-Z0-9_]{3,19}" autocomplete="username" placeholder="英文字母開頭，4–20 個英數字或底線"></label>'+(reset?'<label>復原碼<input required autocomplete="off" name="code"></label>':'')+'<label>'+(reset?'新':'')+'密碼<input required name="pass" type="password" minlength="12" autocomplete="'+(mode==='login'?'current-password':'new-password')+'" placeholder="最少 12 個字元"></label><small class="warn">請勿使用常用密碼，或重用其他網站的密碼。</small><div id="err" role="alert"></div><button class="primary">'+title+'</button></form><div class="row">'+(mode==='login'?'<button class="plain" id="first">首次啟用</button><button class="plain" id="reset">忘記密碼</button>':'<button class="plain" id="back">返回登入</button>')+'</div></article>'
+ const first=mode==='activate',title=first?'啟用教師裝置':'教師登入'
+ root.innerHTML='<article id="gate"><img src="trio.webp" alt=""><h1>'+title+'</h1>'+
+  (first?'<p class="note">每個瀏覽器首次使用時，請輸入教師啟用碼及密碼。</p>':'')+
+  '<form>'+(first?'<label>教師啟用碼<input required name="invite" type="password" autocomplete="off"></label>':'')+
+  '<label>教師密碼<input required name="pass" type="password" autocomplete="current-password"></label>'+
+  '<div id="err" role="alert"></div><button class="primary">'+title+'</button></form>'+
+  '<div class="row">'+(first?'<button class="plain" id="back">返回登入</button>':'<button class="plain" id="first">啟用此瀏覽器</button>')+'</div></article>'
  if(mode==='login'){
  $('#gate').insertAdjacentHTML('beforeend','<button id="demo" style="width:100%;margin-top:10px">預覽分析室 · 模擬資料</button>')
  $('#demo').onclick=()=>{
@@ -36,18 +41,26 @@ function gate(mode='login'){
  init()
  }
  }
- if($('#first')){$('#first').onclick=()=>gate('activate');$('#reset').onclick=()=>gate('recover')}else $('#back').onclick=()=>gate()
+ if(first)$('#back').onclick=()=>gate()
+ else $('#first').onclick=()=>gate('activate')
  $('form').onsubmit=async e=>{
- e.preventDefault();const form=e.target,btn=form.querySelector('button');btn.disabled=true
- try{
- const x=await api(mode,Object.fromEntries(new FormData(form)))
- if(!x.staff){if(x.code){root.innerHTML='<article id="gate"><h2>學生密碼已重設</h2>請保存新復原碼，再返回遊戲登入。<p><code>'+esc(x.code)+'</code></p></article>';api('logout',{token:x.ticket}).catch(()=>{});return}if(x.ticket)api('logout',{token:x.ticket}).catch(()=>{});throw Error('DENIED')}
- token=x.ticket;sessionStorage.setItem(key,token);touch()
- if(x.code){root.innerHTML='<article id="gate"><h2>請妥善保存教師復原碼</h2><p>此碼只顯示一次，請勿分享。</p><p><code>'+esc(x.code)+'</code></p><button class="primary" id="saved">已保存，進入分析室</button></article>';$('#saved').onclick=init}
- else init()
- }catch(ex){form.querySelector('#err').textContent=err[ex.message]||'暫時無法連線，請稍後再試。';btn.disabled=false}
+  e.preventDefault()
+  const form=e.target,btn=form.querySelector('button'),fields=Object.fromEntries(new FormData(form))
+  btn.disabled=true
+  try{
+   const x=await api('teacherUnlock',{...fields,device:localStorage.getItem(deviceKey)})
+   if(!x.staff||!x.ticket)throw Error('DENIED')
+   if(x.device)localStorage.setItem(deviceKey,x.device)
+   token=x.ticket
+   sessionStorage.setItem(key,token)
+   init()
+  }catch(ex){
+   form.querySelector('#err').textContent=err[ex.message]||'暫時無法連線，請稍後再試。'
+   btn.disabled=false
+  }
  }
 }
+dialog.addEventListener('close',()=>{dialog.innerHTML=''})
 dialog.oncancel=e=>{if($('#dismiss')?.disabled)e.preventDefault()}
 function logout(){
  if(token)api('logout').catch(()=>{})
@@ -58,7 +71,7 @@ for(const e of ['keydown','pointerdown','wheel'])document.addEventListener(e,tou
 function init(){
  touch();$('#message').textContent=''
  $('#tools').innerHTML='<button id="out">登出</button>';$('#out').onclick=logout
- root.innerHTML='<div class="row"><h1>班級學習概覽</h1><section><small id="update"></small><button id="reload">更新紀錄</button><button class="primary" id="csv" disabled>匯出 CSV</button></section></div><article class="filters"><label>班別<select id="room">'+opts(['全部班別',...classes,'未編班'])+'</select></label><label>日期<select id="period">'+opts(['今天','近 7 天','近 30 天','全部日期','自訂日期'])+'</select></label><label>由<input type="date" id="from"></label><label>至<input type="date" id="to"></label><label>課題<select id="topic">'+opts(['全部課題',...subjects])+'</select></label><label>難度<select id="level">'+opts(['全部難度',...tiers])+'</select></label><label>模式<select id="mode">'+opts(['所有回合','正式挑戰','練習'])+'</select></label></article><div id="metrics"></div><article><h2>學生進度</h2><section class="filters"><label>搜尋學生<input type="search" id="find" placeholder="帳戶或學號"></label><label>跟進項目<select id="status">'+opts(['全部學生','未完成所有課題','答對率低於 60%','有使用提示','重複學號',...tags])+'</select></label><label>排序<select id="sort">'+opts(['班別及學號','答對率由低至高','錯題最多','最近作答'])+'</select></label><small id="size"></small></section><p class="note">點選學號查看逐題紀錄、開通登入或重設密碼。名冊預設每班 25 人。</p><div id="list" class="scroll"></div></article><p class="note">香港時間。答對率只計已交卷回合，重試會分開計算。進行中顯示最近作答或開始時間所在日期，離開並放棄的回合不會保存。訪客試玩不計入。</p>'
+ root.innerHTML='<div class="row"><h1>班級學習概覽</h1><section><small id="update"></small><button id="reload">更新紀錄</button><button class="primary" id="csv" disabled>匯出 CSV</button></section></div><article class="filters"><label>班別<select id="room">'+opts(['全部班別',...classes,'未編班'])+'</select></label><label>日期<select id="period">'+opts(['今天','近 7 天','近 30 天','全部日期','自訂日期'])+'</select></label><label>由<input type="date" id="from"></label><label>至<input type="date" id="to"></label><label>課題<select id="topic">'+opts(['全部課題',...subjects])+'</select></label><label>難度<select id="level">'+opts(['全部難度',...tiers])+'</select></label><label>模式<select id="mode">'+opts(['所有回合','正式挑戰','練習'])+'</select></label></article><div id="metrics"></div><article><h2>學生進度</h2><section class="filters"><label>搜尋學生<input type="search" id="find" placeholder="帳戶或學號"></label><label>跟進項目<select id="status">'+opts(['全部學生','未完成所有課題','答對率低於 60%','有使用提示','重複學號',...tags])+'</select></label><label>排序<select id="sort">'+opts(['班別及學號','答對率由低至高','錯題最多','最近作答'])+'</select></label><small id="size"></small></section><p class="note">點選學號查看逐題紀錄或發出重設密碼連結。名冊預設每班 25 人。</p><div id="list" class="scroll"></div></article><p class="note">香港時間。答對率只計已交卷回合，重試會分開計算。進行中顯示最近作答或開始時間所在日期，離開並放棄的回合不會保存。訪客試玩不計入。</p>'
  if(demo){$('#out').textContent='離開示範';$('#reload').hidden=true}
  $('#reload').onclick=refresh;$('#csv').onclick=csv
  $('#period').onchange=period
@@ -114,7 +127,7 @@ function render(){
  const sort=idx('sort')
  rows.sort((a,b)=>(sort===1?((a.n?a.ok/a.n:2)-(b.n?b.ok/b.n:2)):sort===2?b.wrong-a.wrong:sort===3?b.last-a.last:0)||(a.room||'Z').localeCompare(b.room||'Z')||a.seat-b.seat)
  $('#size').textContent='顯示 '+rows.length+' 列';$('#csv').disabled=!rows.length
- $('#list').innerHTML=lo&&hi&&lo>hi?'開始日期不能遲於結束日期。':!rows.length?'沒有符合條件的學生。':table(['學生',...ts.map(t=>subjects[t]),'過關／交卷','答對／總題','答對率','提示題數','平均每題','最近作答或開始'],rows.map((u,i)=>'<tr><td>'+(u.name?'<button class="plain" data-id="'+i+'">'+(u.room?u.room+' · '+u.seat+' 號':'未編班')+' ›</button>'+(u.name.startsWith('seat_')?'':'<br><small>'+esc(u.name)+'</small>')+(u.duplicate?' <span class="tag fail">重複</span>':''):(!demo?'<button class="plain" data-id="'+i+'">'+u.room+' · '+u.seat+' 號 ›</button>':u.room+' · '+u.seat+' 號'))+'</td>'+u.states.map((v,j)=>'<td>'+tag(v)+(u.a?.t===ts[j]?'<br><small>作答中 '+u.a.i+'/'+counts[u.a.d]+'</small>':'')+'</td>').join('')+(u.name?'<td>'+u.pass+' / '+u.runs.length+'</td><td>'+u.ok+' / '+u.n+'</td><td><b class="tag '+(u.n?u.ok/u.n<.6?'fail':'pass':'')+'">'+u.rate+'</b></td><td>'+u.help+'</td><td>'+u.avg+'</td><td>'+(u.last?time(u.last):'—')+'</td>':'<td colspan="6">—</td>')+'</tr>').join(''))
+ $('#list').innerHTML=lo&&hi&&lo>hi?'開始日期不能遲於結束日期。':!rows.length?'沒有符合條件的學生。':table(['學生',...ts.map(t=>subjects[t]),'過關／交卷','答對／總題','答對率','提示題數','平均每題','最近作答或開始'],rows.map((u,i)=>'<tr><td>'+(u.name?'<button class="plain" data-id="'+i+'">'+(u.room?u.room+' · '+u.seat+' 號':'未編班')+' ›</button>'+(u.name.startsWith('seat_')?'':'<br><small>'+esc(u.name)+'</small>')+(u.duplicate?' <span class="tag fail">重複</span>':''):u.room+' · '+u.seat+' 號')+'</td>'+u.states.map((v,j)=>'<td>'+tag(v)+(u.a?.t===ts[j]?'<br><small>作答中 '+u.a.i+'/'+counts[u.a.d]+'</small>':'')+'</td>').join('')+(u.name?'<td>'+u.pass+' / '+u.runs.length+'</td><td>'+u.ok+' / '+u.n+'</td><td><b class="tag '+(u.n?u.ok/u.n<.6?'fail':'pass':'')+'">'+u.rate+'</b></td><td>'+u.help+'</td><td>'+u.avg+'</td><td>'+(u.last?time(u.last):'—')+'</td>':'<td colspan="6">—</td>')+'</tr>').join(''))
  $('#list').onclick=e=>{let b=e.target.closest('[data-id]');if(b)detail(rows[b.dataset.id])}
 }
 function trend(runs){
@@ -140,32 +153,28 @@ function detail(u){
 function seatControls(student){
  const panel=$('#seatControl')
  const fields={room:student.room,seat:student.seat,name:student.name||''}
- const issueLabel=student.name?'重設密碼':'開通學生登入'
- if(student.room&&!student.duplicate){
-  panel.innerHTML='<button id="issue">'+issueLabel+'</button>'
-  $('#issue').onclick=()=>{
-   panel.innerHTML='<p class="warn">'+student.room+' · '+student.seat+' 號將收到一組由你轉交的臨時密碼，有效期為 7 日。'+
-     (student.name?'確認後，舊密碼及登入狀態會失效。學習進度會保留。':'首次登入時，學生須設定新密碼。')+'</p>'+
-     '<div class="row"><button id="issueConfirm" class="primary">確認'+issueLabel+'</button><button id="issueCancel">取消</button></div><div class="warn" id="seatError" hidden role="alert"></div>'
-   $('#issueCancel').onclick=()=>seatControls(student)
-   $('#issueConfirm').onclick=async()=>{
-    const confirm=$('#issueConfirm'),error=$('#seatError')
-    confirm.disabled=true
-    $('#issueCancel').disabled=true
-    $('#dismiss').disabled=true
-    try{
-     const {temporary}=await api('seatReset',fields)
-     if(!temporary)throw Error('SERVER')
-     panel.innerHTML='<p><strong>'+student.room+' · '+student.seat+' 號的臨時密碼</strong></p>'+
-      '<p><code id="temporary">'+esc(temporary)+'</code></p><p class="note">請私下交給該學生。臨時密碼只會顯示一次，7 日內有效。學生登入後須重新設定密碼。</p><button id="copyTemp">複製臨時密碼</button>'
-     $('#copyTemp').onclick=async()=>{
-      try{await navigator.clipboard.writeText(temporary);$('#copyTemp').textContent='已複製'}
-      catch{const range=document.createRange();range.selectNodeContents($('#temporary'));window.getSelection().removeAllRanges();window.getSelection().addRange(range)}
-     }
-     await refresh()
-    }catch(e){error.hidden=false;error.textContent=err[e.message]||'未能發出臨時密碼，請稍後再試。';confirm.disabled=false;$('#issueCancel').disabled=false}
-    finally{if($('#dismiss'))$('#dismiss').disabled=false}
-   }
+ if(student.name&&student.room&&!student.duplicate){
+  panel.innerHTML='<button id="issue">產生重設密碼連結</button><div id="seatFeedback" role="status"></div>'
+  $('#issue').onclick=async()=>{
+   const button=$('#issue'),feedback=$('#seatFeedback')
+   button.disabled=true
+   $('#dismiss').disabled=true
+   try{
+    const {reset}=await api('seatResetLink',fields)
+    if(!/^[a-f0-9]{48}$/.test(reset))throw Error('SERVER')
+    const resetURL=new URL('./',location.href)
+    resetURL.hash='reset='+reset
+    feedback.innerHTML='<p><strong>'+student.room+' · '+student.seat+' 號的重設連結</strong></p>'+
+     '<label>重設連結<input id="resetLink" type="text" readonly value="'+esc(resetURL.href)+'"></label>'+
+     '<p class="note">請私下交給該學生。連結可使用一次，24 小時內有效。學生設定新密碼後，舊密碼及登入狀態會失效。</p>'+
+     '<button id="copyReset">複製連結</button>'
+    $('#copyReset').onclick=async()=>{
+     try{await navigator.clipboard.writeText(resetURL.href);$('#copyReset').textContent='已複製'}
+     catch{$('#resetLink').select()}
+    }
+    button.textContent='重新產生連結'
+   }catch(e){feedback.textContent=err[e.message]||'未能產生連結，請稍後再試。'}
+   finally{button.disabled=false;if($('#dismiss'))$('#dismiss').disabled=false}
   }
  }
  if(student.name&&(!student.room||student.duplicate)){
