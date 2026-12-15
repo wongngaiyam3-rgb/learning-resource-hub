@@ -9,7 +9,7 @@ import {pets,isles,subjects,tiers,boxes,foods,quality,items,limits,counts,xp,bon
 import {pet,icon,fruit} from './art.js?v=109'
 import art from './arena.js'
 const $=s=>document.querySelector(s),app=$('#app'),pop=$('#pop'),toast=$('#toast'),base='https://nltqzuhubqhwtfxwuupr.supabase.co',apikey='sb_publishable_lnFCcbPSjbJg_z6QG-KZUw__n6rnwll',key='islepals_v1',demoKey='isle_guest_v1'
-let actionTimer,offlineCopy=null, s=null,session=JSON.parse(sessionStorage.getItem(key)||'null'),guest=false,today=day(),screen='title',busy=false,topic=0,tier=1,which=0,phase=0,fit=-1,showFood=false,review=null,selected=null,fxTimer,timer,voice=false,context,lastTouch=Date.now(),authMode='login',byMail=false,reminder=false
+let actionTimer,offlineCopy=null, s=null,session=JSON.parse(sessionStorage.getItem(key)||'null'),guest=false,today=day(),screen='title',busy=false,topic=0,tier=1,which=0,phase=0,fit=-1,showFood=false,review=null,selected=null,fxTimer,timer,voice=false,context,lastTouch=Date.now(),authMode='login',profile=null,reminder=false
 const stages=['幼年期','少年期','成熟期'],label=['頭飾','頸飾','背飾','軌跡'],modes=['摸摸頭','碰掌','迎接','合照'],escaped=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),claimed=t=>!!s.claims[today+'/'+t],button=(id,txt,cls='btn')=>'<button type="button" class="'+cls+'" data-act="'+id+'">'+txt+'</button>',round=(id,name,i=id)=>'<button data-act="'+id+'" class="round" aria-label="'+name+'" title="'+name+'">'+icon(i)+'</button>',meter=x=>'<div class="meter"><i style="width:'+Math.min(100,x*100)+'%"></i></div>',tex=(k,v)=>'<div class="row"><span>'+k+'</span><strong>'+v+'</strong></div>'
 function tell(msg){clearTimeout(timer);if(pop.open)pop.append(toast);else document.body.append(toast);toast.textContent=msg;toast.className='show';timer=setTimeout(()=>toast.className='',3800)}
 function shut(){if(pop.contains(toast))document.body.append(toast);pop.close()}
@@ -24,7 +24,7 @@ function sound(notes=[523,659]){
  try{context??=new AudioContext();context.resume();notes.forEach((n,i)=>{let osc=context.createOscillator(),a=context.createGain(),t=context.currentTime+.115*i;osc.frequency.value=n;a.gain.setValueAtTime(.034,t);a.gain.exponentialRampToValueAtTime(.0001,t+.28);osc.connect(a).connect(context.destination);osc.start(t);osc.stop(t+.3)})}catch{}
 }
 const soundBtn=()=>round('sound',voice?'關閉聲音':'開啟聲音',voice?'sound':'mute')
-function bar(name='',back='home'){return '<header>'+(name?button(back,icon('back')+name,'pill'):'<div class="brand">'+icon('compass')+'<span>星空夥伴</span></div>')+'<div class="tools">'+soundBtn()+round('help','玩法說明')+(s?round('settings','帳戶及設定','gear'):button('login',icon('user')+'登入','pill'))+'</div></header>'}
+function bar(name='',back='home'){return '<header>'+(name?button(back,icon('back')+name,'pill'):'<div class="brand">'+icon('compass')+'<span>星空夥伴</span></div>')+'<div class="tools">'+soundBtn()+round('help','玩法說明')+(s?round('settings','帳戶及設定','gear'):'<a class="pill teacherEntry" href="./teacher.html">教師</a>'+button('login',icon('user')+'登入','pill'))+'</div></header>'}
 function title(){
  screen='title';s=null
  app.innerHTML='<div class="hero">'+bar()+'<div class="starfield" aria-hidden="true">'+Array.from({length:19},(_,i)=>'<i style="top:'+((i*53)%61+10)+'%;left:'+((i*71)%95+2)+'%;animation-delay:-'+i*.33+'s;font-size:'+(12+i%3*7)+'px">✦</i>').join('')+'</div><div class="logo"><b class="spark left">✦</b><h1>浮空島<span>數學</span>冒險</h1><b class="spark">✦</b><div class="ribbon"><i>✦</i> 星空夥伴 <i>✦</i></div></div><img class="trio" src="trio.webp" alt="晨曦小狐、雲朵小飛龍和月芽探險兔"><div class="col start">'+button('register',icon('compass')+'開始冒險<b>›</b>','btn gold big')+button('guest',icon('play')+(localStorage.getItem(demoKey)?'繼續試玩':'訪客試玩'),'pill')+'</div></div>'
@@ -35,17 +35,12 @@ async function request(url,body,extra={}){
  try{const res=await fetch(base+url,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',apikey,...extra},body:JSON.stringify(body)});let x=await res.json();if(!res.ok)throw Error(x.msg||x.message||'SERVER');return x}finally{clearTimeout(timeout)}
 }
 async function cloud(action,fields={}){
- if(session?.emailToken&&Date.now()>session.until){
- let x=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh}).catch(()=>{throw Error('AUTH')})
- emailSession(x)
- }
- const body={action,...fields,token:session?.token,emailToken:session?.emailToken}
+ const body={action,...fields,token:session?.token}
  let r=await request('/functions/v1/star-pals',body).catch(e=>{if(action==='play')return request('/functions/v1/star-pals',body);throw e})
  if(r.error)throw Error(r.error)
  return r
 }
-function emailSession(x){session={emailToken:x.access_token,refresh:x.refresh_token,until:Date.now()+(x.expires_in-60)*1000};sessionStorage.setItem(key,JSON.stringify(session))}
-function update(r){s=r.state;today=r.today}
+function update(r){if(r.staff)throw Error('請使用教師入口登入。');profile=r.profile;s=r.state;today=r.today}
 function local(){return JSON.parse(localStorage.getItem(demoKey)||'null')||initial()}
 function readGuest(){let x=local();s=view(x);today=day()}
 async function change(type,props={}){
@@ -55,28 +50,20 @@ async function change(type,props={}){
  else update(await cloud('play',{rev:s.rev,op:crypto.randomUUID(),cmd}))
 }
 function exit(){offlineCopy=null;shut();guest=false;sessionStorage.removeItem(key);session=null;showFood=false;review=null;title()}
+const roomFields=()=>'<div class="classPick"><label>班別<select required name="room"><option value="">選擇班別</option>'+['4A','4B','4C'].map(c=>'<option '+(profile?.room===c?'selected':'')+'>'+c+'</option>').join('')+'</select></label><label>學號<select required name="seat"><option value="">選擇學號</option>'+Array.from({length:25},(_,i)=>'<option '+(profile?.seat===i+1?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></label></div><small>老師可按班別和學號查閱你的作答及進度。請填自己的資料。</small>'
 function auth(mode){
- authMode=mode;let reg=mode==='register',rec=mode==='recover',pw=mode==='pw',text=reg?'登記帳戶':rec?'找回帳戶':pw?'設定新密碼':'登入'
- modal('<h2>'+text+'</h2>'+(pw?'':'<div class="tabs">'+button('userMode','自設帳號','tab '+(!byMail?'on':''))+button('mailMode','電郵','tab '+(byMail?'on':''))+'</div>')+'<form id="auth">'+(pw?'':byMail?'<label>電郵<input name="email" required type="email" autocomplete="email" placeholder="name@example.com"></label>':'<label>冒險帳號<input name="name" minlength="4" maxlength="20" required pattern="[a-zA-Z][a-zA-Z0-9_]{3,19}" autocomplete="username" autocapitalize="none" placeholder="英文字母開頭，4–20 個英數字或底線"></label>')+(rec&&!byMail?'<label>復原碼<input name="code" required autocomplete="off"></label>':'')+(rec&&byMail?'':'<label>'+(rec||pw?'新':'')+'密碼<input name="pass" required type="password" minlength="12" autocomplete="'+(mode==='login'?'current-password':'new-password')+'" placeholder="最少 12 個字元"></label>')+(reg?'<p class="sub">請勿使用真名。'+(byMail?'需要完成電郵驗證。':'請保存登記後的復原碼。')+'我們只用帳戶儲存夥伴、道具及學習紀錄。</p><label><input type="checkbox" required> 我已獲家長或老師同意使用。</label>':'')+'<div id="err" class="error" role="alert"></div><button class="btn gold wide">'+(rec&&byMail?'發送重設電郵':text)+'</button></form>'+(pw?'':button(reg?'login':'register',reg?'已有帳戶？登入':'登記新帳戶','link')+(mode==='login'?button('recover','忘記密碼','link'):'')+button('privacy','私隱說明','link')))
+ authMode=mode
+ const reg=mode==='register',rec=mode==='recover',edit=mode==='enrol',text=reg?'登記帳戶':rec?'重設密碼':edit?'更新班別及學號':'登入'
+ modal('<h2>'+text+'</h2><form id="auth">'+(reg||edit?roomFields():'')+(edit?'':'<label>冒險帳戶<input name="name" minlength="4" maxlength="20" required pattern="[a-zA-Z][a-zA-Z0-9_]{3,19}" autocomplete="username" autocapitalize="none" placeholder="英文字母開頭，4–20 個英數字或底線"></label>'+(rec?'<label>復原碼<input name="code" required autocomplete="off"></label>':'')+'<label>'+(rec?'新':'')+'密碼<input name="pass" required type="password" minlength="12" autocomplete="'+(mode==='login'?'current-password':'new-password')+'" placeholder="最少 12 個字元"></label><p class="pwHint">請勿使用常用密碼，或重用學校及其他網站的密碼。</p>')+(reg?'<small>請勿用真名。登記後請保存復原碼。</small><label><input type="checkbox" required> 我已獲家長或老師同意使用。</label>':'')+'<div id="err" class="error" role="alert"></div><button class="btn gold wide">'+text+'</button></form>'+(edit?'':button(reg||rec?'login':'register',reg||rec?'返回登入':'登記新帳戶','link')+(mode==='login'?button('recover','忘記密碼','link'):'')+button('privacy','私隱說明','link')))
 }
 async function submit(form){
- let data=Object.fromEntries(new FormData(form)),r
- if(byMail){
- const email=data.email,password=data.pass,go='?redirect_to='+encodeURIComponent(location.origin+location.pathname)
- if(authMode==='pw'){
- const result=await fetch(base+'/auth/v1/user',{method:'PUT',headers:{apikey,Authorization:'Bearer '+session.emailToken,'Content-Type':'application/json'},body:JSON.stringify({password})})
- if(!result.ok)throw Error('未能更改密碼，請重新申請電郵連結。')
- }else{
- const path=authMode==='register'?'signup'+go:authMode==='recover'?'recover'+go:'token?grant_type=password'
- let x=await request('/auth/v1/'+path,{email,password})
- if(!x.access_token){modal('<h2>請檢查郵箱</h2><p>請從郵件中的連結完成驗證或重設密碼。若未收到，請檢查垃圾郵件或改用自設帳號。</p>'+button('login','返回登入'));return}
- emailSession(x)
- }
- r=await cloud('read')
- }else{
- r=await cloud(authMode,data);session={token:r.ticket};sessionStorage.setItem(key,JSON.stringify(session))
- }
+ const data=Object.fromEntries(new FormData(form))
+ const r=await cloud(authMode,data)
+ if(authMode==='enrol'){profile=r.profile;shut();return tell('已更新班別及學號')}
+ if(r.staff){sessionStorage.setItem('teacher110',r.ticket);if(r.code){modal('<h2>請保存新的教師復原碼</h2><code>'+escaped(r.code)+'</code><p><a href="./teacher.html">進入教師分析室</a></p>',false,true)}else location.replace('./teacher.html');return}
+ session={token:r.ticket};sessionStorage.setItem(key,JSON.stringify(session))
  guest=false;update(r);enter()
+ if(!r.profile&&!r.code)auth('enrol')
  if(r.code)modal('<h2>保存你的復原碼</h2><p>忘記密碼時，請用帳號和以下復原碼重設。請交給家長保管，勿告訴其他人。</p><div class="paper token">'+escaped(r.code)+'</div>'+button('continue','我已保存','btn gold'),false,true)
 }
 function enter(){shut();lastTouch=Date.now();which=0;phase=0;showFood=false;review=null;if(s.pet===null)return choose()
@@ -174,7 +161,7 @@ function help(){
 }
 function offlinePrompt(){modal('<h2>網絡暫時中斷</h2><p>已同步的進度會保留。現在可以進行離線練習，練習不會發放寶箱、寫入學習冊或改變原有冒險。</p>'+button('offline','開始離線練習','btn gold')+button('close','取消','link'))}
 function settings(){
- modal('<h2>帳戶及設定</h2><p>'+(guest?'訪客進度只儲存在本機，不會轉移到正式帳戶。':'個人帳戶 · 進度儲存在雲端')+'</p><div class="list">'+button('sync','重新同步進度','ghost')+button('motion',document.body.classList.contains('quiet')?'恢復動態':'減少動態','ghost')+button('help','玩法及成長說明','ghost')+button('privacy','私隱說明','ghost')+(guest?button('clear','清除本機試玩紀錄','ghost'):'')+'</div>'+button('logout',guest?'返回標題':'登出','btn gold'))
+ modal('<h2>帳戶及設定</h2><p>'+(guest?'訪客進度只儲存在本機，不會轉移到正式帳戶。':'個人帳戶 · 進度儲存在雲端')+'</p><div class="list">'+(guest?'':button('enrol',profile?profile.room+' · '+profile.seat+' 號　更改班別及學號':'補填班別及學號','ghost'))+button('sync','重新同步進度','ghost')+button('motion',document.body.classList.contains('quiet')?'恢復動態':'減少動態','ghost')+button('help','玩法及成長說明','ghost')+button('privacy','私隱說明','ghost')+(guest?button('clear','清除本機試玩紀錄','ghost'):'')+'</div>'+button('logout',guest?'返回標題':'登出','btn gold'))
 }
 async function refresh(){if(offlineCopy)return;if(guest)readGuest();else update(await cloud('read'))}
 async function act(k,v,point){
@@ -195,12 +182,12 @@ async function act(k,v,point){
  if(k==='close'){shut();return}
  if(k==='sound'){voice=!voice;sound();document.querySelectorAll('[data-act="sound"]').forEach(b=>b.outerHTML=soundBtn());return}
  if(k==='help')return help()
- if(k==='privacy')return modal('<h2>私隱說明</h2><div class="record"><p>本遊戲用帳號識別你的夥伴，保存學習紀錄、作答時間、寶物及進度。請勿使用真名或填寫學號。自設帳號毋須電郵。</p><p>正式帳戶資料由 Supabase 處理，供本人學習、帳戶復原及營運支援。最近紀錄可在學習冊查看。沒有公開排名或聊天。</p><p>如要查閱、更正或刪除帳戶資料，請向提供遊戲的老師或營運者提出。用共用裝置時，完成後請登出。訪客可在設定清除本機紀錄。</p></div>'+button('close','知道了'))
+ if(k==='privacy')return modal('<h2>私隱說明</h2><div class="record"><p>本遊戲用帳號識別你的夥伴，保存學習紀錄、作答時間、寶物及進度。請勿使用真名。老師可按班別和學號查看詳細作答紀錄。</p><p>正式帳戶資料由 Supabase 處理，供本人學習、帳戶復原及營運支援。最近紀錄可在學習冊查看。沒有公開排名或聊天。</p><p>如要查閱、更正或刪除帳戶資料，請向提供遊戲的老師或營運者提出。用共用裝置時，完成後請登出。訪客可在設定清除本機紀錄。</p></div>'+button('close','知道了'))
  if(['register','login','recover'].includes(k))return auth(k)
- if(k==='userMode'||k==='mailMode'){byMail=k==='mailMode';return auth(authMode)}
+ if(k==='enrol')return auth('enrol')
  if(k==='guest'){session=null;sessionStorage.removeItem(key);guest=true;readGuest();enter();return tell('訪客試玩 · 進度只留在此瀏覽器')}
  if(k==='continue'){enter();return}
- if(k==='logout'){if(session){if(session.emailToken)fetch(base+'/auth/v1/logout',{method:'POST',headers:{apikey,Authorization:'Bearer '+session.emailToken}}).catch(()=>{});else cloud('logout').catch(()=>{})}return exit()}
+ if(k==='logout'){if(session)cloud('logout').catch(()=>{});profile=null;return exit()}
  if(k==='clear')return modal('<h2>清除試玩進度？</h2><p>本機訪客的所有紀錄都會消失，無法復原。</p>'+button('erase','確定清除')+button('close','取消','link'))
  if(k==='erase'&&guest){localStorage.removeItem(demoKey);return exit()}
  if(k==='settings')return settings()
@@ -278,8 +265,8 @@ document.addEventListener('pointerup',endDrag);document.addEventListener('pointe
 setInterval(()=>{if(!s||busy)return;if(!guest&&Date.now()-lastTouch>1080000&&!reminder){reminder=true;tell('兩分鐘後將自動登出。請點一下畫面繼續。')}if(!guest&&Date.now()-lastTouch>1200000){exit();tell('閒置時間已達 20 分鐘，請重新登入。');return}if(today!==day()&&!busy&&!pop.open&&['home','map'].includes(screen))run(async()=>{await refresh();screen==='map'?map():home()})},15000)
 window.addEventListener('storage',e=>{if(guest&&e.key===demoKey&&!busy){readGuest();enter()}})
 async function boot(){
- const q=new URLSearchParams(location.hash.slice(1))
- if(q.get('access_token')){history.replaceState(null,'',location.pathname);emailSession(Object.fromEntries(q));if(q.get('type')==='recovery'){byMail=true;auth('pw');return}}
+ if(location.hash)history.replaceState(null,'',location.pathname)
+ if(!session?.token){session=null;sessionStorage.removeItem(key)}
  if(session){await refresh();enter()}
 }
 title();run(boot)
