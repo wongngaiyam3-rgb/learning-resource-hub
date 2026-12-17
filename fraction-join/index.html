@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分數拼拼看｜小五數學</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fc;color:#1c2949;font:17px/1.55 "PingFang HK","Microsoft JhengHei",system-ui,sans-serif}
+header{background:white;border-bottom:1px solid #e2e5f0}
+nav,main{max-width:1190px;margin:auto;padding:0 3vw}
+nav,.row,.controls,.formula,.actions,.tabs,.heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{height:58px;font-weight:750}nav span{margin-left:auto;font-size:15px}
+.logo{background:conic-gradient(#a99afa 25%,#5948bd 0 50%,#ffbc68 0 75%,#76cfee 0);width:29px;height:29px;border-radius:8px}
+.heading, .row{justify-content:space-between}
+.heading{margin:20px 0 16px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4vw,46px);line-height:1.2;letter-spacing:-1px}h1 span{color:#6051bb}h2{font-size:20px}h3{font-size:17px}
+button,input,select{font:inherit;color:inherit;font-weight:650;background:white;border:1px solid #cdd4e7;border-radius:11px;min-height:44px;cursor:pointer}
+button,select{padding:8px 14px}button{color:#5345a5;touch-action:manipulation}
+button:disabled{opacity:.43;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f6aa38;outline-offset:2px}
+.tabs{background:#e9e8f9;border-radius:14px;padding:5px;gap:3px}
+.tabs button{border:0;background:transparent}
+.tabs [aria-pressed=true],.primary{background:#5949b5;color:white;border-color:#5949b5;box-shadow:0 2px 4px #3029751c}
+section{border:1px solid #dee3ef;background:white;border-radius:20px;margin-bottom:16px;padding:20px 24px;box-shadow:0 4px 16px #33446604}
+.controls{gap:18px;padding-block:13px}
+.formula{font-size:25px;gap:14px;flex-wrap:nowrap}
+input{width:62px;text-align:center;font-size:23px;padding:0;color:#096d9d}
+#times{color:#ae5406}.frac{display:inline-grid;vertical-align:middle;line-height:1.2;text-align:center;gap:2px;min-width:1.1em;font-weight:700}
+.frac>:first-child{border-bottom:2px solid;padding-bottom:3px}
+#entry{display:flex;align-items:center;gap:5px;color:#086f9a}
+#order{display:flex;align-items:center;gap:14px}
+.reverse #times{order:3}.reverse #cross{order:2}
+[hidden]{display:none!important}
+.examples{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+small,.muted{color:#5b6781;font-size:15px}
+#error{width:100%;color:#ab2d43}
+#instruction{margin:9px 0 16px;font-weight:600}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{padding:16px 18px;border-radius:15px;background:#f3f8fe;border:1px solid #d6e5f5;min-width:0}
+.panel:last-child{background:#effbf6;border-color:#c3eadb}
+.panel h3{color:#145f8f}.panel:last-child h3{color:#087454}
+.stack{max-height:340px;overflow:auto;display:grid;grid-auto-rows:max-content;gap:7px;padding:14px 0 5px;align-content:start}
+.strip{display:grid;grid-template-columns:repeat(var(--parts),minmax(0,1fr));border:2px solid #418ab3;border-radius:7px;overflow:hidden;min-height:44px;background:white}
+.cell{display:grid;place-items:center;border-left:1px solid #5593b5;min-width:0;font:bold clamp(12px,1.5vw,17px) system-ui}
+.cell:first-child{border:0}.filled{background:#96daf8}.taken{background:#c2eedd;color:#095b45}
+#target .strip{border-color:#158261}#target .cell{border-color:#49a58a}#target .filled{background:#39bc95;color:#093e32}
+.number{background:white;color:#075d46;display:grid;place-items:center;border-radius:50%;width:min(85%,30px);aspect-ratio:1;box-shadow:0 0 0 1px #147658}
+.pick{cursor:pointer;touch-action:manipulation}.pick:hover{box-shadow:inset 0 0 0 2px #176eac;background-color:#d4effe}
+.actions{justify-content:center;margin-top:18px;gap:9px}
+#count{background:#087a59;color:white;border-color:#087a59}
+#progress{font-size:16px;color:#514599;background:#efedfe;border-radius:20px;padding:5px 13px;font-weight:700}
+#sum{font-size:21px;color:#087656;font-weight:700;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}
+article{padding:15px;background:#f2f7fd;border:1px solid #dce7f7;border-radius:15px}
+article:nth-child(2){background:#effbf6;border-color:#c3eadb}article:last-child{background:#f5f4ff;border-color:#ddd9fa}
+article p{margin-top:9px}.math{font-size:21px;font-weight:700;display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:12px}
+.teal{color:#087657}.blue{color:#086c9c}.orange{color:#a54e05}
+#source .bundle{display:grid;gap:3px;padding:3px;border-radius:9px}
+.bundle+.bundle{border-top:1px solid #c8ddee}
+#source .bundle .strip{min-height:36px}
+#source .bundle.pick .strip{min-height:44px}
+#source .bundle.done{opacity:.68}
+@media(max-width:950px){.examples{margin-left:0}.controls{gap:12px}.panel{padding:12px}.panels{gap:10px}section{padding:16px}.cards{grid-template-columns:1fr 1fr}.cards article:last-child{grid-column:1/-1}}
+@media(max-width:700px){.panels,.cards{grid-template-columns:1fr}.heading{margin:14px 0}.tabs{width:100%}.tabs button{flex:1;padding:7px 3px;font-size:16px}.controls h2{width:100%}button,select{padding:8px 10px}.formula,#order{gap:7px}input{width:48px}.panel{padding:11px}section{padding:13px}.actions{gap:6px}.examples label{font-size:15px}#examples{max-width:62vw}.cell{font-size:12px}.number{width:min(100%,28px)}}
+</style>
+</head>
+<body>
+<header><nav><i class="logo"></i>數學探索室<span>小五數學 · 分數乘法</span></nav></header>
+<main>
+<div class="heading"><h1>分數<span>拼拼看</span></h1><div class="tabs" aria-label="乘法次序"><button id="first" aria-pressed="true">整數 × 分數</button><button id="second" aria-pressed="false">分數 × 整數</button></div></div>
+<section class="controls">
+<h2>設定算式</h2>
+<form id="form" class="formula">
+<div id="order">
+<input id="times" aria-label="整數" inputmode="numeric" value="3" maxlength="2">
+<span id="cross">×</span>
+<div id="entry"><input id="whole" aria-label="帶分數的整數部分" inputmode="numeric" value="1" maxlength="1" hidden>
+<div class="frac"><div><input id="num" aria-label="分子" inputmode="numeric" value="3" maxlength="2"></div><input id="den" aria-label="分母" inputmode="numeric" value="10" maxlength="2"></div></div>
+</div>
+<button class="primary" style="font-size:16px">更新圖形</button>
+</form>
+<div class="examples"><label for="examples">試一試</label><select id="examples"><option value="">選擇例題</option></select><button id="mixed">輸入帶分數</button></div>
+<div id="error" role="alert" hidden></div>
+</section>
+<section>
+<div class="row"><h2>紙帶操作區</h2><span id="progress" aria-live="polite"></span></div>
+<div id="instruction"></div>
+<div class="panels">
+<div class="panel"><div class="row"><h3 id="sourceTitle"></h3><small id="unit"></small></div><div class="stack" id="source"></div></div>
+<div class="panel"><div class="row"><h3>拼在一起</h3><small>每條完整紙帶代表 1</small></div><div class="stack" id="target"></div><div id="sum" aria-live="polite"></div></div>
+</div>
+<div class="actions"><button id="next" class="primary"></button><button id="all">全部拼合</button><button id="count">自動逐格數</button><button id="clear">清除數字</button><button id="reset">重新開始</button></div>
+</section>
+<section id="steps" hidden><div class="row"><h2>由圖像連結到算式</h2><b class="teal">分子乘整數，分母不變</b></div><div id="cards" class="cards"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const frac=(n,d)=>'<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';
+const mixedNumber=(w,n,d)=>(w?String(w)+' ':'')+frac(n,d);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const presets=[[0,3,10,3],[0,3,7,2],[0,3,4,6],[0,5,6,8],[0,3,5,25],[1,1,4,3],[2,2,3,4],[1,1,10,15],[0,3,8,10],[0,5,12,8],[0,2,9,6],[4,1,2,5],[2,1,6,4],[1,4,9,15]];
+let reverse=false,whole=0,num=3,den=10,times=3;
+let chosen=new Set(),timer=null,marks=[];
+function updateMenu(){
+ $('examples').length=1;
+ presets.forEach(([w,n,d,t],i)=>{
+  if(w&&!reverse)return;
+  const f=(w?w+' 又 ':'')+n+'/'+d;
+  $('examples').add(new Option(reverse?f+' × '+t:t+' × '+f,String(i)));
+ });
+}
+function answer(n,d){
+ const k=gcd(n,d),a=n/k,b=d/k;
+ if(b===1)return String(a);
+ return a>b?mixedNumber(Math.floor(a/b),a%b,b):frac(a,b);
+}
+function clearCount(){
+ clearTimeout(timer);
+ timer=null;
+ marks.forEach(mark=>mark.remove());
+ marks=[];
+ $('clear').disabled=true;
+ $('count').disabled=chosen.size===0;
+}
+function count(){
+ clearCount();
+ const cells=[...$('target').querySelectorAll('.filled')];
+ if(!cells.length)return;
+ $('count').disabled=true;
+ $('clear').disabled=false;
+ $('target').scrollTop=0;
+ let i=0;
+ function tick(){
+  const badge=document.createElement('span');
+  badge.className='number';
+  badge.textContent=String(i+1);
+  cells[i].append(badge);
+  const stack=$('target');
+  if(badge.getBoundingClientRect().bottom>stack.getBoundingClientRect().bottom)stack.scrollTop+=48;
+  marks.push(badge);
+  i++;
+  if(i<cells.length)timer=setTimeout(tick,Math.min(480,Math.max(65,10000/cells.length)));
+  else{$('count').disabled=false;timer=null}
+ }
+ tick();
+}
+function strip(filled){
+ const bar=document.createElement('div');
+ bar.className='strip';
+ for(let i=0;i<den;i++){
+  const cell=document.createElement('div');
+  cell.className='cell'+(i<filled?' filled':'');
+  bar.append(cell);
+ }
+ return bar;
+}
+function selectable(el,index,label){
+ el.classList.add('pick');
+ el.setAttribute('role','button');
+ el.setAttribute('aria-label',label);
+ el.tabIndex=0;
+ el.onclick=()=>choose(index);
+ el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(index)}};
+}
+function drawSource(){
+ const source=$('source');
+ const offset=source.scrollTop;
+ source.replaceChildren();
+ if(reverse){
+  for(let i=0;i<times;i++){
+   const group=document.createElement('div');
+   group.className='bundle';
+   for(let j=0;j<whole;j++)group.append(strip(den));
+   group.append(strip(num));
+   if(chosen.has(i)){
+    group.classList.add('done');
+    group.querySelectorAll('.filled').forEach(cell=>cell.className='cell taken');
+   }else selectable(group,i,'拼上第 '+(i+1)+' 份');
+   source.append(group);
+  }
+ }else{
+  for(let i=0;i<times;i++){
+   const bar=strip(0);
+   [...bar.children].forEach((cell,col)=>{
+    if(chosen.has(col))cell.classList.add('taken');
+    else if(chosen.size<num)selectable(cell,col,'選取第 '+(col+1)+' 直行');
+   });
+   source.append(bar);
+  }
+ }
+ source.scrollTop=offset;
+}
+function explain(){
+ const top=whole*den+num,total=top*times;
+ const f=mixedNumber(whole,num,den);
+ const expression=reverse?f+' × '+times:times+' × '+f;
+ const step1=reverse?'每份的着色部分有 '+top+' 格，共有 '+times+' 份。':'把 '+times+' 條紙帶一起平均分成 '+den+' 份，每直行有 '+times+' 格。';
+ const step2=reverse?'把 '+times+' 份着色部分拼在一起。':'取其中 '+num+' 直行，拼成綠色紙帶。';
+ const calculation=reverse?top+' × '+times:times+' × '+num;
+ const addition=reverse&&times<=6?'<div class="math">'+Array(times).fill(frac(top,den)).join(' + ')+'</div>':'';
+ const extra=whole?'先把帶分數化為假分數。<div class="math">'+f+' = '+frac(whole+' × '+den+' + '+num,den)+' = '+frac(top,den)+'</div>':'';
+ const final=answer(total,den);
+ const reduced=final===frac(total,den)?'':' = '+final;
+ $('cards').innerHTML='<article><h3>① 看每一格</h3><p>每條紙帶平均分成 '+den+' 格，每格代表 '+frac(1,den)+'。</p>'+extra+'<p>'+step1+'</p></article>'+
+ '<article><h3>② 數一數着色格</h3><p>'+step2+'</p>'+addition+'<div class="math teal">'+calculation+' = '+total+' 格</div><p>每格的大小相同，所以分母仍是 '+den+'。</p></article>'+
+ '<article><h3>③ 寫出乘法算式</h3><div class="math"><span>'+expression+'</span><span>= '+frac(calculation,den)+'</span><span>= '+frac(total,den)+'</span><span class="teal">'+reduced+'</span></div></article>';
+}
+function render(){
+ clearCount();
+ const goal=reverse?times:num;
+ const done=chosen.size===goal;
+ const quantity=chosen.size*(reverse?whole*den+num:times);
+ const f=mixedNumber(whole,num,den);
+ $('progress').textContent=(reverse?'已拼合 ':'已選取 ')+chosen.size+' / '+goal+(reverse?' 份':' 直行');
+ $('instruction').innerHTML=reverse?'點按有藍色的紙帶，把 '+times+' 份 '+f+' 拼在一起。':'求 '+times+' 的 '+f+'。點按任一格，選取整個直行，共選 '+num+' 直行。';
+ $('unit').innerHTML='每格代表 '+frac(1,den);
+ $('sourceTitle').textContent=reverse?'每份的着色部分相同':times+' 條紙帶，每條代表 1';
+ $('next').textContent=reverse?'拼上下一份':'選取下一直行';
+ $('next').disabled=$('all').disabled=done;
+ document.documentElement.style.setProperty('--parts',den);
+ drawSource();
+ $('target').replaceChildren();
+ for(let i=0;i<Math.max(1,Math.ceil(quantity/den));i++)$('target').append(strip(Math.min(den,quantity-i*den)));
+ $('target').scrollTop=$('target').scrollHeight;
+ $('sum').innerHTML=quantity?'已拼合 '+quantity+' 格，共 '+frac(quantity,den)+(done&&answer(quantity,den)!==frac(quantity,den)?' = '+answer(quantity,den):''):'';
+ $('steps').hidden=!done;
+ if(done)explain();
+}
+function choose(i){
+ if(!chosen.has(i)&&chosen.size<(reverse?times:num)){chosen.add(i);render()}
+}
+function next(){
+ let i=0;
+ while(chosen.has(i))i++;
+ choose(i);
+}
+function reset(){chosen.clear();render();$('source').scrollTop=0;$('target').scrollTop=0}
+function apply(){
+ const fields=['times','num','den'];
+ if(!$('whole').hidden)fields.push('whole');
+ const t=Number($('times').value),n=Number($('num').value),d=Number($('den').value),w=$('whole').hidden?0:Number($('whole').value);
+ if(fields.some(id=>!/^\d+$/.test($(id).value))||t<1||t>25||n<1||n>=d||d>12||w>4||(!$('whole').hidden&&w<1)){
+  $('error').textContent='整數可填 1 至 25，分母可填 2 至 12，分子須大於 0 並小於分母。帶分數的整數部分可填 1 至 4。';
+  $('error').hidden=false;
+  return false;
+ }
+ $('error').hidden=true;
+ times=t;num=n;den=d;whole=w;
+ reset();
+ return true;
+}
+function mode(isReverse){
+ reverse=isReverse;
+ $('order').classList.toggle('reverse',reverse);
+ $('first').setAttribute('aria-pressed',!reverse);
+ $('second').setAttribute('aria-pressed',reverse);
+ $('mixed').hidden=!reverse;
+ updateMenu();
+}
+function loadExample([w,n,d,t]){
+ $('whole').hidden=!w;
+ $('whole').value=w||1;
+ $('mixed').textContent=w?'改用真分數':'輸入帶分數';
+ $('num').value=n;$('den').value=d;$('times').value=t;
+ apply();
+}
+$('first').onclick=()=>{
+ if(!reverse)return;
+ mode(false);
+ loadExample([0,num,den,times]);
+};
+$('second').onclick=()=>{
+ if(reverse)return;
+ mode(true);
+ loadExample([0,num,den,times]);
+};
+$('mixed').onclick=()=>{
+ $('whole').hidden=!$('whole').hidden;
+ $('mixed').textContent=$('whole').hidden?'輸入帶分數':'改用真分數';
+ $('examples').value='';
+ apply();
+};
+$('form').onsubmit=e=>{e.preventDefault();$('examples').value='';apply()};
+$('examples').onchange=e=>{
+ if(e.target.value==='')return;
+ const index=Number(e.target.value);
+
+ loadExample(presets[index]);
+};
+$('next').onclick=next;
+$('all').onclick=()=>{chosen=new Set(Array.from({length:reverse?times:num},(_,i)=>i));render()};
+$('count').onclick=count;
+$('clear').onclick=clearCount;
+$('reset').onclick=reset;
+mode(false);
+render();
+</script>
+</body>
+</html>
