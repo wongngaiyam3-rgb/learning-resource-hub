@@ -5,7 +5,7 @@ import {jewel} from './treasures.js?v=107'
 let shelf=0,entry=0,tryStage=0,shelfScroll=0
 function showEntry(){modal(examine(s,entry,shelf,tryStage),true)}
 import {reach} from './rig.js'
-import {pets,isles,subjects,tiers,boxes,foods,quality,items,limits,counts,xp,bond,stage,day,initial,play,view} from './core.js?v=106'
+import {pets,isles,subjects,topicDescription,tiers,boxes,foods,quality,items,limits,counts,xp,bond,stage,day,initial,play,view} from './core.js?v=114'
 import {pet,icon,fruit} from './art.js?v=109'
 import art from './arena.js'
 const $=s=>document.querySelector(s),app=$('#app'),pop=$('#pop'),toast=$('#toast'),base='https://nltqzuhubqhwtfxwuupr.supabase.co',apikey='sb_publishable_lnFCcbPSjbJg_z6QG-KZUw__n6rnwll',key='islepals_v1',demoKey='isle_guest_v1'
@@ -149,21 +149,21 @@ function tasting(id){
 }
 function map(){
  shut();screen='map';review=null;showFood=false
- let n=[0,1,2].filter(claimed).length
- app.innerHTML='<div class="map">'+bar('家園')+isles.map((v,i)=>button('isle:'+i,v+'<small>'+subjects[i]+'</small><em>'+(s.active?.t===i?'繼續挑戰':offlineCopy?'離線練習':claimed(i)?'✓ 今日已領':'◆ 今日可得一箱')+'</em>','island i'+i+(claimed(i)?' done':''))).join('')+'<div class="mapfoot"><div class="level">今日寶箱　'+n+' / 3　 ·　香港零時更新</div><div class="flex" style="margin-top:12px">'+(offlineCopy?button('resumeOnline','返回原有進度','pill'):button('list','課題清單','pill'))+button('book','學習冊','pill')+'</div></div></div>'
+ let n=subjects.filter((_,i)=>claimed(i)).length
+ app.innerHTML='<div class="map">'+bar('家園')+isles.map((v,i)=>button('isle:'+i,v+'<small>'+subjects[i]+'</small><em>'+(s.active?.t===i?'繼續挑戰':offlineCopy?'離線練習':claimed(i)?'✓ 今日已領':'◆ 今日可得一箱')+'</em>','island i'+i+(claimed(i)?' done':''))).join('')+'<div class="mapfoot"><div class="level">今日寶箱　'+n+' / '+subjects.length+'　 ·　香港零時更新</div><div class="flex" style="margin-top:12px">'+(offlineCopy?button('resumeOnline','返回原有進度','pill'):button('list','課題清單','pill'))+button('book','學習冊','pill')+'</div></div></div>'
 }
 function prepare(t){
  topic=t;let r=s.active
  if(r)return modal('<h2>'+isles[r.t]+'進行中</h2><p>你已完成 '+r.i+' / '+counts[r.d]+' 題。放棄後可改選其他任務。</p>'+button('battle','繼續原來的挑戰','btn gold')+button('abandon','放棄這一局','link'))
  let done=claimed(t)||!!offlineCopy,d=tier
- modal('<h2>'+isles[t]+'</h2><p>小四 · '+(t===2?'混合計算（最大公因數、最小公倍數）':subjects[t])+'</p><div class="tabs">'+tiers.map((v,i)=>button('tier:'+i,v,'tab '+(tier===i?'on':''))).join('')+'</div><div class="paper">'+tex('通關條件',counts[d]+' 題答對 '+limits[d]+' 題')+tex('時間','不限時')+(done?'<p>本次為練習，不會另發寶箱。</p>':tex('寶箱',boxes[d])+tex('寵物經驗','+'+xp[d]+' XP')+tex('食材及裝飾',(d+1)+' 份食材、1 件裝飾'))+'</div>'+(done?'':'<p class="sub">每個課題每日一箱。首次過關決定獎勵，切換難度也不會再派箱。</p><details><summary>查看抽取機率</summary>普通、稀有、史詩各佔 '+['80%、18%、2%','60%、32%、8%','40%、42%、18%'][d]+'。食材和裝飾分開抽取，裝飾優先給未擁有的款式。</details>')+button('start',done?'再練一次':'開始冒險','btn gold wide'))
+ modal('<h2>'+isles[t]+'</h2><p>小四 · '+topicDescription(t,d)+'</p><div class="tabs">'+tiers.map((v,i)=>button('tier:'+i,v,'tab '+(tier===i?'on':''))).join('')+'</div><div class="paper">'+tex('通關條件',counts[d]+' 題答對 '+limits[d]+' 題')+tex('時間','不限時')+(done?'<p>本次為練習，不會另發寶箱。</p>':tex('寶箱',boxes[d])+tex('寵物經驗','+'+xp[d]+' XP')+tex('食材及裝飾',(d+1)+' 份食材、1 件裝飾'))+'</div>'+(done?'':'<p class="sub">每個課題每日一箱。首次過關決定獎勵，切換難度也不會再派箱。</p><details><summary>查看抽取機率</summary>普通、稀有、史詩各佔 '+['80%、18%、2%','60%、32%、8%','40%、42%、18%'][d]+'。食材和裝飾分開抽取，裝飾優先給未擁有的款式。</details>')+button('start',done?'再練一次':'開始冒險','btn gold wide'))
 }
 function battle(){
  shut();screen='battle'
  let r=s.active||s.runs[0],q=review||r.qs[r.i],ok=review&&q.answer===q.correct,
  j=review?r.i:r.i+1,st=stage(s.xp)
  const msg=review?(ok?['答對了！','好厲害！','做得好！','真細心！','漂亮！','繼續加油！','太棒了！']:['再想一想','一起看看','差一點！','不要放棄','慢慢來','下次再試','繼續努力'])[j%7]:''
- const extra=!review&&r.i>=2&&r.qs.slice(r.i-2,r.i).every(a=>a.answer!==a.correct)?'<p class="sub">一起想一想。可先用下面的提示，把數字逐個列出來。</p>':''
+ const extra=!review&&r.i>=2&&r.qs.slice(r.i-2,r.i).every(a=>a.answer!==a.correct)?'<p class="sub">一起想一想。可先用下面的提示，看看第一步怎樣算。</p>':''
  const detail=review?'<div class="note"><b>'+(ok?'答對了！':'正確答案是 '+q.correct+'。')+'</b> '+q.why+'</div>'+button('next',s.active?'下一題':'查看結果','btn gold wide'):q.help?'<div class="note">'+q.hint+'</div>':extra+button('hint','給我提示','ghost')
  app.innerHTML='<div class="screen">'+bar('暫停')+'<div class="center"><section class="panel quest"><div class="row" style="margin:0 3px 10px"><span>'+isles[r.t]+' · '+tiers[r.d]+(r.practice?'練習':'')+'</span><span class="badge">第 '+j+' / '+counts[r.d]+' 題</span></div>'+arena(s.pet,st,r.t,ok,msg)+'<div class="row tiny"><span>答對 '+r.score+' 題</span><span>距通關還差 '+Math.max(0,limits[r.d]-r.score)+' 題</span></div><h2 class="question">'+q.q+'</h2><div class="answers">'+q.choices.map((v,i)=>'<button class="answer '+(review?(v===q.correct?'good':v===q.answer?'bad':''):'')+'" data-act="answer:'+v+'" '+(review?'disabled':'')+'><i>'+'ABCD'[i]+'</i>'+v+'</button>').join('')+'</div>'+detail+'</section></div></div>'
 }
@@ -177,9 +177,9 @@ function reward(r){
  modal('<h2>'+boxes[r.d]+'的寶物</h2><p>'+pets[s.pet]+' · '+r.date+'</p><div class="loot"><div>'+icon('star')+'+'+xp[r.d]+' XP<small>寵物經驗</small></div><div>'+fruit(a.f)+foods[a.f]+' ×'+(r.d+1)+'<small>'+quality[a.f]+'食材</small></div><div>'+jewel(a.item,s.colors.includes(a.item))+items[a.item]+'<small>'+quality[k]+'裝飾</small></div></div>'+(a.dust?'<p>重複款已轉為 '+a.dust+' 顆星砂。</p>':'')+(e?'<div class="fitting jump">'+pet(s.pet,stage(a.after),s.gear,s.colors)+'</div><b>恭喜！進化至'+stages[stage(a.after)]+'！</b>':'<p>經驗由 '+a.before+' 增至 '+a.after+' XP。</p>')+'<div class="actions">'+button('feedNow','去餵食','btn gold')+button('fit:'+a.item,'試穿裝飾')+'</div>'+button('map','繼續冒險','link'))
 }
 function book(){
- let n=0,c=0,miss=[0,0]
+ let n=0,c=0,miss=subjects.map(()=>0)
  s.runs.forEach(r=>{n+=r.i;c+=r.score;r.qs.forEach(q=>{if(q.answer!==q.correct)miss[q.skill]++})})
- modal('<h2>我的學習冊</h2><p>最近 '+s.runs.length+' 局 · 首次答對 '+c+' / '+n+' 題</p>'+(Math.max(...miss)>=2?'<div class="note">可以再練習「'+subjects[miss[1]>miss[0]?1:0]+'」。</div>':'')+'<div class="list">'+(s.runs.map((r,i)=>button('detail:'+i,tex(subjects[r.t]+' · '+tiers[r.d],r.score+' / '+r.i)+'<span class="sub">'+r.date+(r.reward?'　'+boxes[r.d]+(r.reward.seen?'已開':'待開'):'　'+(r.pass?'已練習':'再試一次'))+'</span>','ghost')).join('')||'<p>完成第一場冒險後，可以在這裏重溫解題方法。</p>')+'</div>'+button('map','前往地圖','btn gold'))
+ modal('<h2>我的學習冊</h2><p>最近 '+s.runs.length+' 局 · 首次答對 '+c+' / '+n+' 題</p>'+(Math.max(...miss)>=2?'<div class="note">可以再練習「'+subjects[miss.indexOf(Math.max(...miss))]+'」。</div>':'')+'<div class="list">'+(s.runs.map((r,i)=>button('detail:'+i,tex(subjects[r.t]+' · '+tiers[r.d],r.score+' / '+r.i)+'<span class="sub">'+r.date+(r.reward?'　'+boxes[r.d]+(r.reward.seen?'已開':'待開'):'　'+(r.pass?'已練習':'再試一次'))+'</span>','ghost')).join('')||'<p>完成第一場冒險後，可以在這裏重溫解題方法。</p>')+'</div>'+button('map','前往地圖','btn gold'))
 }
 function details(i){
  let r=s.runs[i];modal('<h2>'+subjects[r.t]+' · '+r.score+'/'+r.i+'</h2>'+(r.reward?button('open:'+r.id,'查看寶箱','btn gold'):'')+r.qs.map((q,j)=>'<div class="record paper"><b>'+(j+1)+'. '+q.q+'</b><p class="'+(q.answer===q.correct?'':'error')+'">你的答案 '+q.answer+'　正解 '+q.correct+(q.help?'　已提示':'')+'</p><small>'+q.why+'</small></div>').join('')+button('book','所有紀錄','ghost'),true)
@@ -193,7 +193,7 @@ function wardrobe(){
  modal('<h2>'+pets[s.pet]+'的衣櫃</h2><div class="wardrobe"><div><div class="fitting">'+pet(s.pet,stage(s.xp),g,s.colors)+'</div><b>'+(i<0?'選一件裝飾試穿':items[i]+' · '+label[i%4])+'</b><p class="sub">'+(i<0?'已擁有 '+s.owned.length+' / 12 件':quality[Math.floor(i/4)]+' · '+(eq?'已裝備':owned?'已擁有':'未取得，可預覽'))+'</p></div><div class="bag">'+items.map((v,j)=>button('fit:'+j,jewel(j,s.colors.includes(j))+v+'<small>'+(s.gear.includes(j)?'穿戴中':s.owned.includes(j)?'已擁有':'預覽')+'</small>',i===j?'on':'')).join('')+'</div></div>'+(owned?button('equip',eq?'卸下':'穿上','btn gold')+(s.dust>=12&&!s.colors.includes(i)?button('dye','花 12 星砂解鎖粉紅配色','ghost'):''):'')+'<p class="sub">星砂 '+s.dust+' · 收集同品質全套後，重複款會轉成星砂。</p>'+button('atlas:1','裝飾圖鑑','ghost')+button('home','返回家園','link'),true)
 }
 function help(){
- modal('<h2>冒險指南</h2><div class="record"><p>① 選一位夥伴，牠會一直陪你成長。</p><p>② 森林練習最大公因數，礦洞練習最小公倍數，城堡交替練習兩種計算。每次答對，夥伴便會出掌拍擊守關者。完成所有題目並達標，便能取得寶箱。</p><p>③ 每個課題每天只有一箱，香港時間零時更新。重玩可以繼續練習。</p><p>④ 在道具圖鑑查看獎勵和試穿裝飾。用食材餵夥伴，摸摸牠的頭或腳，還可以在衣櫃試穿裝飾。</p><p>⑤ 累積 360 XP 進入少年期，1,800 XP 進入成熟期。不登入也不會扣分。</p></div>'+button('close','知道了','btn gold')+button('privacy','私隱說明','link'))
+ modal('<h2>冒險指南</h2><div class="record"><p>① 選一位夥伴，牠會一直陪你成長。</p><p>② 森林練習最大公因數，礦洞練習最小公倍數，城堡交替練習兩種計算。晨曦氣球練除法，星夜氣球練乘法。每次答對，夥伴便會出掌拍擊守關者。完成所有題目並達標，便能取得寶箱。</p><p>③ 每個課題每天只有一箱，香港時間零時更新。重玩可以繼續練習。</p><p>④ 在道具圖鑑查看獎勵和試穿裝飾。用食材餵夥伴，摸摸牠的頭或腳，還可以在衣櫃試穿裝飾。</p><p>⑤ 累積 360 XP 進入少年期，1,800 XP 進入成熟期。不登入也不會扣分。</p></div>'+button('close','知道了','btn gold')+button('privacy','私隱說明','link'))
 }
 function offlinePrompt(){modal('<h2>網絡暫時中斷</h2><p>已同步的進度會保留。現在可以進行離線練習，練習不會發放寶箱、寫入學習冊或改變原有冒險。</p>'+button('offline','開始離線練習','btn gold')+button('close','取消','link'))}
 function settings(){
@@ -332,10 +332,12 @@ pop.addEventListener('close',()=>{if(!pop.open)pop.querySelector('.turntable can
 const strikes=['雲翼拍擊','焰尾飛撲','月影跳拍']
 function arena(p,st,topic,correct,msg=''){
  const mine=s.pet===p
- const style='--reach:'+reach(p,st)+';--tone:'+['#61ffef','#ffae29','#e2a4ff'][p]+';background-image:url('+art['higgs-arena'+topic]+')'
- return '<div class="fight form'+st+' kind'+p+(correct?' cast':msg?' think':'')+'" style="'+style+'">'+
+ const backdrop=[0,1,2,0,2][topic]
+ const guardian=['slime','golem','aurora','aurora','golem'][topic]
+ const style='--reach:'+reach(p,st)+';--tone:'+['#61ffef','#ffae29','#e2a4ff'][p]+';background-image:url('+art['higgs-arena'+backdrop]+')'
+ return '<div class="fight zone'+topic+' form'+st+' kind'+p+(correct?' cast':msg?' think':'')+'" style="'+style+'">'+
  '<div class="ally" role="img" aria-label="'+pets[p]+' · '+stages[st]+'">'+pet(p,st,mine?s.gear:[],mine?s.colors:[],true)+'</div>'+
- '<img class="guardian" alt="守關者" src="'+art[['slime','golem','aurora'][topic]]+'">'+
+ '<img class="guardian" alt="守關者" src="'+art[guardian]+'">'+
  '<div class="burst" aria-hidden="true"></div>'+
  (msg?'<div class="fx">'+msg+'</div>':'')+
  '<div class="skillTag">'+pets[p]+' · '+(correct?strikes[p]:stages[st])+'</div></div>'

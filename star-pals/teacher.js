@@ -1,8 +1,8 @@
-import {day,subjects,tiers,counts,limits} from './core.js?v=106'
+import {day,subjects,tiers,counts,limits,questionText,questions} from './core.js?v=114'
 const $=s=>document.querySelector(s),root=$('#root'),dialog=$('dialog'),key='teacher112'
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const opts=a=>a.map(x=>'<option>'+esc(x)+'</option>').join('')
-const classes=['4A','4B','4C'],topics=[0,1,2],pct=(a,b)=>b?Math.round(a/b*100)+'%':'—'
+const classes=['4A','4B','4C'],topics=subjects.map((_,i)=>i),pct=(a,b)=>b?Math.round(a/b*100)+'%':'—'
 const date=ms=>new Date(ms+28800000).toISOString().slice(0,10),time=ms=>new Date(ms+28800000).toISOString().slice(5,16).replace('T',' ')
 const tags=['未開始','進行中','未過關','已過關','未開通'],tag=i=>'<span class="tag '+(['','active','fail','pass',''][i])+'">'+tags[i]+'</span>'
 let data=[],rows=[],token=sessionStorage.getItem(key),idle,loading=false,demo=false
@@ -23,11 +23,12 @@ function gate(){
  demo=true
  data=classes.flatMap((room,j)=>Array.from({length:22+j},(_,i)=>{
  const runs=[]
- for(let k=0;k<6;k++)for(let t=0;t<(i+j+k)%4;t++){
- const last=Date.now()-86400000*k-60000*(i+3-t),d=(i+j+t)%3
- const qs=Array.from({length:counts[d]},(_,q)=>{
- const skill=t===2?q%2:t,a=q+2,b=a*2,correct=skill?b:a,wrong=(i+q+t+k)%5<(i%4)
- return [skill,a,b,wrong?correct+1:correct,correct,(i+q)%4===0,6200+q*1210+i*130]
+ for(let k=0;k<6;k++)for(let t=0;t<(i+j+k)%(subjects.length+1);t++){
+ const last=Date.now()-86400000*k-60000*(i+5-t),d=(i+j+t)%3
+ const qs=questions(t,d).map(({skill,a,b,correct,choices},q)=>{
+  const wrong=(i+q+t+k)%5<(i%4)
+  const answer=wrong?choices.find(x=>x!==correct):correct
+  return [skill,a,b,answer,correct,(i+q)%4===0,6200+q*1210+i*130]
  })
  const pass=qs.filter(q=>q[3]===q[4]).length>=limits[d]
  runs.push({t,d,pass,last,date:date(last),practice:false,reward:pass,qs})
@@ -127,17 +128,34 @@ function trend(runs){
  if(dates.length<2)return ''
  return '<article><h2>每日答對率 <small>最近 '+dates.length+' 個有交卷的日子</small></h2><div class="chart">'+dates.map(d=>{const s=stats(runs.filter(r=>r.date===d));return '<div>'+s.rate+'<i style="height:'+Math.round(85*s.ok/s.n)+'px"></i>'+d.slice(5)+'<br>'+s.n+' 題</div>'}).join('')+'</div></article>'
 }
+const skills=[
+ [0,null,subjects[0],'列出兩數的因數，圈出共同的，再選最大的一個。'],
+ [1,null,subjects[1],'依次列出兩數的倍數，圈出第一個相同的數。'],
+ [3,false,'兩位數 ÷ 一位數','用乘數表試商，再用商乘除數驗算。'],
+ [3,true,'三位數 ÷ 兩位數','先估算商有幾位，再用乘法驗算。'],
+ [4,false,'兩位數 × 一位數','把兩位數拆成整十和個位，分別乘後相加。'],
+ [4,true,'兩位數 × 兩位數','分別乘個位數和整十數，對齊數位後相加。']
+]
+function skillBreakdown(runs){
+ const answers=runs.flatMap(r=>r.qs)
+ return skills.map(([skill,large,label,tip])=>{
+  const qs=answers.filter(([type,a,b])=>type===skill&&(large===null||(b>=10)===large))
+  if(!qs.length)return ''
+  const s=stats([{qs}])
+  return '<div class="line">'+label+'　'+s.rate+'　答錯 '+s.wrong+' 題　提示 '+s.help+' 題'+
+   progress(s.ok,s.n)+(s.wrong?'<small>建議練習：'+tip+'</small>':'')+'</div>'
+ }).join('')
+}
 function detail(u){
  dialog.innerHTML='<div class="row sticky"><h2>'+(u.room?u.room+' · '+u.seat+' 號':'未編班')+(u.name&&!u.name.startsWith('seat_')?'　'+esc(u.name):'')+'</h2><button id="dismiss">關閉</button></div><div id="seatControl"></div><p>已交卷 '+u.runs.length+' 回合　過關 '+u.pass+' 次　答對 '+u.ok+'/'+u.n+'　提示 '+u.help+' 題</p>'+(u.a?'<p class="warn">進行中 · '+subjects[u.a.t]+' · '+tiers[u.a.d]+'　已答 '+u.a.i+'/'+counts[u.a.d]+'，答對 '+u.a.score+' 題</p>':'')+
- [0,1].map(i=>{let qs=u.runs.flatMap(r=>r.qs).filter(q=>q[0]===i),s=stats([{qs}]);if(!s.n)return ''
- return '<div class="line">'+subjects[i]+'　'+s.rate+'　答錯 '+s.wrong+' 題　提示 '+s.help+' 題'+progress(s.ok,s.n)+(s.wrong?'<small>建議練習：'+(i?'依次列出兩數的倍數，圈出第一個相同的數。':'列出兩數的因數，圈出共同的，再選最大的一個。')+'</small>':'')+'</div>'}).join('')+trend(u.runs)+'<div class="row"><h2>逐題紀錄</h2><label style="display:block"><input id="wrong" type="checkbox"> 只看錯題</label></div><p class="note">時間包括閱讀、動畫及中途停留，每題最多記錄一小時。</p><div id="history"></div>'
+ skillBreakdown(u.runs)+trend(u.runs)+'<div class="row"><h2>逐題紀錄</h2><label style="display:block"><input id="wrong" type="checkbox"> 只看錯題</label></div><p class="note">時間包括閱讀、動畫及中途停留，每題最多記錄一小時。</p><div id="history"></div>'
  $('#dismiss').onclick=()=>dialog.close()
  if(!demo)seatControls(u)
  const history=()=>{
  const wrong=$('#wrong').checked
  $('#history').innerHTML=u.runs.map((r,i)=>{
  const s=stats([r]);if(wrong&&!s.wrong)return ''
- return '<details '+(i===0||wrong?'open':'')+'><summary>'+r.date+' '+time(r.last).slice(-5)+'　'+subjects[r.t]+' · '+tiers[r.d]+'　'+(r.practice?'練習':'正式')+' '+s.ok+'/'+s.n+' '+tag(r.pass?3:2)+(r.reward?'　已獲寶箱':'')+'</summary><div class="scroll">'+table(['題目','學生答案','正解','提示','用時'],r.qs.map(([t,a,b,v,c,h,ms],j)=>wrong&&v===c?'':'<tr><td>'+(j+1)+'. '+a+' 和 '+b+' 的'+subjects[t]+'</td><td><span class="tag '+(v===c?'pass':'fail')+'">'+(v===c?'✓ ':'✕ ')+v+'</span></td><td>'+c+'</td><td>'+(h?'有':'—')+'</td><td>'+(ms/1000).toFixed(1)+' 秒</td></tr>').join(''))+'</div></details>'
+ return '<details '+(i===0||wrong?'open':'')+'><summary>'+r.date+' '+time(r.last).slice(-5)+'　'+subjects[r.t]+' · '+tiers[r.d]+'　'+(r.practice?'練習':'正式')+' '+s.ok+'/'+s.n+' '+tag(r.pass?3:2)+(r.reward?'　已獲寶箱':'')+'</summary><div class="scroll">'+table(['題目','學生答案','正解','提示','用時'],r.qs.map(([t,a,b,v,c,h,ms],j)=>wrong&&v===c?'':'<tr><td>'+(j+1)+'. '+questionText({skill:t,a,b})+'</td><td><span class="tag '+(v===c?'pass':'fail')+'">'+(v===c?'✓ ':'✕ ')+v+'</span></td><td>'+c+'</td><td>'+(h?'有':'—')+'</td><td>'+(ms/1000).toFixed(1)+' 秒</td></tr>').join(''))+'</div></details>'
  }).join('')||(wrong?'沒有錯題。':'所選時段沒有已交卷回合。')
  }
  $('#wrong').onchange=history;history();dialog.showModal();dialog.scrollTop=0

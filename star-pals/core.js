@@ -1,4 +1,4 @@
-export const pets=['雲朵小飛龍','晨曦小狐','月芽探險兔'],isles=['因數森林','倍數礦洞','天空城堡'],subjects=['最大公因數','最小公倍數','混合計算'],tiers=['入門','標準','挑戰'],boxes=['木箱','星銀箱','極光箱'],foods=['雲莓','星蜜梨','極光果'],quality=['普通','稀有','史詩'],items=['雲朵帽','旅人巾','布背囊','葉光','星環帽','星鈴','星圖筒','星點','極光冠','流光領','雲帆','極光帶'],limits=[3,4,5],counts=[5,5,6],xp=[30,45,60],bond=[2,6,12]
+export const pets=['雲朵小飛龍','晨曦小狐','月芽探險兔'],isles=['因數森林','倍數礦洞','天空城堡','晨曦氣球','星夜氣球'],subjects=['最大公因數','最小公倍數','混合計算','除法','乘法'],tiers=['入門','標準','挑戰'],boxes=['木箱','星銀箱','極光箱'],foods=['雲莓','星蜜梨','極光果'],quality=['普通','稀有','史詩'],items=['雲朵帽','旅人巾','布背囊','葉光','星環帽','星鈴','星圖筒','星點','極光冠','流光領','雲帆','極光帶'],limits=[3,4,5],counts=[5,5,6],xp=[30,45,60],bond=[2,6,12]
 export const day=()=>new Date(Date.now()+28800000).toISOString().slice(0,10),stage=x=>x<360?0:x<1800?1:2
 const id=()=>crypto.randomUUID()
 export const initial=()=>({pet:null,xp:0,bond:0,dust:0,owned:[],gear:[null,null,null,null],colors:[],food:[0,0,0],runs:[],claims:{},active:null,rev:0})
@@ -19,8 +19,94 @@ function pair(t,d,used){
  }
  for(let a=2;a<15;a++)if(!used.has(a+'-'+a*2)){used.add(a+'-'+a*2);return [a,a*2,a,a*2]}
 }
-function wording({a,b,skill}){
+export function questionText({a,b,skill}){
+ if(skill===3)return a+' ÷ '+b+' ＝ ？'
+ if(skill===4)return a+' × '+b+' ＝ ？'
  return a+' 和 '+b+' 的'+subjects[skill]+'是多少？'
+}
+
+export function topicDescription(topic,difficulty){
+ if(topic===2)return '混合計算（最大公因數、最小公倍數）'
+ if(topic<3)return subjects[topic]
+ const forms=topic===3?['兩位數 ÷ 一位數','三位數 ÷ 兩位數']:['兩位數 × 一位數','兩位數 × 兩位數']
+ const label=difficulty===1?forms.join('、'):forms[difficulty===0?0:1]
+ return topic===3?label+'（整除）':label
+}
+
+function between(low,high){
+ return low+rand(high-low+1)
+}
+
+function operands(skill,large,used){
+ // Generate the dividend from a divisor and quotient so all answers are integers.
+ for(let attempt=0;attempt<80;attempt++){
+  let a,b
+  if(skill===3){
+   b=large?between(11,89):between(2,9)
+   const min=Math.max(large?3:2,Math.ceil((large?100:10)/b))
+   const max=Math.floor((large?999:99)/b)
+   a=b*between(min,max)
+  }else{
+   a=between(11,99)
+   b=large?between(11,99):between(2,9)
+  }
+  const key=skill===4&&a<b?b+'-'+a:a+'-'+b
+  if(used.has(key))continue
+  used.add(key)
+  return [a,b]
+ }
+ // A bounded fallback also keeps a round distinct if a random source repeats.
+ for(let n=12;n<22;n++){
+  const b=large?11:2
+  const a=skill===3?n*b:n
+  if(!used.has(a+'-'+b)){
+   used.add(a+'-'+b)
+   return [a,b]
+  }
+ }
+}
+
+function arithmeticSteps(a,b,skill){
+ if(skill===3){
+  const quotient=a/b
+  const tens=Math.floor(quotient/10)*10
+  if(!tens){
+   return {
+    hint:'想一想，'+b+' 乘多少等於 '+a+'？可以先試乘 5，再調整。',
+    why:b+' × '+quotient+' ＝ '+a+'，所以 '+a+' ÷ '+b+' ＝ '+quotient+'。'
+   }
+  }
+  const rest=a-tens*b
+  return {
+   hint:'先算 '+b+' × 10，看看 '+a+' 裏有多少組這樣的數，再算商的個位。',
+   why:rest
+    ? b+' × '+tens+' ＝ '+(b*tens)+'，餘下 '+rest+'。'+rest+' ÷ '+b+' ＝ '+rest/b+'，所以商是 '+tens+' ＋ '+rest/b+' ＝ '+quotient+'。'
+    : b+' × '+tens+' ＝ '+a+'，所以商是 '+tens+'。'
+  }
+ }
+ const split=b<10?a:b
+ const factor=b<10?b:a
+ const tens=split-split%10,ones=split%10
+ return {
+  hint:'把 '+split+' 拆成 '+tens+' 和 '+ones+'，分別乘 '+factor+'，再把兩個積相加。',
+  why:factor+' × '+tens+' ＝ '+factor*tens+'，'+factor+' × '+ones+' ＝ '+factor*ones+'。合起來是 '+factor*tens+' ＋ '+factor*ones+' ＝ '+a*b+'。'
+ }
+}
+
+function arithmeticQuestion(skill,large,used){
+ const [a,b]=operands(skill,large,used)
+ const correct=skill===3?a/b:a*b
+ const offsets=skill===3?[1,2,3,5,10]:[1,10,100,a,b,a*10,b*10]
+ const wrong=[...new Set(offsets.flatMap(n=>[correct-n,correct+n]))]
+  .filter(n=>n>0&&n<(skill===3?a:10000))
+ const choices=[correct]
+ while(choices.length<4)choices.push(wrong.splice(rand(wrong.length),1)[0])
+ for(let j=3;j>0;j--){
+  const k=rand(j+1)
+  ;[choices[j],choices[k]]=[choices[k],choices[j]]
+ }
+ return {id:id(),skill,a,b,q:questionText({a,b,skill}),choices,correct,
+  ...arithmeticSteps(a,b,skill),help:false,answer:null}
 }
 function explain(a,b,skill,g,l){
  const multiples=n=>Array.from({length:l/n},(_,i)=>n*(i+1)).join('、')
@@ -31,6 +117,10 @@ function explain(a,b,skill,g,l){
 export function questions(t,d){
  const used=new Set(),first=rand(2)
  return Array.from({length:counts[d]},(_,i)=>{
+ if(t===3||t===4){
+  const large=d===2||(d===1&&(first+i)%2===1)
+  return arithmeticQuestion(t,large,used)
+ }
  const skill=t===2?(first+i)%2:t,[a,b,g,l]=pair(skill,d,used),correct=skill?l:g
  const pool=skill?[a,b,a+b,b*2,a*2,l-b,l+b,l-a,2*l]:[...factors(a),...factors(b),g+1,g-1,2,3,4,5]
  const wrong=[...new Set(pool)].filter(n=>n>0&&n!==correct&&n<=(skill?[60,120,200][d]:b))
@@ -38,7 +128,7 @@ export function questions(t,d){
  while(choices.length<4&&wrong.length)choices.push(wrong.splice(rand(wrong.length),1)[0])
  for(let n=1;choices.length<4;n++)if(!choices.includes(n))choices.push(n)
  for(let j=3;j;j--){let k=rand(j+1);[choices[j],choices[k]]=[choices[k],choices[j]]}
- return {id:id(),skill,a,b,q:wording({a,b,skill}),choices,correct,...explain(a,b,skill,g,l),help:false,answer:null}
+ return {id:id(),skill,a,b,q:questionText({a,b,skill}),choices,correct,...explain(a,b,skill,g,l),help:false,answer:null}
  })
 }
 export function rarity(d,n){return n<[8000,6000,4000][d]?0:n<[9800,9200,8200][d]?1:2}
@@ -56,7 +146,7 @@ export function play(s,a,date=day()){
  let r=s.active
  switch(a.type){
  case 'start':
- check(!r&&three(a.t)&&three(a.d))
+ check(!r&&Number.isInteger(a.t)&&a.t>=0&&a.t<subjects.length&&three(a.d))
  s.active={id:id(),t:a.t,d:a.d,practice:!!s.claims[date+'/'+a.t]||!!a.practice,i:0,score:0,qs:questions(a.t,a.d),started:Date.now()};break
  case 'leave':check(r&&a.id===r.id);s.active=null;break
  case 'hint':case 'answer':{
@@ -91,8 +181,9 @@ export function view(s){
  for(const r of [out.active,...out.runs]){
   if(!r)continue
   for(const q of r.qs){
-   if(q.q===wording(q)&&!q.why?.includes('÷')&&!q.hint?.includes('整除'))continue
-   q.q=wording(q)
+   if(q.skill===3||q.skill===4)continue
+   if(q.q===questionText(q)&&!q.why?.includes('÷')&&!q.hint?.includes('整除'))continue
+   q.q=questionText(q)
    const g=gcd(q.a,q.b),info=explain(q.a,q.b,q.skill,g,q.a/g*q.b)
    if('hint' in q)q.hint=info.hint
    if('why' in q)q.why=info.why
