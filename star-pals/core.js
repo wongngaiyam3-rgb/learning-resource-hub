@@ -131,12 +131,32 @@ export function questions(t,d){
  return {id:id(),skill,a,b,q:questionText({a,b,skill}),choices,correct,...explain(a,b,skill,g,l),help:false,answer:null}
  })
 }
-export function rarity(d,n){return n<[8000,6000,4000][d]?0:n<[9800,9200,8200][d]?1:2}
+// Each chest rolls once for the entire bundle, then separately for each quality.
+export const itemChance=[80,90,95]
+export const qualityChance=[[80,18,2],[60,32,8],[40,42,18]]
+export function rarity(d,n){
+ const [common,rare]=qualityChance[d]
+ if(n<common*100)return 0
+ if(n<(common+rare)*100)return 1
+ return 2
+}
 function prize(s,r){
- let d=r.d,f=rarity(d,rand(10000)),k=rarity(d,rand(10000)),pool=[0,1,2,3].map(i=>4*k+i),newOnes=pool.filter(i=>!s.owned.includes(i)),item=pick(newOnes.length?newOnes:pool),dust=newOnes.length?0:[1,3,8][k]
+ const d=r.d
+ const before=s.xp
+ s.xp+=xp[d]
+ const receipt={before,after:s.xp,seen:false}
+ if(rand(100)>=itemChance[d])return {...receipt,empty:true}
+
+ const f=rarity(d,rand(10000))
+ const rank=rarity(d,rand(10000))
+ const pool=[0,1,2,3].map(i=>4*rank+i)
+ const missing=pool.filter(i=>!s.owned.includes(i))
+ const item=pick(missing.length?missing:pool)
+ const dust=missing.length?0:[1,3,8][rank]
  if(!dust)s.owned.push(item)
- s.dust+=dust;s.food[f]+=d+1;s.xp+=xp[d]
- return {f,item,dust,before:s.xp-xp[d],after:s.xp,seen:false}
+ s.dust+=dust
+ s.food[f]+=d+1
+ return {...receipt,f,item,dust}
 }
 function check(x,m='操作未能完成，請重新同步。'){if(!x)throw Error(m)}
 const three=x=>[0,1,2].includes(x)

@@ -1,4 +1,4 @@
-import {items,foods,boxes,quality,bond,xp,tiers,counts,limits,stage,pets,rarity} from './core.js?v=106'
+import {items,foods,boxes,quality,bond,xp,tiers,counts,limits,stage,pets,itemChance,qualityChance} from './core.js?v=115'
 import {jewel} from './treasures.js?v=107'
 import {pet,icon} from './art.js?v=109'
 
@@ -10,7 +10,7 @@ const cat=i=>i<12?0:i<15?1:i<18?2:3
 const grade=i=>i<12?Math.floor(i/4):i<18?(i-12)%3:3
 const tint=i=>'grade'+grade(i)
 const btn=(act,text,cls='ghost')=>'<button type="button" class="'+cls+'" data-act="'+act+'">'+text+'</button>'
-const rates=boxes.map((_,k)=>{let r=[0,0,0];for(let j=0;j<10000;j++)r[rarity(k,j)]++;return r.map(n=>n/100)})
+const rates=qualityChance.map((row,k)=>row.map(rate=>rate*itemChance[k]/100))
 const entries=(s,filter)=>names.map((_,i)=>i).filter(i=>filter===0||(filter===5?i<12&&!s.owned.includes(i):cat(i)===filter-1))
 const status=(s,i)=>i<12?s.gear.includes(i)?'穿戴中':s.owned.includes(i)?'已收集':'未收集':i<15?'持有 × '+s.food[i-12]:i<18?tiers[i-15]+'通關':[s.dust+' 顆',s.xp+' XP',s.bond+' 點'][i-18]
 const qualityLabel=i=>i<15?quality[grade(i)]+' · '+(i<12?slot[i%4]:'食材'):i<18?tiers[i-15]+' · 寶箱':'養成資源'
@@ -41,12 +41,12 @@ export function examine(s,i,filter,preview){
   if(owned&&!pink)panel+='<small>在衣櫃消耗 12 顆星砂，可永久改為粉紅色。</small>'
   controls+=btn('fit:'+i,'到衣櫃')
  }else if(i<15){
-  panel='<p>餵給'+pets[s.pet]+'，每份增加 <strong>'+bond[rank]+' 點親密值</strong>。食材不會增加經驗值。</p><b>抽中'+names[i]+'的機率</b>'+chances(i)+'<p class="sub">每個木箱有 1 份、星銀箱有 2 份、極光箱有 3 份同款食材。</p>'
+  panel='<p>餵給'+pets[s.pet]+'，每份增加 <strong>'+bond[rank]+' 點親密值</strong>。食材不會增加經驗值。</p><b>抽中'+names[i]+'的機率</b>'+chances(i)+'<p class="sub">抽中時，木箱給 1 份、星銀箱給 2 份、極光箱給 3 份同款食材。</p>'
   controls=s.food[rank]?btn('serve:'+rank,'餵食 1 份','btn gold'):btn('map','去找食材','btn gold')
   controls+=btn('taste:'+(s.pet*3+stage(s.xp)),'餵食預覽')+btn('inspect:20','親密值獎勵')
  }else if(i<18){
   const pending=s.runs.find(r=>r.d===rank&&r.reward&&!r.reward.seen)
-  panel=line(tiers[rank]+'難度',counts[rank]+' 題答對 '+limits[rank]+' 題或以上')+line('寵物經驗','+'+xp[rank]+' XP')+line('食材及裝飾',(rank+1)+' 份食材、1 件裝飾')+'<p>食材和裝飾分開抽取，兩次的品質機率相同。</p><div class="odds">'+quality.map((q,j)=>'<div class="chance grade'+j+'">'+q+'<b>'+rates[rank][j]+'%</b></div>').join('')+'</div><small>每個課題每日只發一箱，按當日首次過關的難度決定。香港時間午夜重設。</small>'
+  panel=line(tiers[rank]+'難度',counts[rank]+' 題答對 '+limits[rank]+' 題或以上')+line('寵物經驗','+'+xp[rank]+' XP')+line('食材及裝飾',itemChance[rank]+'%')+line('只獲寵物經驗',(100-itemChance[rank])+'%')+'<p>每箱必得經驗。抽中道具時，獲得 '+(rank+1)+' 份同款食材及 1 件裝飾。兩者分開抽取品質，機率如下。</p><div class="odds">'+quality.map((q,j)=>'<div class="chance grade'+j+'">'+q+'<b>'+qualityChance[rank][j]+'%</b></div>').join('')+'</div><small>每個課題每日只發一箱，按當日首次過關的難度決定。香港時間午夜重設。</small>'
   controls=pending?btn('open:'+pending.id,'打開寶箱','btn gold'):btn('map','前往地圖','btn gold')
   controls+=btn('book','寶箱紀錄')
  }else if(i===18){
